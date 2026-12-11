@@ -2092,23 +2092,6 @@
         }
       }
     },
-    "Yellow = playing · Click a paragraph to jump there · Double-click text to edit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yellow = playing · Click a paragraph to jump there · Double-click text to edit"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "黄色 = 正在播放的段落 · 点任意段落跳到对应位置 · 双击文字直接改"
-          }
-        }
-      }
-    },
     "Yesterday": {
       "extractionState": "manual",
       "localizations": {

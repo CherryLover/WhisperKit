@@ -114,9 +114,6 @@ private struct SegmentList: View {
                                onEdit: { editing = i },
                                onCommit: { commit(i, $0) })
                 }
-                Text(L("Yellow = playing · Click a paragraph to jump there · Double-click text to edit"))
-                    .font(.system(size: 11)).foregroundStyle(Theme.secondary)
-                    .padding(.leading, showTimestamps ? 74 : 12).padding(.top, 6)
             }
             .padding(.horizontal, 56).padding(.vertical, 24)
         }

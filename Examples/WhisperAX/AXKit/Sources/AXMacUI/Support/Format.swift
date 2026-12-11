@@ -13,9 +13,9 @@ enum Format {
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: compact ? "%d:%02d" : "%02d:%02d", m, s)
     }
 
-    /// 72 → "1 分 12 秒" / "1 min 12 sec"。
+    /// 72 → "1 分 12 秒" / "1 min 12 sec"。与 clock 同一取整规则（截断），两处显示永不打架。
     static func duration(_ seconds: Double) -> String {
-        let total = max(0, Int(seconds.rounded()))
+        let total = max(0, Int(seconds))
         return total >= 60
             ? L("%d min %d sec", total / 60, total % 60)
             : L("%d sec", total)
