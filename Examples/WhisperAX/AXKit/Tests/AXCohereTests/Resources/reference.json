@@ -1735,6 +1735,66 @@
     ]
    ],
    "rtf": 0.01287854028341826
+  },
+  "large/jfk:en": {
+   "text": "And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country.",
+   "segments": [
+    [
+     0.0,
+     11.0,
+     "And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country."
+    ]
+   ],
+   "rtf": 0.032449810636039314
+  },
+  "large/jfk:auto": {
+   "text": "And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country.",
+   "segments": [
+    [
+     0.0,
+     11.0,
+     "And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country."
+    ]
+   ],
+   "rtf": 0.02926324618006633
+  },
+  "large/zh:zh": {
+   "text": "今天天气很好,我们一起去公园散步吧。语音识别技术正在快速发展。",
+   "segments": [
+    [
+     0.0,
+     6.9595625,
+     "今天天气很好,我们一起去公园散步吧。语音识别技术正在快速发展。"
+    ]
+   ],
+   "rtf": 0.03515522117925201
+  },
+  "large/zh:auto": {
+   "text": "今天天气很好,我们一起去公园散步吧。语音识别技术正在快速发展。",
+   "segments": [
+    [
+     0.0,
+     6.9595625,
+     "今天天气很好,我们一起去公园散步吧。语音识别技术正在快速发展。"
+    ]
+   ],
+   "rtf": 0.03442423040359405
+  },
+  "large/ted:en": {
+   "text": "So in college, I was a government major, which means I had to write a lot of papers. Now, when a normal student writes a paper, they might spread the work out a little like this. So, you know, you get started maybe a little slowly, but you get enough done in the first week that with some heavier days later on, everything gets done and things stay civil. And I would want to do that like that. That would be the plan. I would, uh, I would have it all ready to go, but then, then, then actually the paper would, would come along, and then I would kind of do this. And that would happen every single paper. But then came my 90 page senior thesis, a paper you're supposed to spend a year on. I knew for a paper like that, my normal workflow was not an option. It was way too big a project. So I planned things out and I decided it kind of had to go something like this, this is how the year would go. So I'd start off light and I'd bump it up.",
+   "segments": [
+    [
+     0.0,
+     33.8,
+     "So in college, I was a government major, which means I had to write a lot of papers. Now, when a normal student writes a paper, they might spread the work out a little like this. So, you know, you get started maybe a little slowly, but you get enough done in the first week that with some heavier days later on, everything gets done and things stay civil. And I would want to do that like that. That would be the plan. I would, uh, I would have it all ready to go, but then, then, then actually the paper would, would come along, and then I would kind of do this."
+    ],
+    [
+     33.8,
+     60.0,
+     "And that would happen every single paper. But then came my 90 page senior thesis, a paper you're supposed to spend a year on. I knew for a paper like that, my normal workflow was not an option. It was way too big a project. So I planned things out and I decided it kind of had to go something like this, this is how the year would go. So I'd start off light and I'd bump it up."
+    ]
+   ],
+   "rtf": 0.030295199316363628
   }
  }
 }

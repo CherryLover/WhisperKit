@@ -6,8 +6,8 @@ import XCTest
 // │ IntegrationTests：真实权重端到端（未安装则跳过）                       │
 // │                                                                  │
 // │   CohereProvider.load → transcribe(真实音频) → 对照 Python 文本       │
-// │   Nano 与 Python 同一份 8-bit 权重，要求近乎逐字一致；                 │
-// │   2B 没有自己的 Python 基线，只要求与 Nano 基线大体一致。               │
+// │   两个模型都与 Python 用同一份 8-bit 权重，要求近乎逐字一致。           │
+// │   基线键：Nano 为 "jfk:en"，2B 为 "large/jfk:en"。                   │
 // │ 每个用例打印一行 COHERE| 结果（文本 + RTF），便于在日志里比对。          │
 // └──────────────────────────────────────────────────────────────────┘
 
@@ -21,26 +21,26 @@ final class IntegrationTests: XCTestCase {
         let tolerance: Double
     }
 
-    static func cases(tolerance scale: Double) -> [Case] {
-        let ref = Fixtures.reference.transcripts
+    static func cases(prefix: String) -> [Case] {
+        let ref = Fixtures.reference.transcripts.mapValues(\.text)
         let jfk = Fixtures.repoAudio("jfk.wav")
         let zh = Fixtures.resource("zh_tingting.wav")
         let ted = Fixtures.repoAudio("ted_60.m4a")
         return [
-            Case(name: "jfk:en", audio: jfk, language: "en", expected: "en", reference: ref["jfk:en"]!.text, tolerance: 0.01 * scale),
-            Case(name: "jfk:auto", audio: jfk, language: nil, expected: "en", reference: ref["jfk:auto"]!.text, tolerance: 0.01 * scale),
-            Case(name: "zh:zh", audio: zh, language: "zh", expected: "zh", reference: ref["zh:zh"]!.text, tolerance: 0.04 * scale),
-            Case(name: "zh:auto", audio: zh, language: nil, expected: "zh", reference: ref["zh:auto"]!.text, tolerance: 0.04 * scale),
-            Case(name: "ted:en", audio: ted, language: "en", expected: "en", reference: ref["ted:en"]!.text, tolerance: 0.03 * scale),
+            Case(name: "jfk:en", audio: jfk, language: "en", expected: "en", reference: ref[prefix + "jfk:en"]!, tolerance: 0.01),
+            Case(name: "jfk:auto", audio: jfk, language: nil, expected: "en", reference: ref[prefix + "jfk:auto"]!, tolerance: 0.01),
+            Case(name: "zh:zh", audio: zh, language: "zh", expected: "zh", reference: ref[prefix + "zh:zh"]!, tolerance: 0.04),
+            Case(name: "zh:auto", audio: zh, language: nil, expected: "zh", reference: ref[prefix + "zh:auto"]!, tolerance: 0.04),
+            Case(name: "ted:en", audio: ted, language: "en", expected: "en", reference: ref[prefix + "ted:en"]!, tolerance: 0.03),
         ]
     }
 
     func testNanoMatchesPythonReference() async throws {
-        try await run("cohere-transcribe-2-nano", cases: Self.cases(tolerance: 1))
+        try await run("cohere-transcribe-2-nano", cases: Self.cases(prefix: ""))
     }
 
-    func testLargeRoughlyMatchesNanoReference() async throws {
-        try await run("cohere-transcribe-2", cases: Self.cases(tolerance: 5))
+    func testLargeMatchesPythonReference() async throws {
+        try await run("cohere-transcribe-2", cases: Self.cases(prefix: "large/"))
     }
 
     // ─── 公共流程 ───────────────────────────────────────────────────

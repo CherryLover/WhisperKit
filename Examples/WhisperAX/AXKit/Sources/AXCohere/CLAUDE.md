@@ -54,5 +54,5 @@ AXCohere/
 ## 测试（Tests/AXCohereTests）
 
 - 无权重：Frontend（对照 Python 数值）、Tokenizer（mini_tokenizer.json）、Chunking、Download 拒绝未知 id。
-- 有权重才跑：IntegrationTests（Nano 与 Python 逐字对照；2B 宽松对照）。
+- 有权重才跑：IntegrationTests（Nano、2B 各自与 Python 同权重输出逐字对照）。
 - 手动：`TEST_RUNNER_AX_COHERE_DOWNLOAD=<id>` 跑 DownloadTests 走真实下载。
