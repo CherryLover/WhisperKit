@@ -37,7 +37,9 @@ enum Demo {
 
     static func makeStore() -> AppStore {
         guard state != nil else { return AppStore() }
-        let root = FileManager.default.temporaryDirectory.appending(path: "WhisperAX-demo-\(UUID().uuidString)")
+        // 固定目录、每次启动先清空：演示数据不累积，也不碰真实记录
+        let root = FileManager.default.temporaryDirectory.appending(path: "WhisperAX-demo")
+        try? FileManager.default.removeItem(at: root)
         return AppStore(store: RecordStore(root: root))
     }
 
