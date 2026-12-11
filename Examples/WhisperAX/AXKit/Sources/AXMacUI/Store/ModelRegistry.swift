@@ -1,0 +1,139 @@
+import AXCohere
+import AXEngine
+import AXWhisper
+import Foundation
+import Observation
+
+// ┌──────────────────────────────────────────────────────────────────┐
+// │ ModelRegistry：把所有 ModelProvider 拍平成一张模型表                 │
+// │                                                                  │
+// │   [WhisperProvider, CohereProvider] ──► models / states           │
+// │          ▲ download / cancel / delete                            │
+// │          └ engine() ──► 按 (模型, 算力) 缓存的加载任务               │
+// │                                                                  │
+// │ 只认 AXEngine 协议；具体引擎的失败（包括 notImplemented）一律变成    │
+// │ InstallState.failed，由卡片就地显示。                               │
+// └──────────────────────────────────────────────────────────────────┘
+
+@MainActor @Observable
+final class ModelRegistry {
+    private(set) var states: [String: InstallState] = [:]
+    private(set) var selectedID: String?
+    private(set) var isLoadingEngine = false
+
+    @ObservationIgnored private let providers: [any ModelProvider]
+    @ObservationIgnored private var downloads: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private var loaded: (key: String, task: Task<any TranscriptionEngine, Error>)?
+
+    init(providers: [any ModelProvider] = ModelRegistry.defaultProviders) {
+        self.providers = providers
+        selectedID = UserDefaults.standard.string(forKey: Prefs.selectedModel)
+    }
+
+    nonisolated static var defaultProviders: [any ModelProvider] {
+        [WhisperProvider(tuning: Prefs.whisperTuning), CohereProvider()]
+    }
+
+    // ─── 查询 ──────────────────────────────────────────────────────
+
+    var models: [ModelDescriptor] { providers.flatMap(\.models) }
+
+    func state(_ id: String) -> InstallState { states[id] ?? .notInstalled }
+
+    var installed: [ModelDescriptor] { models.filter { state($0.id) == .installed } }
+
+    /// 当前可用的模型：选中且已安装。
+    var selected: ModelDescriptor? { installed.first { $0.id == selectedID } }
+
+    var hasAnyInstalled: Bool { !installed.isEmpty }
+
+    var usedBytes: Int64 { installed.compactMap(\.approxBytes).reduce(0, +) }
+
+    // ─── 动作 ──────────────────────────────────────────────────────
+
+    func refresh() async {
+        for model in models where downloads[model.id] == nil {
+            states[model.id] = await provider(model.id)?.installState(of: model.id) ?? .notInstalled
+        }
+        if selected == nil, let first = installed.first { select(first.id) }
+    }
+
+    func select(_ id: String) {
+        selectedID = id
+        UserDefaults.standard.set(id, forKey: Prefs.selectedModel)
+    }
+
+    func download(_ id: String) {
+        guard let provider = provider(id), downloads[id] == nil else { return }
+        states[id] = .downloading(fraction: 0)
+        downloads[id] = Task { [weak self] in
+            do {
+                try await provider.download(id) { p in
+                    Task { @MainActor in self?.progress(id, p) }
+                }
+                self?.finish(id, .installed)
+            } catch {
+                self?.finish(id, Task.isCancelled ? .notInstalled : .failed(message: error.localizedDescription))
+            }
+        }
+    }
+
+    func cancel(_ id: String) {
+        downloads[id]?.cancel()
+        finish(id, .notInstalled)
+    }
+
+    func delete(_ id: String) async {
+        guard let provider = provider(id) else { return }
+        if loaded?.key.hasPrefix(id + "|") == true { await unload() }
+        try? await provider.delete(id)
+        states[id] = await provider.installState(of: id)
+    }
+
+    /// 取当前模型的推理引擎；同一 (模型, 算力) 只加载一次。
+    func engine() async throws -> any TranscriptionEngine {
+        guard let model = selected, let provider = provider(model.id) else { throw EngineError.notInstalled(selectedID ?? "") }
+        let key = "\(model.id)|\(Prefs.whisperTuning().compute.rawValue)"
+        if loaded?.key != key {
+            await unload()
+            loaded = (key, Task { try await provider.load(model.id) })
+        }
+        isLoadingEngine = true
+        defer { isLoadingEngine = false }
+        do {
+            return try await loaded!.task.value
+        } catch {
+            loaded = nil
+            throw error
+        }
+    }
+
+    // ─── 内部 ──────────────────────────────────────────────────────
+
+    private func provider(_ id: String) -> (any ModelProvider)? {
+        providers.first { p in p.models.contains { $0.id == id } }
+    }
+
+    private func progress(_ id: String, _ fraction: Double) {
+        guard case .downloading = states[id] else { return }
+        states[id] = .downloading(fraction: fraction)
+    }
+
+    private func finish(_ id: String, _ state: InstallState) {
+        guard downloads.removeValue(forKey: id) != nil else { return }
+        states[id] = state
+        if state == .installed, selected == nil { select(id) }
+    }
+
+    private func unload() async {
+        let previous = loaded
+        loaded = nil
+        await (try? previous?.task.value)?.unload()
+    }
+
+    /// 演示态：直接写入状态，不触碰磁盘。
+    func demo(states: [String: InstallState], selected: String?) {
+        self.states = states
+        selectedID = selected
+    }
+}

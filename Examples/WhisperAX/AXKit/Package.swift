@@ -42,8 +42,10 @@ let package = Package(
         ),
         .target(
             name: "AXMacUI",
-            dependencies: ["AXEngine", "AXWhisper", "AXCohere"]
+            dependencies: ["AXEngine", "AXWhisper", "AXCohere"],
+            resources: [.process("Resources")]
         ),
         .testTarget(name: "AXEngineTests", dependencies: ["AXEngine"]),
+        .testTarget(name: "AXMacUITests", dependencies: ["AXMacUI", "AXEngine"]),
     ]
 )

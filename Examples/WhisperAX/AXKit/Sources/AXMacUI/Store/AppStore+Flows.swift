@@ -1,0 +1,145 @@
+import AppKit
+import AXEngine
+import Foundation
+
+// ┌──────────────────────────────────────────────────────────────────┐
+// │ AppStore 流程：录音、文件转写、整理全文                              │
+// │                                                                  │
+// │   startRecording ─► LiveSession(采集 + 实时转写)                    │
+// │   stopRecording  ─┐                                              │
+// │   openFile       ─┴► runWork(采样) ─► 完整识别 ─► finish ─► 记录    │
+// │                                                    └► 自动上传     │
+// │                                                                  │
+// │ 录音与文件在「拿到采样」之后走同一条路，没有第二套保存 / 上传逻辑。    │
+// └──────────────────────────────────────────────────────────────────┘
+
+extension AppStore {
+    var isBusy: Bool { route == .recording || route == .working }
+
+    var transcribeOptions: TranscribeOptions {
+        TranscribeOptions(language: Prefs.languageCode, timestamps: true)
+    }
+
+    // ─── 录音 ──────────────────────────────────────────────────────
+
+    func toggleRecording() {
+        route == .recording ? stopRecording() : startRecording()
+    }
+
+    func startRecording() {
+        guard !isBusy else { return }
+        guard registry.selected != nil else { route = .home; return }
+        Task { await beginRecording() }
+    }
+
+    private func beginRecording() async {
+        guard await AudioCapture.requestPermission() else { route = .micDenied; return }
+        let session = LiveSession(options: transcribeOptions)
+        do {
+            try session.start(device: AudioDevices.resolve(UserDefaults.standard.string(forKey: Prefs.micDevice) ?? ""))
+        } catch {
+            route = .micDenied
+            return
+        }
+        live = session
+        route = .recording
+        do {
+            session.attach(try await registry.engine())
+        } catch {
+            session.engineError = error.localizedDescription
+        }
+    }
+
+    func stopRecording() {
+        guard let session = live else { return }
+        session.stop()
+        live = nil
+        let samples = session.transcriber.samples
+        guard !samples.isEmpty else { route = .home; return }
+        runWork(WorkState(kind: .finalize, duration: session.transcriber.duration), source: .recording) { samples }
+    }
+
+    func setLanguage(_ code: String) {
+        UserDefaults.standard.set(code, forKey: Prefs.language)
+        live?.transcriber.options.language = code.isEmpty ? nil : code
+    }
+
+    // ─── 文件 ──────────────────────────────────────────────────────
+
+    func chooseFile() {
+        guard !isBusy else { return }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = AudioDecoder.acceptedTypes
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        openFile(url)
+    }
+
+    func openFile(_ url: URL) {
+        guard !isBusy else { return }
+        guard registry.selected != nil else { route = .home; return }
+        let work = WorkState(kind: .file(name: url.lastPathComponent), duration: 0)
+        runWork(work, source: .file) {
+            let samples = try await AudioDecoder.decode(url)
+            work.duration = Double(samples.count) / Double(axSampleRate)
+            return samples
+        }
+    }
+
+    func cancelWork() {
+        work?.task?.cancel()
+    }
+
+    /// 出错后回到主页。
+    func dismissWork() {
+        work = nil
+        route = .home
+    }
+
+    // ─── 公共：完整识别 → 保存 → 上传 ──────────────────────────────
+
+    private func runWork(_ work: WorkState, source: Record.Source,
+                         samples load: @escaping @MainActor () async throws -> [Float]) {
+        self.work = work
+        route = .working
+        work.task = Task {
+            var samples: [Float] = []
+            do {
+                samples = try await load()
+                let engine = try await registry.engine()
+                let transcript = try await engine.transcribe(
+                    samples, options: transcribeOptions,
+                    progress: { p in Task { @MainActor in work.fraction = p } },
+                    onSegment: { s in Task { @MainActor in work.add(s) } }
+                )
+                finish(work, source: source, segments: transcript.segments, language: transcript.language, samples: samples)
+            } catch {
+                fail(work, source: source, error: error, samples: samples)
+            }
+        }
+    }
+
+    /// 取消时保留已出的文字；真正的错误就地显示在进度页。
+    private func fail(_ work: WorkState, source: Record.Source, error: Error, samples: [Float]) {
+        guard Task.isCancelled || error is CancellationError else {
+            work.error = error.localizedDescription
+            return
+        }
+        guard !work.segments.isEmpty else { dismissWork(); return }
+        finish(work, source: source, segments: work.segments, language: nil, samples: samples)
+    }
+
+    private func finish(_ work: WorkState, source: Record.Source, segments: [TranscriptSegment],
+                        language: String?, samples: [Float]) {
+        let fileName: String? = if case .file(let name) = work.kind { name } else { nil }
+        let record = Record(
+            title: Record.title(source: source, fileName: fileName, segments: segments),
+            duration: work.duration, source: source, language: language,
+            modelName: registry.selected?.displayName ?? "", segments: segments
+        )
+        insert(record, samples: samples)
+        self.work = nil
+        route = .record(record.id)
+        if !record.isEmpty { upload(record.id) }
+    }
+}

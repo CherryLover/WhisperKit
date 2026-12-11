@@ -1,0 +1,215 @@
+import AXEngine
+import SwiftUI
+
+// ┌──────────────────────────────────────────────────────────────────┐
+// │ 03 录音中：已定稿黑字 + 识别中灰字 + 红色光标                         │
+// │   页头：状态胶囊 · 麦克风菜单 · 语言菜单                              │
+// │   底栏：红点 · 计时 · 波形 · 暂停 · 停止(⌘R)                         │
+// └──────────────────────────────────────────────────────────────────┘
+
+struct RecordingView: View {
+    @Environment(AppStore.self) private var app
+
+    var body: some View {
+        if let session = app.live {
+            VStack(spacing: 0) {
+                header(session)
+                LiveTextView(session: session)
+                RecordingBar(session: session)
+            }
+        }
+    }
+
+    private func header(_ session: LiveSession) -> some View {
+        PageHeader {
+            Text(L("New recording")).font(.system(size: 14, weight: .semibold))
+            StatusChip(session: session)
+            Spacer()
+            MicMenu(session: session)
+            LanguageMenu(detected: session.transcriber.language)
+        }
+    }
+}
+
+// ─── 页头部件 ──────────────────────────────────────────────────────
+
+private struct StatusChip: View {
+    let session: LiveSession
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(session.engineError == nil ? Color(hex: 0xA12A2A) : Theme.errorInk)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(session.isPaused ? Theme.chip : Theme.errorWash, in: RoundedRectangle(cornerRadius: 6))
+            .help(session.engineError ?? "")
+    }
+
+    private var title: String {
+        if session.engineError != nil { return L("Model failed to load — recording audio only") }
+        if session.isPaused { return L("Paused") }
+        return session.isTranscribing ? L("Live transcribing") : L("Loading model…")
+    }
+}
+
+private struct MicMenu: View {
+    let session: LiveSession
+
+    var body: some View {
+        Menu {
+            ForEach(AudioDevices.inputs()) { device in
+                Button(device.name) { session.switchDevice(device) }
+            }
+        } label: {
+            Label(session.device?.name ?? L("Default microphone"), systemImage: "mic")
+        }
+        .menuStyle(.button)
+        .fixedSize()
+    }
+}
+
+/// 语言菜单：自动 / 常用语言；录音中与设置页共用同一个偏好。
+struct LanguageMenu: View {
+    @Environment(AppStore.self) private var app
+    @AppStorage(Prefs.language) private var language = ""
+    var detected: String?
+
+    static let codes = ["", "zh", "en", "ja", "ko", "fr", "de", "es", "it", "pt", "ru", "ar", "vi", "nl", "pl", "el"]
+
+    var body: some View {
+        Menu {
+            ForEach(Self.codes, id: \.self) { code in
+                Button(Format.language(code)) { app.setLanguage(code) }
+            }
+        } label: {
+            Text(L("Language: %@", label))
+        }
+        .menuStyle(.button)
+        .fixedSize()
+    }
+
+    private var label: String {
+        guard language.isEmpty, let detected else { return Format.language(language) }
+        return "\(L("Auto")) · \(Format.language(detected))"
+    }
+}
+
+// ─── 实时文字 ──────────────────────────────────────────────────────
+
+private struct LiveTextView: View {
+    let session: LiveSession
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Spacer(minLength: 0)
+                    ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, text in
+                        Text(text).font(.system(size: 19)).lineSpacing(8)
+                    }
+                    tail
+                    legend.id("bottom")
+                }
+                .frame(maxWidth: .infinity, minHeight: 400, alignment: .bottomLeading)
+                .padding(.horizontal, 64).padding(.vertical, 28)
+                .textSelection(.enabled)
+            }
+            .defaultScrollAnchor(.bottom)
+            .onChange(of: session.transcriber.confirmed.count) { proxy.scrollTo("bottom", anchor: .bottom) }
+        }
+    }
+
+    /// 已定稿分段每三段拼成一个自然段。
+    private var paragraphs: [String] {
+        let segments = session.transcriber.confirmed
+        return stride(from: 0, to: segments.count, by: 3).map { Array(segments[$0..<min($0 + 3, segments.count)]).joinedText }
+    }
+
+    private var tail: some View {
+        (Text(session.transcriber.hypothesis).foregroundColor(Theme.pending) + Text(verbatim: " ▍").foregroundColor(Theme.red))
+            .font(.system(size: 19)).lineSpacing(8)
+    }
+
+    private var legend: some View {
+        HStack(spacing: 16) {
+            LegendDot(color: Theme.ink, label: L("Confirmed"))
+            LegendDot(color: Color(hex: 0xB5B5AF), label: L("Recognizing, may still change"))
+        }
+        .padding(.top, 4)
+    }
+}
+
+private struct LegendDot: View {
+    let color: Color
+    let label: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 10, height: 10)
+            Text(label)
+        }
+        .font(.system(size: 11)).foregroundStyle(Theme.secondary)
+    }
+}
+
+// ─── 底栏 ──────────────────────────────────────────────────────────
+
+private struct RecordingBar: View {
+    @Environment(AppStore.self) private var app
+    let session: LiveSession
+
+    var body: some View {
+        HStack(spacing: 18) {
+            Circle().fill(session.isPaused ? Theme.faint : Theme.red).frame(width: 10, height: 10)
+            Text(Format.clock(session.transcriber.duration))
+                .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                .frame(width: 56, alignment: .leading)
+            Waveform(levels: session.levels)
+            Button { session.isPaused ? session.resume() : session.pause() } label: {
+                Image(systemName: session.isPaused ? "play.fill" : "pause.fill")
+                    .font(.system(size: 15)).frame(width: 44, height: 44)
+                    .background(Color.white, in: Circle())
+                    .overlay(Circle().stroke(Theme.control))
+            }
+            .buttonStyle(.plain)
+            .help(session.isPaused ? L("Resume") : L("Pause"))
+            stopButton
+        }
+        .padding(.horizontal, 28)
+        .frame(height: 88)
+        .background(Color.white)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    private var stopButton: some View {
+        Button { app.stopRecording() } label: {
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 2).fill(.white).frame(width: 12, height: 12)
+                Text(L("Stop")).font(.system(size: 15, weight: .semibold))
+                Text(verbatim: "⌘R").font(.system(size: 12)).foregroundStyle(Color(hex: 0xB5B5AF))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 22).frame(height: 44)
+            .background(Theme.ink, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// 录音波形：最近 64 个电平，右侧未填满的格子为灰。
+struct Waveform: View {
+    let levels: [Float]
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<LiveSession.barCount, id: \.self) { i in
+                let level = i < levels.count ? CGFloat(levels[i]) : 0
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(i < levels.count ? Color(hex: 0xC25555) : Theme.border)
+                    .frame(width: 3, height: 4 + level * 36)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: 44, alignment: .leading)
+        .clipped()
+    }
+}

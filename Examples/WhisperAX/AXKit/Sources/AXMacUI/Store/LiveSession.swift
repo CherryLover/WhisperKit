@@ -1,0 +1,81 @@
+import AXEngine
+import Foundation
+import Observation
+
+// ┌──────────────────────────────────────────────────────────────────┐
+// │ LiveSession：一次录音 = 采集 + 实时转写 + 波形                       │
+// │                                                                  │
+// │   AudioCapture ──chunk──► receive ──► transcriber.append          │
+// │                                  └──► levels（波形，最近 64 格）    │
+// │                                                                  │
+// │ 暂停 = 停止采集（释放麦克风），继续 = 重新开始采集；切换麦克风同理。   │
+// │ 计时直接取 transcriber.duration，暂停期间自然不计入。                │
+// └──────────────────────────────────────────────────────────────────┘
+
+@MainActor @Observable
+final class LiveSession {
+    static let barCount = 64
+
+    let transcriber: LiveTranscriber
+    private(set) var levels: [Float] = []
+    private(set) var isPaused = false
+    private(set) var device: InputDevice?
+    /// 模型加载失败时的提示；录音本身不受影响。
+    var engineError: String?
+
+    @ObservationIgnored private var capture: AudioCapture?
+    @ObservationIgnored private var loop: Task<Void, Never>?
+
+    init(options: TranscribeOptions) {
+        transcriber = LiveTranscriber(options: options)
+    }
+
+    var isTranscribing: Bool { transcriber.engine != nil }
+
+    func start(device: InputDevice?) throws {
+        let capture = AudioCapture { [weak self] samples, level in
+            Task { @MainActor in self?.receive(samples, level) }
+        }
+        try capture.start(device: device)
+        self.capture = capture
+        self.device = device
+    }
+
+    func attach(_ engine: any TranscriptionEngine) {
+        transcriber.engine = engine
+        loop = Task { [transcriber] in await transcriber.run() }
+    }
+
+    func pause() {
+        capture?.stop()
+        isPaused = true
+    }
+
+    func resume() {
+        try? capture?.start(device: device)
+        isPaused = false
+    }
+
+    func switchDevice(_ device: InputDevice) {
+        self.device = device
+        UserDefaults.standard.set(device.uid, forKey: Prefs.micDevice)
+        guard !isPaused else { return }
+        try? capture?.start(device: device)
+    }
+
+    func stop() {
+        capture?.stop()
+        loop?.cancel()
+    }
+
+    private func receive(_ samples: [Float], _ level: Float) {
+        guard !isPaused else { return }
+        transcriber.append(samples)
+        levels = Array((levels + [level]).suffix(Self.barCount))
+    }
+
+    /// 演示态：灌入波形，不开麦克风。
+    func demo(levels: [Float]) {
+        self.levels = levels
+    }
+}
