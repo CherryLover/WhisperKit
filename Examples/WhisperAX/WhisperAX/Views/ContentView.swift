@@ -618,7 +618,7 @@ struct ContentView: View {
             Image(systemName: "circle.fill")
                 .foregroundStyle(speakerModelState == .loaded ? .green : (speakerModelState == .unloaded ? .red : .yellow))
                 .symbolEffect(.variableColor, isActive: speakerModelState != .loaded && speakerModelState != .unloaded)
-            Text(speakerModelState.description)
+            Text(LocalizedStringKey(speakerModelState.description))
                 .foregroundColor(.secondary)
 
             Spacer()
@@ -1206,7 +1206,7 @@ struct ContentView: View {
                         Image(systemName: "circle.fill")
                             .foregroundStyle(speakerModelState == .loaded ? .green : (speakerModelState == .unloaded ? .red : .yellow))
                             .font(.caption2)
-                        Text(speakerModelState.description)
+                        Text(LocalizedStringKey(speakerModelState.description))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
