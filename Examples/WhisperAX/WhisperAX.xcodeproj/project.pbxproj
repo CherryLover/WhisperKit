@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C1A000000000000000000002 /* TranscriptUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A000000000000000000001 /* TranscriptUploader.swift */; };
+		C1A000000000000000000005 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C1A000000000000000000004 /* Localizable.xcstrings */; };
 		161136102B3F6C68003C20F6 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1611360F2B3F6C68003C20F6 /* WhisperKit */; };
 		162514CE2DAE39250037301E /* SpellingMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 162514BC2DAE39250037301E /* SpellingMapping.swift */; };
 		162514CF2DAE39250037301E /* DistanceCalculation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 162514BA2DAE39250037301E /* DistanceCalculation.swift */; };
@@ -99,6 +101,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		C1A000000000000000000001 /* TranscriptUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptUploader.swift; sourceTree = "<group>"; };
+		C1A000000000000000000004 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		161135DE2B3F66DA003C20F6 /* WhisperAX Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WhisperAX Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		161135F02B3F66DC003C20F6 /* WhisperAX Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "WhisperAX Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		161135FA2B3F66DC003C20F6 /* WhisperAX Watch AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "WhisperAX Watch AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -190,6 +194,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C1A000000000000000000003 /* Upload */ = {
+			isa = PBXGroup;
+			children = (
+				C1A000000000000000000001 /* TranscriptUploader.swift */,
+			);
+			path = Upload;
+			sourceTree = "<group>";
+		};
 		162514BE2DAE39250037301E /* Evaluate */ = {
 			isa = PBXGroup;
 			children = (
@@ -245,6 +257,7 @@
 				1626683A2BB90CC9008F950A /* Info.plist */,
 				1677AFAB2B57618A008C61C0 /* WhisperAXApp.swift */,
 				1677AFE42B5769E5008C61C0 /* Views */,
+				C1A000000000000000000003 /* Upload */,
 				1677AFD72B576375008C61C0 /* Resources */,
 				1677AFAD2B57618A008C61C0 /* Preview Content */,
 			);
@@ -308,6 +321,7 @@
 			isa = PBXGroup;
 			children = (
 				1677AFE02B57678E008C61C0 /* Assets.xcassets */,
+				C1A000000000000000000004 /* Localizable.xcstrings */,
 				1677AFA92B57618A008C61C0 /* WhisperAX.entitlements */,
 			);
 			path = Resources;
@@ -515,6 +529,7 @@
 			knownRegions = (
 				en,
 				Base,
+				"zh-Hans",
 			);
 			mainGroup = 167B34552B05431E0076F261;
 			packageReferences = (
@@ -566,6 +581,7 @@
 				1677AFCA2B57618A008C61C0 /* Preview Assets.xcassets in Resources */,
 				1677AFC92B57618A008C61C0 /* Assets.xcassets in Resources */,
 				1677AFE12B57678E008C61C0 /* Assets.xcassets in Resources */,
+				C1A000000000000000000005 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -625,6 +641,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1677AFE62B57704E008C61C0 /* ContentView.swift in Sources */,
+				C1A000000000000000000002 /* TranscriptUploader.swift in Sources */,
 				1677AFC22B57618A008C61C0 /* WhisperAXApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

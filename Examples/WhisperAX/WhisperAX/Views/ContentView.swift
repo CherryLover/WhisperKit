@@ -57,6 +57,11 @@ struct ContentView: View {
     @AppStorage("chunkingStrategy") private var chunkingStrategy: ChunkingStrategy = .vad
     @AppStorage("encoderComputeUnits") private var encoderComputeUnits: MLComputeUnits = .cpuAndNeuralEngine
     @AppStorage("decoderComputeUnits") private var decoderComputeUnits: MLComputeUnits = .cpuAndNeuralEngine
+    @AppStorage("enableTextUpload") private var enableTextUpload: Bool = false
+    @AppStorage("textUploadURL") private var textUploadURL: String = ""
+    @AppStorage("enableAudioUpload") private var enableAudioUpload: Bool = false
+    @AppStorage("audioUploadURL") private var audioUploadURL: String = ""
+    @State private var uploadStatus: String = ""
 
     // MARK: Standard properties
 
@@ -161,6 +166,13 @@ struct ContentView: View {
         selectedCategoryId == menu.first(where: { $0.name == "Stream" })?.id
     }
 
+    /// 当前完整转写文本：复制与上传共用；finalizeText 前后结果一致。
+    private var fullTranscriptText: String {
+        enableEagerDecoding
+            ? confirmedText + hypothesisText
+            : TranscriptionUtilities.formatSegments(confirmedSegments + unconfirmedSegments, withTimestamps: enableTimestamps).joined(separator: "\n")
+    }
+
     func getComputeOptions() -> ModelComputeOptions {
         return ModelComputeOptions(audioEncoderCompute: encoderComputeUnits, textDecoderCompute: decoderComputeUnits)
     }
@@ -233,7 +245,7 @@ struct ContentView: View {
                 List(menu, selection: $selectedCategoryId) { item in
                     HStack {
                         Image(systemName: item.image)
-                        Text(item.name)
+                        Text(LocalizedStringKey(item.name))
                             .font(.system(.title3))
                             .bold()
                     }
@@ -287,22 +299,12 @@ struct ContentView: View {
             .toolbar(content: {
                 ToolbarItem {
                     Button {
-                        if !enableEagerDecoding {
-                            let fullTranscript = TranscriptionUtilities.formatSegments(confirmedSegments + unconfirmedSegments, withTimestamps: enableTimestamps).joined(separator: "\n")
-                            #if os(iOS)
-                            UIPasteboard.general.string = fullTranscript
-                            #elseif os(macOS)
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(fullTranscript, forType: .string)
-                            #endif
-                        } else {
-                            #if os(iOS)
-                            UIPasteboard.general.string = confirmedText + hypothesisText
-                            #elseif os(macOS)
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(confirmedText + hypothesisText, forType: .string)
-                            #endif
-                        }
+                        #if os(iOS)
+                        UIPasteboard.general.string = fullTranscriptText
+                        #elseif os(macOS)
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(fullTranscriptText, forType: .string)
+                        #endif
                     } label: {
                         Label("Copy Text", systemImage: "doc.on.doc")
                     }
@@ -518,7 +520,7 @@ struct ContentView: View {
                     Image(systemName: "circle.fill")
                         .foregroundStyle(modelState == .loaded ? .green : (modelState == .unloaded ? .red : .yellow))
                         .symbolEffect(.variableColor, isActive: modelState != .loaded && modelState != .unloaded)
-                    Text(modelState.description)
+                    Text(LocalizedStringKey(modelState.description))
 
                     Spacer()
 
@@ -1006,7 +1008,7 @@ struct ContentView: View {
             HStack {
                 Picker("", selection: $selectedTask) {
                     ForEach(DecodingTask.allCases, id: \.self) { task in
-                        Text(task.description.capitalized).tag(task.description)
+                        Text(LocalizedStringKey(task.description.capitalized)).tag(task.description)
                     }
                 }
                 .pickerStyle(SegmentedPickerStyle())
@@ -1236,6 +1238,17 @@ struct ContentView: View {
                 }
             }
 
+            Section(header: Text("Auto Upload")) {
+                uploadChannel("Upload Text", hint: "After transcription finishes, POST the text as JSON to this URL.", isOn: $enableTextUpload, url: $textUploadURL)
+                uploadChannel("Upload Audio", hint: "After transcription finishes, POST the audio as a WAV file (multipart/form-data) to this URL.", isOn: $enableAudioUpload, url: $audioUploadURL)
+                if !uploadStatus.isEmpty {
+                    Text(uploadStatus)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal)
+                }
+            }
+
             Section(header: Text("Experimental")) {
                 HStack {
                     Text("Eager Streaming Mode")
@@ -1271,11 +1284,33 @@ struct ContentView: View {
         })
     }
 
+    /// 一个上传通道：开关 + 说明 + 地址输入框（仅开启时显示）。
+    func uploadChannel(_ title: LocalizedStringKey, hint: LocalizedStringKey, isOn: Binding<Bool>, url: Binding<String>) -> some View {
+        VStack(alignment: .leading) {
+            HStack {
+                Text(title)
+                InfoButton(hint)
+                Spacer()
+                Toggle("", isOn: isOn)
+            }
+            if isOn.wrappedValue {
+                TextField("https://example.com/upload", text: url)
+                    .textFieldStyle(.roundedBorder)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    .keyboardType(.URL)
+                    #endif
+            }
+        }
+        .padding(.horizontal)
+    }
+
     struct InfoButton: View {
-        var infoText: String
+        var infoText: LocalizedStringKey
         @State private var showInfo = false
 
-        init(_ infoText: String) {
+        init(_ infoText: LocalizedStringKey) {
             self.infoText = infoText
         }
 
@@ -1566,6 +1601,7 @@ struct ContentView: View {
             isTranscribing = true
             do {
                 try await transcribeCurrentFile(path: path)
+                autoUpload(.file, samples: lastAudioFileSamples)
             } catch {
                 print("File selection error: \(error.localizedDescription)")
             }
@@ -1631,13 +1667,15 @@ struct ContentView: View {
             audioProcessor.stopRecording()
         }
 
+        let recordedSamples = Array(whisperKit?.audioProcessor.audioSamples ?? [])
+
         // If not looping, transcribe the full recorded buffer with diarization
         if !loop {
-            let recordedSamples = Array(whisperKit?.audioProcessor.audioSamples ?? [])
             transcribeTask = Task {
                 isTranscribing = true
                 do {
                     try await transcribeAndDiarize(recordedSamples)
+                    autoUpload(.recording, samples: recordedSamples)
                 } catch {
                     print("Error: \(error.localizedDescription)")
                 }
@@ -1647,6 +1685,26 @@ struct ContentView: View {
         }
 
         finalizeText()
+        if loop {
+            autoUpload(.stream, samples: recordedSamples)
+        }
+    }
+
+    /// 转写完成后的唯一上传入口：按设置组装 Job，结果写回 uploadStatus。
+    func autoUpload(_ source: TranscriptUploader.Source, samples: [Float]) {
+        let text = fullTranscriptText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let job = TranscriptUploader.Job(
+            source: source,
+            text: text,
+            language: selectedLanguage,
+            samples: samples,
+            sampleRate: WhisperKit.sampleRate,
+            textURL: text.isEmpty ? nil : TranscriptUploader.endpoint(enableTextUpload, textUploadURL),
+            audioURL: samples.isEmpty ? nil : TranscriptUploader.endpoint(enableAudioUpload, audioUploadURL)
+        )
+        guard job.textURL != nil || job.audioURL != nil else { return }
+        uploadStatus = String(localized: "Uploading…")
+        Task { uploadStatus = await TranscriptUploader.run(job) }
     }
 
     func finalizeText() {
