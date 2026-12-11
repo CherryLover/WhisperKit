@@ -26,6 +26,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "argmax-oss-swift", path: "../../.."),
+        .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.33.0"),
     ],
     targets: [
         .target(name: "AXEngine"),
@@ -38,12 +39,21 @@ let package = Package(
         ),
         .target(
             name: "AXCohere",
-            dependencies: ["AXEngine"]
+            dependencies: [
+                "AXEngine",
+                .product(name: "MLX", package: "mlx-swift"),
+                .product(name: "MLXNN", package: "mlx-swift"),
+            ]
         ),
         .target(
             name: "AXMacUI",
             dependencies: ["AXEngine", "AXWhisper", "AXCohere"]
         ),
         .testTarget(name: "AXEngineTests", dependencies: ["AXEngine"]),
+        .testTarget(
+            name: "AXCohereTests",
+            dependencies: ["AXCohere", "AXEngine"],
+            resources: [.copy("Resources")]
+        ),
     ]
 )

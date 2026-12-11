@@ -1,8 +1,13 @@
 import AXEngine
+import Foundation
 
 // ┌──────────────────────────────────────────────────────────────────┐
 // │ CohereProvider：Cohere Transcribe 2 / Nano，MLX 推理。              │
-// │ 占位实现 —— 由引擎侧 agent 填充；models 列表已是最终形态。            │
+// │                                                                  │
+// │   models        ── 描述（体积取自 ModelCatalog）                     │
+// │   installState  ── DownloadBoard（进行中/失败）▸ 文件是否齐全          │
+// │   download      ── Downloader → Models/<id>/                     │
+// │   load          ── CohereModel(目录) 包进 CohereEngine               │
 // └──────────────────────────────────────────────────────────────────┘
 
 public struct CohereProvider: ModelProvider {
@@ -14,19 +19,44 @@ public struct CohereProvider: ModelProvider {
         [
             ModelDescriptor(id: "cohere-transcribe-2-nano", displayName: "Cohere Transcribe 2 Nano",
                             runtime: .mlx, summary: "Next-gen model, 14 languages, small and fast",
-                            approxBytes: nil, badge: .new, languages: Self.languages),
+                            approxBytes: Self.bytes("cohere-transcribe-2-nano"), badge: .new, languages: Self.languages),
             ModelDescriptor(id: "cohere-transcribe-2", displayName: "Cohere Transcribe 2",
                             runtime: .mlx, summary: "Highest accuracy, best on Mac",
-                            approxBytes: nil, badge: nil, languages: Self.languages),
+                            approxBytes: Self.bytes("cohere-transcribe-2"), badge: nil, languages: Self.languages),
         ]
     }
 
-    public func installState(of id: String) async -> InstallState { .notInstalled }
+    public func installState(of id: String) async -> InstallState {
+        guard let spec = ModelCatalog.spec(id) else { return .notInstalled }
+        if let live = DownloadBoard.shared.state(id) { return live }
+        return ModelCatalog.isInstalled(spec) ? .installed : .notInstalled
+    }
+
     public func download(_ id: String, progress: @escaping @Sendable (Double) -> Void) async throws {
-        throw EngineError.notImplemented("CohereProvider.download")
+        try await Downloader.install(try Self.spec(id), progress: progress)
     }
-    public func delete(_ id: String) async throws {}
+
+    public func delete(_ id: String) async throws {
+        let dir = ModelCatalog.directory(try Self.spec(id).id)
+        let partial = dir.deletingLastPathComponent().appending(path: "\(id).partial")
+        for url in [dir, partial] where FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.removeItem(at: url)
+        }
+        DownloadBoard.shared.set(id, nil)
+    }
+
     public func load(_ id: String) async throws -> any TranscriptionEngine {
-        throw EngineError.notImplemented("CohereProvider.load")
+        let spec = try Self.spec(id)
+        guard ModelCatalog.isInstalled(spec) else { throw EngineError.notInstalled(id) }
+        guard let descriptor = models.first(where: { $0.id == id }) else { throw EngineError.unknownModel(id) }
+        let model = try CohereModel(directory: ModelCatalog.directory(id))
+        return CohereEngine(descriptor: descriptor, model: model)
     }
+
+    private static func spec(_ id: String) throws -> ModelSpec {
+        guard let spec = ModelCatalog.spec(id) else { throw EngineError.unknownModel(id) }
+        return spec
+    }
+
+    private static func bytes(_ id: String) -> Int64? { ModelCatalog.spec(id)?.totalBytes }
 }
