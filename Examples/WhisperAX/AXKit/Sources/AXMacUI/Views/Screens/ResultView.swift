@@ -14,6 +14,7 @@ struct ResultView: View {
     @State private var playback: Playback?
     @State private var finding = false
     @State private var find = ""
+    @State private var exporting = Demo.exportOpen
 
     var body: some View {
         if let record = app.currentRecord {
@@ -23,17 +24,33 @@ struct ResultView: View {
                     NoSpeechView(record: record)
                 } else {
                     SegmentList(record: record, playback: playback, find: finding ? find : "")
-                    ResultBar(record: record, playback: playback)
+                    ResultBar(record: record, playback: playback, exporting: $exporting)
                 }
             }
+            .overlay { if exporting { exportLayer(record) } }
             .task(id: record.id) {
                 playback?.stop()
                 playback = Playback(url: app.store.hasAudio(record.id) ? app.store.audioURL(record.id) : nil,
                                     fallbackDuration: record.duration)
                 playback?.seek(Demo.playbackTime, autoplay: false)
                 finding = false
+                exporting = Demo.exportOpen
             }
         }
+    }
+
+    /// 06 导出浮层：点空白处关闭，选完格式自动关闭。
+    private func exportLayer(_ record: Record) -> some View {
+        Color.black.opacity(0.001)
+            .onTapGesture { exporting = false }
+            .overlay(alignment: .bottomTrailing) {
+                ExportMenu(record: record) { exporting = false }
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
+                    .shadow(color: .black.opacity(0.12), radius: 16, y: 12)
+                    .padding(.trailing, 108).padding(.bottom, 84)
+            }
+            .onExitCommand { exporting = false }
     }
 
     private func header(_ record: Record) -> some View {
@@ -72,6 +89,7 @@ struct IconButton: View {
                 .frame(width: 32, height: 32).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
         .help(help)
     }
 }

@@ -6,11 +6,11 @@ import Foundation
 // └──────────────────────────────────────────────────────────────────┘
 
 enum Format {
-    /// 65.4 → "01:05"；超过一小时 → "1:01:05"。
-    static func clock(_ seconds: Double) -> String {
+    /// 65.4 → "01:05"（compact: "1:05"）；超过一小时 → "1:01:05"。
+    static func clock(_ seconds: Double, compact: Bool = false) -> String {
         let total = max(0, Int(seconds))
         let (h, m, s) = (total / 3600, total / 60 % 60, total % 60)
-        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: compact ? "%d:%02d" : "%02d:%02d", m, s)
     }
 
     /// 72 → "1 分 12 秒" / "1 min 12 sec"。

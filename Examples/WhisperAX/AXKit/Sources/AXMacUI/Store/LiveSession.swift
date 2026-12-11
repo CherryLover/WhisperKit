@@ -68,6 +68,11 @@ final class LiveSession {
         loop?.cancel()
     }
 
+    /// 等实时识别循环真正退出——之后才能把同一个引擎交给整段识别。
+    func drained() async {
+        await loop?.value
+    }
+
     private func receive(_ samples: [Float], _ level: Float) {
         guard !isPaused else { return }
         transcriber.append(samples)

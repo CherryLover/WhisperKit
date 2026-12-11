@@ -158,8 +158,8 @@ final class WorkState {
 
     /// 预计剩余秒数；进度太小时不估计。
     var remaining: Double? {
-        guard fraction > 0.05, fraction < 1 else { return nil }
         let elapsed = Date().timeIntervalSince(startedAt)
+        guard fraction > 0.05, fraction < 1, elapsed > 2 else { return nil }
         return elapsed / fraction * (1 - fraction)
     }
 

@@ -4,13 +4,14 @@ import SwiftUI
 // ┌──────────────────────────────────────────────────────────────────┐
 // │ 结果页底栏：播放 · 进度 · 上传状态 · 导出… · 复制全文                 │
 // │ 上传失败时在底栏上方就地显示红色条：原因 + 重试 + 检查地址。           │
+// │ 导出面板是窗口内浮层（同设计稿），由 ResultView 叠放。                 │
 // └──────────────────────────────────────────────────────────────────┘
 
 struct ResultBar: View {
     @Environment(AppStore.self) private var app
     let record: Record
     let playback: Playback?
-    @State private var exporting = Demo.exportOpen
+    @Binding var exporting: Bool
     @State private var copied = false
 
     var body: some View {
@@ -23,7 +24,7 @@ struct ResultBar: View {
                 UploadStatus(record: record)
                 Button(L("Export…")) { exporting.toggle() }
                     .buttonStyle(AXButtonStyle(kind: .secondary, height: 38))
-                    .popover(isPresented: $exporting, arrowEdge: .top) { ExportMenu(record: record) }
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(exporting ? Theme.ink : .clear))
                 Button(copied ? L("Copied") : L("Copy all")) { copy() }
                     .buttonStyle(AXButtonStyle(kind: .primary, height: 38))
                     .keyboardShortcut("c", modifiers: [.command, .shift])

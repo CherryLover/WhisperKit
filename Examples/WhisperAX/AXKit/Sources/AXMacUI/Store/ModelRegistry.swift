@@ -58,7 +58,9 @@ final class ModelRegistry {
         if selected == nil, let first = installed.first { select(first.id) }
     }
 
+    /// 只能选中已安装的模型；其它情况忽略，当前选择保持不变。
     func select(_ id: String) {
+        guard state(id) == .installed else { return }
         selectedID = id
         UserDefaults.standard.set(id, forKey: Prefs.selectedModel)
     }
@@ -73,7 +75,7 @@ final class ModelRegistry {
                 }
                 self?.finish(id, .installed)
             } catch {
-                self?.finish(id, Task.isCancelled ? .notInstalled : .failed(message: error.localizedDescription))
+                self?.finish(id, Task.isCancelled ? .notInstalled : .failed(message: Self.describe(error)))
             }
         }
     }
@@ -123,6 +125,12 @@ final class ModelRegistry {
         guard downloads.removeValue(forKey: id) != nil else { return }
         states[id] = state
         if state == .installed, selected == nil { select(id) }
+    }
+
+    /// 引擎错误描述是英文契约文案；「尚未实现」翻成用户能懂的话，其它原样显示。
+    nonisolated static func describe(_ error: Error) -> String {
+        if case EngineError.notImplemented = error { return L("This model isn't available yet — coming soon") }
+        return error.localizedDescription
     }
 
     private func unload() async {

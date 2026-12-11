@@ -9,7 +9,8 @@ import WhisperKit
 // │                  │ token 回调：上报进度 / 响应取消                  │
 // │                  └ segment 回调：逐段上报（时间已是绝对值）         │
 // │                                                                  │
-// │ actor 串行化：同一个 WhisperKit 不允许并发 transcribe。             │
+// │ 同一个 WhisperKit 不能并发 transcribe（segment 回调挂在实例上）；   │
+// │ 调用方（LiveTranscriber / AppStore）保证一次只跑一个。              │
 // └──────────────────────────────────────────────────────────────────┘
 
 actor WhisperEngine: TranscriptionEngine {

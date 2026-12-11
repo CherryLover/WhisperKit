@@ -5,30 +5,41 @@ import UniformTypeIdentifiers
 // ┌──────────────────────────────────────────────────────────────────┐
 // │ 06 导出：txt / md / srt / vtt / wav + 包含时间戳 + 再上传一次         │
 // │ 选格式 → 保存面板 → 写文件。内容由 Exporter 纯函数生成。              │
+// │ 以窗口内浮层呈现（ResultView.exportLayer），与设计稿一致。             │
 // └──────────────────────────────────────────────────────────────────┘
 
 struct ExportMenu: View {
     @Environment(AppStore.self) private var app
     @AppStorage("ax.exportTimestamps") private var timestamps = true
     let record: Record
+    /// 选完一项后关闭浮层。
+    var onDone: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(L("Export as")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.secondary)
                 .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 4)
             ForEach(formats) { format in
-                MenuRow(title: format.title, trailing: ".\(format.fileExtension)") { save(format) }
+                MenuRow(title: format.title, trailing: ".\(format.fileExtension)") { onDone(); save(format) }
             }
             Divider().padding(.vertical, 6).padding(.horizontal, 4)
-            Toggle(L("Include timestamps"), isOn: $timestamps)
-                .toggleStyle(.switch).controlSize(.small).tint(Theme.toggleGreen)
-                .font(.system(size: 13))
-                .padding(.horizontal, 10).frame(height: 34)
-            MenuRow(title: L("Upload again"), trailing: "") { app.upload(record.id) }
-                .disabled(Uploader.Endpoints.current().isEmpty)
+            HStack {
+                Text(L("Include timestamps"))
+                Spacer()
+                Toggle("", isOn: $timestamps).labelsHidden()
+                    .toggleStyle(.switch).controlSize(.small).tint(Theme.toggleGreen)
+            }
+            .font(.system(size: 13))
+            .padding(.horizontal, 10).frame(height: 34)
+            MenuRow(title: L("Upload again"), trailing: "") { onDone(); reupload() }
         }
         .padding(6)
         .frame(width: 260)
+    }
+
+    /// 没配置上传地址时直接带去设置页，而不是给一个灰按钮。
+    private func reupload() {
+        Uploader.Endpoints.current().isEmpty ? (app.sheet = .settings) : app.upload(record.id)
     }
 
     /// 没有存档音频时不提供 wav。

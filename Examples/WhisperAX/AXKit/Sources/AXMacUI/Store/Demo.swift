@@ -10,6 +10,7 @@ import Foundation
 // │       mic · models · settings                                    │
 // │   -AXAutoModel <id>    启动后自动下载并选中模型                       │
 // │   -AXAutoFile <路径>   模型就绪后自动走一遍文件转写                    │
+// │   -AXOpenSheet models|settings   启动后直接打开某个表单              │
 // │                                                                  │
 // │ Release 构建里 state 恒为 nil，以下逻辑全部短路。                     │
 // └──────────────────────────────────────────────────────────────────┘
@@ -20,10 +21,12 @@ enum Demo {
     static let state = UserDefaults.standard.string(forKey: "AXDemoState")
     static let autoModel = UserDefaults.standard.string(forKey: "AXAutoModel")
     static let autoFile = UserDefaults.standard.string(forKey: "AXAutoFile")
+    static let openSheet = UserDefaults.standard.string(forKey: "AXOpenSheet")
     #else
     static let state: String? = nil
     static let autoModel: String? = nil
     static let autoFile: String? = nil
+    static let openSheet: String? = nil
     #endif
 
     static var editingIndex: Int? { state == "result" ? 2 : nil }
@@ -50,6 +53,7 @@ enum Demo {
     // ─── 端到端自动化 ──────────────────────────────────────────────
 
     private static func automate(_ app: AppStore) async {
+        app.sheet = openSheet.flatMap(AppStore.Sheet.init(rawValue:))
         if let id = autoModel {
             if app.registry.state(id) != .installed { app.registry.download(id) }
             while case .downloading = app.registry.state(id) { try? await Task.sleep(for: .milliseconds(500)) }

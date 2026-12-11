@@ -1,0 +1,56 @@
+# AXMacUI — WhisperAX 的 Mac 界面
+
+只认 `AXEngine` 协议；具体引擎（AXWhisper / AXCohere）只在 `ModelRegistry.defaultProviders` 出现一次。
+
+```
+AXMacUI/
+├── AXMacRoot.swift          入口：侧栏 + 按 route 切换的主区域；全窗口拖放、⌘R / ⌘O、透明标题栏
+├── Store/                   状态（@Observable，主线程）
+│   ├── AppStore.swift       唯一状态源：route / sheet / 历史 / 上传；WorkState（转写进度）
+│   ├── AppStore+Flows.swift 录音、文件、整理全文 → 同一条「识别 → 保存 → 上传」路径
+│   ├── LiveSession.swift    一次录音 = AudioCapture + LiveTranscriber + 波形；暂停 / 换麦克风
+│   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载 / 取消 / 删除、选中、引擎缓存
+│   ├── Record.swift         Record / UploadReport；按日期分组、全文搜索、标题
+│   ├── RecordStore.swift    磁盘：Records/<uuid>/record.json + audio.wav
+│   ├── Prefs.swift          UserDefaults 键（上传四键与旧版共享）+ WhisperTuning 注入
+│   └── Demo.swift           DEBUG 启动参数：-AXDemoState / -AXAutoModel / -AXAutoFile
+├── Audio/                   音频（纯逻辑，无 UI）
+│   ├── AudioCapture.swift   AVAudioEngine → 16kHz 单声道 Float + 电平
+│   ├── AudioDevices.swift   CoreAudio 输入设备列表（UID 持久化）
+│   ├── AudioDecoder.swift   任意音视频文件 → 16kHz Float（AVAssetReader 一条路径）
+│   ├── LiveTranscriber.swift 引擎无关的伪流式：反复识别未定稿窗口
+│   ├── ConfirmPolicy.swift  定稿规则（纯函数）：两轮一致且非末段 → 定稿；超窗强制
+│   ├── Playback.swift       结果页播放器，供高亮正在播放的段落
+│   └── Wav.swift            Float ⇄ 16-bit WAV（存档 / 导出 / 上传共用）
+├── Output/                  结果往外走的两条路
+│   ├── Exporter.swift       txt / md / srt / vtt（纯函数）
+│   └── Uploader.swift       线协议同旧版 TranscriptUploader：JSON 文本 + multipart audio_file
+├── Support/                 L()（本地化唯一入口）、Format（时间 / 体积 / 拼接）、DemoData
+├── Views/
+│   ├── Theme.swift          颜色、按钮样式、进度条、页头
+│   ├── Sidebar/             搜索 · 历史分组 · 模型芯片 · 设置
+│   ├── Screens/             01 Onboarding · 02 Home · 03 Recording · 04 Working ·
+│   │                        05 Result + ResultBar · 07 ErrorViews
+│   ├── Sheets/              ModelPicker · Settings · 06 ExportMenu（popover）
+│   └── Parts/ModelBits.swift 徽章 + DownloadAction（下载 / 进度 / 取消 / 失败重试）
+└── Resources/Localizable.xcstrings   en 源 + zh-Hans，key = 英文原文
+```
+
+## 数据流
+
+```
+麦克风 ─► AudioCapture ─► LiveSession ─► LiveTranscriber ──tick──► engine.transcribe(窗口)
+                                              │                     └► ConfirmPolicy ─► 黑字 / 灰字
+                         stop ────────────────┘
+文件 ──► AudioDecoder ─┐
+录音全部采样 ──────────┴─► AppStore.runWork ─► engine.transcribe(全部) ─► WorkState（进度 / 逐段）
+                                                  └► Record ─► RecordStore ─► Uploader ─► UploadReport
+```
+
+## 约定
+
+- **文案只走 `L("English key")`**：包内资源不被 App 的 catalog 提取；`LocalizationTests` 会 grep 源码，
+  任何没有 zh-Hans 的 key 都会让测试失败。注意 Xcode 会为 key 生成符号，「Rename」与「Rename…」这类只差标点的 key 会冲突。
+- **引擎失败一律就地显示**：下载失败 → 卡片；加载失败 → 录音页状态胶囊；转写失败 → 进度卡片。没有弹窗。
+- **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings`
+  用临时目录渲染样例数据；`-AXAutoModel whisper-small -AXAutoFile <沙盒内路径>` 走真实下载 + 文件转写。

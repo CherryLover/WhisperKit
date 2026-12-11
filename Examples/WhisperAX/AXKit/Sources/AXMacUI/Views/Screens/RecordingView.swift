@@ -61,9 +61,9 @@ private struct MicMenu: View {
                 Button(device.name) { session.switchDevice(device) }
             }
         } label: {
-            Label(session.device?.name ?? L("Default microphone"), systemImage: "mic")
+            ToolbarPill(icon: "mic", title: session.device?.name ?? L("Default microphone"))
         }
-        .menuStyle(.button)
+        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
         .fixedSize()
     }
 }
@@ -82,15 +82,33 @@ struct LanguageMenu: View {
                 Button(Format.language(code)) { app.setLanguage(code) }
             }
         } label: {
-            Text(L("Language: %@", label))
+            ToolbarPill(icon: nil, title: L("Language: %@", label))
         }
-        .menuStyle(.button)
+        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
         .fixedSize()
     }
 
     private var label: String {
         guard language.isEmpty, let detected else { return Format.language(language) }
         return "\(L("Auto")) · \(Format.language(detected))"
+    }
+}
+
+/// 页头里白底描边的小按钮外观（菜单标签用）。
+struct ToolbarPill: View {
+    let icon: String?
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let icon { Image(systemName: icon).font(.system(size: 11, weight: .semibold)) }
+            Text(title)
+            if icon != nil { Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.secondary) }
+        }
+        .font(.system(size: 12))
+        .padding(.horizontal, 10).frame(height: 30)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.control))
     }
 }
 
@@ -104,7 +122,7 @@ private struct LiveTextView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Spacer(minLength: 0)
-                    ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, text in
+                    ForEach(Array(paragraphs.dropLast().enumerated()), id: \.offset) { _, text in
                         Text(text).font(.system(size: 19)).lineSpacing(8)
                     }
                     tail
@@ -125,8 +143,11 @@ private struct LiveTextView: View {
         return stride(from: 0, to: segments.count, by: 3).map { Array(segments[$0..<min($0 + 3, segments.count)]).joinedText }
     }
 
+    /// 最后一段已定稿文字 + 灰色识别中文字 + 红色光标，排在同一段里。
     private var tail: some View {
-        (Text(session.transcriber.hypothesis).foregroundColor(Theme.pending) + Text(verbatim: " ▍").foregroundColor(Theme.red))
+        (Text(paragraphs.last ?? "")
+            + Text(session.transcriber.hypothesis).foregroundColor(Theme.pending)
+            + Text(verbatim: " ▍").foregroundColor(Theme.red))
             .font(.system(size: 19)).lineSpacing(8)
     }
 

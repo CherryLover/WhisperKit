@@ -22,6 +22,7 @@ struct OnboardingView: View {
             HStack(alignment: .top, spacing: 16) {
                 ForEach(featured, id: \.id) { OnboardingCard(model: $0) }
             }
+            .fixedSize(horizontal: false, vertical: true)
 
             Text(L("You can switch models anytime from the bottom left · You can close this window while it downloads"))
                 .font(.system(size: 12)).foregroundStyle(Theme.secondary)
@@ -61,7 +62,7 @@ private struct OnboardingCard: View {
             .padding(.top, 4)
         }
         .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 200, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(active ? Theme.ink : Theme.border, lineWidth: active ? 2 : 1))
     }

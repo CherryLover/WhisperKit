@@ -85,20 +85,26 @@ private struct SegmentPreview: View {
     let work: WorkState
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(L("Recognized text appears here as it comes in"))
-                    .font(.system(size: 12)).foregroundStyle(Theme.secondary)
-                ForEach(Array(work.segments.enumerated()), id: \.offset) { i, segment in
-                    TimedLine(time: segment.start, text: segment.text)
-                        .opacity(i == work.segments.count - 1 ? 0.55 : 1)
-                }
-                if work.error == nil { skeleton }
+        ScrollViewReader { proxy in
+            ScrollView {
+                content.id("content")
             }
-            .padding(.horizontal, 64).padding(.vertical, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .onChange(of: work.segments.count) { proxy.scrollTo("content", anchor: .bottom) }
         }
-        .defaultScrollAnchor(.bottom)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(L("Recognized text appears here as it comes in"))
+                .font(.system(size: 12)).foregroundStyle(Theme.secondary)
+            ForEach(Array(work.segments.enumerated()), id: \.offset) { i, segment in
+                TimedLine(time: segment.start, text: segment.text)
+                    .opacity(i == work.segments.count - 1 ? 0.55 : 1)
+            }
+            if work.error == nil { skeleton }
+        }
+        .padding(.horizontal, 64).padding(.vertical, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var skeleton: some View {

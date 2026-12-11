@@ -54,9 +54,11 @@ extension AppStore {
         guard let session = live else { return }
         session.stop()
         live = nil
-        let samples = session.transcriber.samples
-        guard !samples.isEmpty else { route = .home; return }
-        runWork(WorkState(kind: .finalize, duration: session.transcriber.duration), source: .recording) { samples }
+        guard !session.transcriber.samples.isEmpty else { route = .home; return }
+        runWork(WorkState(kind: .finalize, duration: session.transcriber.duration), source: .recording) {
+            await session.drained()
+            return session.transcriber.samples
+        }
     }
 
     func setLanguage(_ code: String) {

@@ -92,7 +92,7 @@ private struct RecordRow: View {
         RowShell(selected: app.route == .record(record.id)) {
             Text(record.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
             HStack(spacing: 4) {
-                Text(verbatim: "\(Format.clock(record.duration)) · \(Format.listTime(record.createdAt))")
+                Text(verbatim: "\(Format.clock(record.duration, compact: true)) · \(Format.listTime(record.createdAt))")
                 if record.uploadFailed {
                     Text("· " + L("Upload failed")).fontWeight(.semibold).foregroundStyle(Theme.error)
                 }

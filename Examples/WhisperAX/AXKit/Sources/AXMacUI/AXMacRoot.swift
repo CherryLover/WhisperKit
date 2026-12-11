@@ -31,6 +31,7 @@ public struct AXMacRoot: View {
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
         .ignoresSafeArea()
+        .toolbarBackground(.hidden, for: .windowToolbar)
         .background(WindowChrome())
         .environment(app)
         .dropDestination(for: URL.self) { urls, _ in
@@ -81,16 +82,29 @@ struct DetailView: View {
 /// 透明标题栏 + 内容铺满，红绿灯落在侧边栏顶部，与设计稿一致。
 private struct WindowChrome: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        DispatchQueue.main.async {
-            guard let window = view.window else { return }
-            window.titlebarAppearsTransparent = true
-            window.titleVisibility = .hidden
-            window.styleMask.insert(.fullSizeContentView)
-            window.backgroundColor = NSColor(Theme.ground)
-        }
+        let view = ChromeView()
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {}
+
+    /// 进入窗口时配置一次；SwiftUI 之后不会再改这些属性。
+    private final class ChromeView: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.titlebarSeparatorStyle = .none
+            window.styleMask.insert(.fullSizeContentView)
+            window.backgroundColor = NSColor(Theme.ground)
+            window.toolbar = nil
+            // 首次打开给到设计稿尺寸 1120×720
+            if window.frame.width < 1120 {
+                window.setContentSize(NSSize(width: 1120, height: 720))
+                window.center()
+            }
+            DispatchQueue.main.async { window.makeFirstResponder(nil) }
+        }
+    }
 }

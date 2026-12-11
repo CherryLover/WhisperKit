@@ -84,7 +84,8 @@ private struct ModelRow: View {
     private var inUse: Bool { app.registry.selected?.id == model.id }
 
     private var subtitle: String {
-        ([model.localizedSummary] + [model.sizeText].compactMap { $0 }).joined(separator: " · ")
+        let summary = model.localizedSummary.trimmingCharacters(in: CharacterSet(charactersIn: "。."))
+        return ([summary] + [model.sizeText].compactMap { $0 }).joined(separator: " · ")
     }
 
     @ViewBuilder
@@ -115,6 +116,7 @@ struct SheetHeader: View {
                 .padding(.horizontal, 14).frame(height: 32)
                 .background(Theme.chip, in: RoundedRectangle(cornerRadius: 8))
                 .keyboardShortcut(.defaultAction)
+                .focusEffectDisabled()
         }
         .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 12)
     }

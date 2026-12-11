@@ -45,9 +45,9 @@ private struct RecognitionSection: View {
                 .labelsHidden().fixedSize()
             }
             SettingsRow(title: L("Also translate to English"), note: whisper ? nil : L("Whisper models only")) {
-                Toggle("", isOn: $translate).disabled(!whisper)
+                Toggle("", isOn: $translate).tint(Theme.toggleGreen).disabled(!whisper)
             }
-            SettingsRow(title: L("Show timestamps"), last: true) { Toggle("", isOn: $timestamps) }
+            SettingsRow(title: L("Show timestamps"), last: true) { Toggle("", isOn: $timestamps).tint(Theme.toggleGreen) }
         }
     }
 
@@ -97,7 +97,7 @@ private struct UploadChannel: View {
             HStack {
                 Text(title)
                 Spacer()
-                Toggle("", isOn: $isOn)
+                Toggle("", isOn: $isOn).tint(Theme.toggleGreen)
             }
             if isOn {
                 VStack(alignment: .leading, spacing: 4) {
@@ -163,7 +163,6 @@ private struct SettingsGroup<Content: View>: View {
         VStack(spacing: 0) { content }
             .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
             .toggleStyle(.switch)
-            .tint(Theme.toggleGreen)
     }
 }
 
