@@ -86,6 +86,37 @@ final class CloudUITests: XCTestCase {
         XCTAssertEqual(ran, 2)
     }
 
+    /// 主窗口不在眼前（关了 / 最小化 / App 在后台，如 ⌥Space 快速录音）→ 独立浮窗；否则挂主窗口。
+    func testGateHostPicksPanelUnlessMainWindowIsInFront() {
+        XCTAssertEqual(GateHost.pick(mainShown: true, active: true), .sheet)
+        XCTAssertEqual(GateHost.pick(mainShown: false, active: true), .panel, "主窗口关着：sheet 无处可挂")
+        XCTAssertEqual(GateHost.pick(mainShown: true, active: false), .panel, "App 在后台：sheet 看不见")
+        XCTAssertEqual(GateHost.pick(mainShown: false, active: false), .panel)
+    }
+
+    func testFirstUseGateGoesToPanelWhenMainWindowClosed() async {
+        let provider = StateProvider()
+        provider.state = .installed
+        let app = makeApp(provider)
+        await app.registry.refresh()
+        app.registry.select("cloud")
+
+        app.probeGateHost = { .panel }
+        var ran = 0
+        XCTAssertFalse(app.confirmCloud { ran += 1 }, "快速录音首次用云端：照样先问")
+        XCTAssertEqual(app.gate, .firstUse)
+        XCTAssertEqual(app.gateHost, .panel)
+        app.passGate()
+        XCTAssertEqual(ran, 1)
+        XCTAssertNil(app.gate)
+
+        app.probeGateHost = { .sheet }
+        XCTAssertFalse(app.confirmCloud { ran += 1 })
+        XCTAssertEqual(app.gateHost, .sheet, "每次提问时重新判断")
+        app.closeGate()
+        XCTAssertEqual(ran, 1, "取消就不执行")
+    }
+
     func testPassGateLocallySwitchesModelThenContinues() async {
         let provider = StateProvider()
         provider.state = .installed

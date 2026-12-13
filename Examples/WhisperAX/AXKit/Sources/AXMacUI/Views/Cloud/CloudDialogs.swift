@@ -1,4 +1,6 @@
+import AppKit
 import AXEngine
+import Observation
 import SwiftUI
 
 // ┌──────────────────────────────────────────────────────────────────┐
@@ -9,6 +11,9 @@ import SwiftUI
 // │                                                                  │
 // │ 三个出口都交回 AppStore：继续 passGate · 改用本机模型 passGateLocally · │
 // │ 取消 closeGate。弹窗自己不碰识别流程。                                │
+// │                                                                  │
+// │ 两个宿主：gateHost == .sheet → 主窗口 sheet（AXMacRoot）；           │
+// │          gateHost == .panel → GatePanel 独立浮窗（本文件末尾）。      │
 // └──────────────────────────────────────────────────────────────────┘
 
 struct CloudGateSheet: View {
@@ -47,7 +52,6 @@ private struct DialogIcon: View {
 
 private struct FirstUseDialog: View {
     @Environment(AppStore.self) private var app
-    @Environment(\.openSettings) private var openSettings
     let model: ModelDescriptor
     @State private var remember = false
 
@@ -59,7 +63,7 @@ private struct FirstUseDialog: View {
             BillingNote()
             Toggle(L("Don't show this again"), isOn: $remember).toggleStyle(.checkbox).font(.system(size: 13))
             HStack(spacing: 10) {
-                Button(L("Cloud settings")) { SettingsTab.cloud.select(); app.closeGate(); openSettings() }
+                Button(L("Cloud settings")) { app.openCloudSettings() }
                     .buttonStyle(.plain).font(.system(size: 13)).foregroundStyle(CloudColors.link)
                 Spacer()
                 Button(L("Use an on-device model")) { app.passGateLocally() }.buttonStyle(AXButtonStyle(kind: .secondary, height: 36))
@@ -145,5 +149,73 @@ private struct LongFileDialog: View {
             text += " " + L("The audio is over %lld minutes, so speakers won't be told apart this time.", Int(limit / 60))
         }
         return text
+    }
+}
+
+// ┌──────────────────────────────────────────────────────────────────┐
+// │ GatePanel：主窗口不在眼前时的独立确认浮窗                             │
+// │                                                                  │
+// │   app.gate + gateHost == .panel ─► 居中浮窗（激活 App，浮在最上）     │
+// │   gate 清空 ─► 收起；用户点红叉 ─► closeGate（等同取消）              │
+// │                                                                  │
+// │ 与 BubbleController 一样只是 AppStore 的观察者，业务流不调显示 / 隐藏。 │
+// └──────────────────────────────────────────────────────────────────┘
+
+@MainActor
+final class GatePanel: NSObject, NSWindowDelegate {
+    private static var shared: GatePanel?
+    private let app: AppStore
+    private var window: NSWindow?
+
+    static func install(_ app: AppStore) {
+        guard shared == nil else { return }
+        shared = GatePanel(app: app)
+    }
+
+    private init(app: AppStore) {
+        self.app = app
+        super.init()
+        observe()
+    }
+
+    private func observe() {
+        withObservationTracking { sync() } onChange: { [weak self] in
+            Task { @MainActor in self?.observe() }
+        }
+    }
+
+    private func sync() {
+        dismiss()
+        guard app.gateHost == .panel, let gate = app.gate else { return }
+        present(gate)
+    }
+
+    private func present(_ gate: CloudGate) {
+        let host = NSHostingController(rootView: CloudGateSheet(gate: gate).environment(app))
+        let window = NSWindow(contentViewController: host)
+        window.styleMask = [.titled, .closable]
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.level = .floating
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        window.center()
+        self.window = window
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    /// 程序收起：先放掉引用，windowWillClose 就不会当成用户取消。
+    private func dismiss() {
+        let closing = window
+        window = nil
+        closing?.close()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard window != nil else { return }
+        window = nil
+        app.closeGate()
     }
 }

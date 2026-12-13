@@ -43,11 +43,18 @@ public struct AXMacScene: Scene {
     /// 把主窗口叫到前台；关掉了就重开一个（菜单栏面板、⌘N / ⌘O 共用）。
     @MainActor static func showMain(_ open: OpenWindowAction) {
         NSApp.activate(ignoringOtherApps: true)
-        // SwiftUI 给 WindowGroup 窗口的 identifier 形如 "main-AppWindow-1"；关掉的窗口不算
-        let existing = NSApp.windows.first {
-            $0.identifier?.rawValue.hasPrefix(mainWindow) == true && ($0.isVisible || $0.isMiniaturized)
-        }
+        let existing = NSApp.windows.first { isMain($0) && ($0.isVisible || $0.isMiniaturized) }
         existing.map { $0.makeKeyAndOrderFront(nil) } ?? open(id: mainWindow)
+    }
+
+    /// 此刻真正显示在屏幕上的主窗口（关掉 / 最小化的不算）。
+    @MainActor static var mainOnScreen: NSWindow? {
+        NSApplication.shared.windows.first { isMain($0) && $0.isVisible && !$0.isMiniaturized }
+    }
+
+    /// SwiftUI 给 WindowGroup 窗口的 identifier 形如 "main-AppWindow-1"。
+    @MainActor private static func isMain(_ window: NSWindow) -> Bool {
+        window.identifier?.rawValue.hasPrefix(mainWindow) == true
     }
 }
 
@@ -112,7 +119,9 @@ struct AXMacRoot: View {
             return true
         }
         .sheet(item: $app.sheet) { _ in ModelPickerSheet().environment(app) }
-        .sheet(item: $app.gate) { CloudGateSheet(gate: $0).environment(app) }
+        .sheet(item: Binding(get: { app.gateHost == .sheet ? app.gate : nil }, set: { app.gate = $0 })) {
+            CloudGateSheet(gate: $0).environment(app)
+        }
         .task { await boot() }
     }
 
@@ -123,6 +132,9 @@ struct AXMacRoot: View {
         let open = openWindow
         MenuBarController.install(app) { AXMacScene.showMain(open) }
         BubbleController.install(app)
+        GatePanel.install(app)
+        let settings = openSettings
+        app.showSettings = { settings() }
         #if DEBUG
         DemoRemote.install(app, openWindow: openWindow, openSettings: openSettings)
         #endif

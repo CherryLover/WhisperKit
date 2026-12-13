@@ -1,3 +1,4 @@
+import AppKit
 import AVFoundation
 import AXEngine
 import Foundation
@@ -12,6 +13,10 @@ import Foundation
 // │                                                                  │
 // │ 只有选中的是云端模型才拦；本机模型一路直通。不自动换模型：              │
 // │ 「改用本机模型」永远是用户自己点的。                                  │
+// │                                                                  │
+// │ 弹窗挂哪（GateHost，提问那一刻定）：主窗口在屏幕上且 App 在前台 →     │
+// │ 主窗口 sheet；否则（⌥Space 快速录音时主窗口关着 / 在后台）→ 独立浮窗   │
+// │ GatePanel，保证一定看得见。                                         │
 // └──────────────────────────────────────────────────────────────────┘
 
 enum CloudGate: Identifiable, Equatable {
@@ -23,6 +28,17 @@ enum CloudGate: Identifiable, Equatable {
         case .firstUse: "first"
         case .longFile(let name, _): "long-\(name)"
         }
+    }
+}
+
+enum GateHost: Equatable {
+    case sheet, panel
+
+    static func pick(mainShown: Bool, active: Bool) -> GateHost { mainShown && active ? .sheet : .panel }
+
+    /// 此刻的真实窗口状态。
+    @MainActor static func current() -> GateHost {
+        pick(mainShown: AXMacScene.mainOnScreen != nil, active: NSApplication.shared.isActive)
     }
 }
 
@@ -52,6 +68,7 @@ extension AppStore {
     }
 
     func ask(_ gate: CloudGate, then next: @escaping () -> Void) {
+        gateHost = probeGateHost()
         gateNext = next
         self.gate = gate
     }
@@ -76,6 +93,14 @@ extension AppStore {
     func closeGate() {
         gate = nil
         gateNext = nil
+    }
+
+    /// 弹窗「云端设置」：关掉弹窗，打开设置 › 云端（sheet / 浮窗同一条路）。
+    func openCloudSettings() {
+        SettingsTab.cloud.select()
+        closeGate()
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        showSettings()
     }
 
     /// 「改用本机模型」：用第一个已安装的本机模型；一个都没有就打开模型表单。返回是否换成了。

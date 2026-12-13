@@ -29,6 +29,7 @@ AXMacUI/
 │   ├── CloudFlow.swift      AppStore 扩展：connectUsage · absorb（入账 + 回写 Record.cost）· costSoFar · saveKey ·
 │   │                        connectKey / verifyKey（存 Key 即验证）· storedKey · DEBUG -AXGeminiKeyImport
 │   ├── CloudGate.swift      首次使用确认 / 长文件（> 30 分钟）预估费用确认 → gate；passGate / passGateLocally / useLocalModel
+│   │                        · GateHost（主窗口在前台 → sheet，否则 → 独立浮窗）· openCloudSettings
 │   └── CloudTrial.swift     试一下识别：TrialSample（Resources/Samples 4 段 say 生成的 m4a）· CloudTrial 状态 · UsageLabels
 ├── MenuBar/                 08 菜单栏快速录音（主窗口关掉也能用）
 │   ├── MenuBarController.swift NSStatusItem + NSPopover；快速录音 / Esc 热键（偏好变了即重注册，结果写回 quickKeyFailed）
@@ -81,7 +82,7 @@ AXMacUI/
 │   │   ├── CloudTryCard.swift   4 段示例 + 自己的文件；识别中 / 成功（文字 · 耗时 · 费用）/ 失败（下一步）
 │   │   ├── UsageView.swift      用量与费用窗口：范围 · 汇总四卡 · 每日柱状图（Swift Charts）· 导出 CSV · 清空 · 空 / 加载 / 错误
 │   │   ├── UsageTable.swift     明细行 + 展开详情（算式 · 跳转记录）；AppStore 显示名换算（模型 / 记录 / 单价）
-│   │   ├── CloudDialogs.swift   gate 弹窗：首次使用（不再提示）· 长文件预估费用
+│   │   ├── CloudDialogs.swift   gate 弹窗：首次使用（不再提示）· 长文件预估费用 + GatePanel（主窗口不在眼前时的独立浮窗，⌥Space 首次云端也看得见）
 │   │   └── CloudErrorCard.swift 进度页云端错误卡片（重试 / 检查设置 / 改用本机模型）· 录音页 LiveErrorNotice
 │   ├── Settings/            设置窗口（SwiftUI Settings scene，⌘,）：SettingsView（通用 · 录音 · 云端 · 快捷键 · 上传 · 高级）·
 │   │                        ShortcutsTab（快捷键 + 按键录制控件）· SettingsParts（分组 / 行等积木）·

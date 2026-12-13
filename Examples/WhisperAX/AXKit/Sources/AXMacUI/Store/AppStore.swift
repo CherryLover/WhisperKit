@@ -52,6 +52,11 @@ final class AppStore {
     var gate: CloudGate?
     @ObservationIgnored var gateNext: (() -> Void)?
     @ObservationIgnored var gateBypass = false
+    /// 弹窗挂主窗口 sheet 还是独立浮窗（GatePanel）；ask 时由 probeGateHost 定。
+    var gateHost = GateHost.sheet
+    @ObservationIgnored var probeGateHost: () -> GateHost = { GateHost.current() }
+    /// 打开设置窗口（boot 时接上 SwiftUI 的 openSettings；主窗口关了照样能用）。
+    @ObservationIgnored var showSettings: () -> Void = {}
     /// 设置 › 云端「试一下识别」的状态。
     var trial = CloudTrial()
     @ObservationIgnored var trialTask: Task<Void, Never>?
