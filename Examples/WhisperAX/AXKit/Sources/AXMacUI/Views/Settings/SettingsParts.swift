@@ -7,12 +7,13 @@ import SwiftUI
 
 /// 一个 tab 的内容：固定宽度，高度随内容，设置窗口按 tab 自动伸缩。
 struct SettingsPage<Content: View>: View {
+    var width: CGFloat = 500
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) { content }
             .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 20)
-            .frame(width: 500, alignment: .topLeading)
+            .frame(width: width, alignment: .topLeading)
             .fixedSize(horizontal: false, vertical: true)
             .background(Theme.sheet)
     }

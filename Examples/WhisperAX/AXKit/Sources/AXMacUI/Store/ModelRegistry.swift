@@ -26,6 +26,8 @@ final class ModelRegistry {
     @ObservationIgnored private let providers: [any ModelProvider]
     @ObservationIgnored private var downloads: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var loaded: (key: String, task: Task<any TranscriptionEngine, Error>)?
+    /// 旁路引擎：不是当前模型、却要临时用一下（试一下识别 = 云端、测试麦克风 = 本机），只缓存一个。
+    @ObservationIgnored private var side: (id: String, engine: any TranscriptionEngine)?
 
     init(providers: [any ModelProvider] = ModelRegistry.defaultProviders) {
         self.providers = providers
@@ -112,6 +114,24 @@ final class ModelRegistry {
     /// 丢掉某个模型已加载的引擎（例如换了 API Key），下次 engine() 重新加载。
     func forget(_ id: String) async {
         if loaded?.key.hasPrefix(id + "|") == true { await unload() }
+        if side?.id == id { await dropSide() }
+    }
+
+    /// 取某个模型的引擎而不改变选中：是当前模型就走 engine()，否则用旁路缓存（只留一个）。
+    func load(_ id: String) async throws -> any TranscriptionEngine {
+        if id == selected?.id { return try await engine() }
+        if let side, side.id == id { return side.engine }
+        guard let provider = provider(id) else { throw EngineError.unknownModel(id) }
+        let engine = try await provider.load(id)
+        await dropSide()
+        side = (id, engine)
+        return engine
+    }
+
+    private func dropSide() async {
+        let previous = side
+        side = nil
+        await previous?.engine.unload()
     }
 
     /// 取当前模型的推理引擎；同一 (模型, 算力) 只加载一次。

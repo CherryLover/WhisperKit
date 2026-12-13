@@ -26,7 +26,15 @@ struct WorkingView: View {
                     }
                     NewRecordingButton(labeled: true)
                 }
-                ProgressCard(work: work).padding(.horizontal, 40).padding(.top, 20)
+                Group {
+                    if let error = work.cloudError {
+                        CloudErrorCard(work: work, error: error).transition(MotionTransition.item)
+                    } else {
+                        ProgressCard(work: work)
+                    }
+                }
+                .padding(.horizontal, 40).padding(.top, 20)
+                .motion(value: work.cloudError)
                 SegmentPreview(work: work)
             }
             .motion(value: app.queue.waitingCount)
@@ -85,7 +93,10 @@ private struct ProgressCard: View {
     }
 
     private var stage: String {
-        work.kind == .finalize ? L("Polishing full text") : L("Transcribing")
+        if let batch = app.cloudModel?.capabilities.roles?.batchName {
+            return work.kind == .finalize ? L("Polishing full text with %@", batch) : L("Transcribing with %@", batch)
+        }
+        return work.kind == .finalize ? L("Polishing full text") : L("Transcribing")
     }
 
     private var detail: String {

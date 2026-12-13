@@ -71,6 +71,12 @@ struct MicTest: Equatable {
         phase = .failed(message)
     }
 
+    /// 用同一段录音再识别一次（换了模型之后）。
+    mutating func retry() {
+        guard !isBusy, !samples.isEmpty else { return }
+        phase = .transcribing
+    }
+
     /// 放弃（离开页面 / 开始正式录音）：录到一半的直接丢掉。
     mutating func cancel() {
         guard isBusy else { return }

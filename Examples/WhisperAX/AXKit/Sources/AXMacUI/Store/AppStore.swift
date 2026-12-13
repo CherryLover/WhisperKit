@@ -48,6 +48,19 @@ final class AppStore {
     var inputs: [InputDevice] = []
     /// 设置 › 录音 页的电平监听 + 测试麦克风；页不可见或正在录音时为 nil（不占麦克风）。
     var mic: MicMonitor?
+    /// 云端的确认弹窗（首次使用 / 长文件预估费用）；继续后执行 gateNext。
+    var gate: CloudGate?
+    @ObservationIgnored var gateNext: (() -> Void)?
+    @ObservationIgnored var gateBypass = false
+    /// 设置 › 云端「试一下识别」的状态。
+    var trial = CloudTrial()
+    @ObservationIgnored var trialTask: Task<Void, Never>?
+    /// 最近一次在设置里点「测试连接 / 保存」的时间（状态行「刚刚验证」）。
+    var keyCheckedAt: Date?
+    /// 最近一次保存新 Key 的时间（提示前加「已保存。」）。
+    var keySavedAt: Date?
+    /// 用量页只看这条记录（结果页花费标识点进来）；nil = 全部。
+    var usageFocus: UUID?
     @ObservationIgnored var didBoot = false
     /// 录音的音频来源：默认麦克风；-AXAutoLive / -AXAutoQuick 换成文件回放。
     @ObservationIgnored var makeSource: () -> any AudioSource = { AudioCapture() }
@@ -178,12 +191,18 @@ final class WorkState {
     let kind: Kind
     /// 对应的排队项；整理全文为 nil。
     let itemID: UUID?
+    /// 文件任务的源文件（重试时没有留下采样就重新解码）。
+    @ObservationIgnored var itemURL: URL?
     /// 将要生成的记录 id：先定下来，云端用量（实时 + 整理）都记到它名下。
     let recordID: UUID
     var duration: Double
     var fraction = 0.0
     /// 失败原因；非空时进度页显示错误与「返回」。
     var error: String?
+    /// 云端失败的具体原因：进度页换成云端错误卡片（重试 / 检查设置 / 改用本机模型）。
+    var cloudError: CloudError?
+    /// 失败时留下的采样：重试不必重新录音 / 解码。
+    @ObservationIgnored var kept: [Float] = []
     var segments: [TranscriptSegment] = []
     /// 完成后复制到剪贴板（菜单栏快速录音）。
     var copyWhenDone = false

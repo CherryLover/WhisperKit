@@ -69,10 +69,12 @@ public struct Capabilities: Hashable, Sendable {
     public var keyAccount: String?
     /// 计费单价；nil = 免费（本地）。
     public var pricing: Pricing?
+    /// 云端：实时 / 整段各由哪个 API 模型负责（模型卡片的角色说明、用量明细的显示名）；nil = 一个模型全包。
+    public var roles: Roles?
 
     public init(timestamps: Timestamps = .segment, liveTimestamps: Bool = true, maxSpeakers: Int = 0,
                 diarizationLimit: Double? = nil, liveMode: LiveMode = .windowed, offline: Bool = true,
-                uploadsAudio: Bool = false, keyAccount: String? = nil, pricing: Pricing? = nil) {
+                uploadsAudio: Bool = false, keyAccount: String? = nil, pricing: Pricing? = nil, roles: Roles? = nil) {
         self.timestamps = timestamps
         self.liveTimestamps = liveTimestamps
         self.maxSpeakers = maxSpeakers
@@ -82,6 +84,30 @@ public struct Capabilities: Hashable, Sendable {
         self.uploadsAudio = uploadsAudio
         self.keyAccount = keyAccount
         self.pricing = pricing
+        self.roles = roles
+    }
+
+    /// 两个角色：录音时实时出字 · 整理全文与导入文件。id = UsageEvent.model，name = 界面显示名。
+    public struct Roles: Hashable, Sendable {
+        public var liveID: String
+        public var liveName: String
+        public var batchID: String
+        public var batchName: String
+        /// 实时单个连接的时长（秒）：到点自动续接、不中断录音；nil = 不需要续接。
+        public var liveSession: Double?
+
+        public init(liveID: String, liveName: String, batchID: String, batchName: String, liveSession: Double? = nil) {
+            self.liveID = liveID
+            self.liveName = liveName
+            self.batchID = batchID
+            self.batchName = batchName
+            self.liveSession = liveSession
+        }
+
+        /// API 模型 id → 显示名；不认识的原样返回。
+        public func name(of model: String) -> String {
+            [liveID: liveName, batchID: batchName][model] ?? model
+        }
     }
 }
 

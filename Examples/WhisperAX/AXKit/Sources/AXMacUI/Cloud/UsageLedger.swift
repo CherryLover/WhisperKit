@@ -30,6 +30,8 @@ final class UsageLedger {
     private(set) var events: [UsageEvent] = []
     /// 读不出来的行数（> 0 时用量页可提示「统计文件可能损坏」）。
     private(set) var unreadable = 0
+    /// 读过一次磁盘了（用量页之前显示骨架）。
+    private(set) var loaded = false
     @ObservationIgnored let file: URL
 
     static let defaultFile = URL.applicationSupportDirectory.appending(path: "WhisperAX/usage.jsonl")
@@ -43,6 +45,16 @@ final class UsageLedger {
         let lines = text.split(separator: "\n").filter { !$0.isEmpty }
         events = lines.compactMap { try? Self.decoder.decode(UsageEvent.self, from: Data($0.utf8)) }
         unreadable = lines.count - events.count
+        loaded = true
+    }
+
+    /// 「重建统计」：只留读得出来的行，重写文件（坏行丢弃）。
+    func rebuild() {
+        let lines = events.compactMap { try? Self.encoder.encode($0) }
+        let data = lines.reduce(into: Data()) { $0.append($1); $0.append(0x0A) }
+        try? FileManager.default.removeItem(at: file)
+        if !data.isEmpty { write(data) }
+        unreadable = 0
     }
 
     func append(_ event: UsageEvent) {

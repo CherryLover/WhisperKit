@@ -47,7 +47,9 @@ public enum GeminiCatalog {
         approxBytes: nil, badge: nil, languages: nil,
         capabilities: Capabilities(
             timestamps: .word, liveTimestamps: false, maxSpeakers: maxSpeakers, diarizationLimit: diarizationLimit,
-            liveMode: .native, offline: false, uploadsAudio: true, keyAccount: keyAccount, pricing: pricing))
+            liveMode: .native, offline: false, uploadsAudio: true, keyAccount: keyAccount, pricing: pricing,
+            roles: .init(liveID: liveModel, liveName: "Gemini Live 1", batchID: batchModel, batchName: "Gemini Transcribe 1",
+                         liveSession: liveSessionLimit)))
 
     // ─── 语言码 ────────────────────────────────────────────────────
 

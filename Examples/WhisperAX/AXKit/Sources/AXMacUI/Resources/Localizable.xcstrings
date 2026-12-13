@@ -1,6 +1,176 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%.1f h": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f h"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f 小时"
+          }
+        }
+      }
+    },
+    "%.1f s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f s"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f 秒"
+          }
+        }
+      }
+    },
+    "%@ and %@ available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ and %@ available"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 和 %@ 可用"
+          }
+        }
+      }
+    },
+    "%@ connected · billed to your API key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ connected · billed to your API key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已连接 · 用你的 API Key 计费"
+          }
+        }
+      }
+    },
+    "%@ in × $%.2f/M + %@ out × $%.2f/M ≈ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ in × $%.2f/M + %@ out × $%.2f/M ≈ %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入 %@ × $%.2f/百万 + 出 %@ × $%.2f/百万 ≈ %@"
+          }
+        }
+      }
+    },
+    "%@ recognizing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ recognizing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 识别中"
+          }
+        }
+      }
+    },
+    "%@ · added to usage · source: test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · added to usage · source: test"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 已记入用量 · 来源：测试"
+          }
+        }
+      }
+    },
+    "%@ · click to check": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · click to check"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 点此检查"
+          }
+        }
+      }
+    },
+    "%@ · estimated cost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · estimated cost"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@预估费用"
+          }
+        }
+      }
+    },
+    "%@ · over the %lld-minute check": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · over the %lld-minute check"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 超过「%lld 分钟先确认」"
+          }
+        }
+      }
+    },
     "%d min %d sec": {
       "extractionState": "manual",
       "localizations": {
@@ -35,6 +205,91 @@
         }
       }
     },
+    "%lld / %lld · cloud only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld · cloud only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld · 只对云端生效"
+          }
+        }
+      }
+    },
+    "%lld failed (%lld not billed)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld failed (%lld not billed)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其中失败 %lld 次（%lld 次未计费）"
+          }
+        }
+      }
+    },
+    "%lld lines of the local statistics file couldn't be read and were skipped.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld lines of the local statistics file couldn't be read and were skipped."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地统计文件有 %lld 行读不出来，已跳过。"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld models": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld models"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个模型"
+          }
+        }
+      }
+    },
     "%lld more in queue": {
       "extractionState": "manual",
       "localizations": {
@@ -52,6 +307,125 @@
         }
       }
     },
+    "%lld request(s) · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld request(s) · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次 · %@"
+          }
+        }
+      }
+    },
+    "%lld times": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld times"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次"
+          }
+        }
+      }
+    },
+    "(no speech recognized)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(no speech recognized)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（没有识别出文字）"
+          }
+        }
+      }
+    },
+    "+ Add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Add"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "＋ 添加"
+          }
+        }
+      }
+    },
+    "1. Open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Open"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 打开"
+          }
+        }
+      }
+    },
+    "2. Click “Create API key”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Click “Create API key”"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 点「创建 API 密钥」"
+          }
+        }
+      }
+    },
+    "3. Copy it and paste it here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Copy it and paste it here"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 复制后回到这里粘贴"
+          }
+        }
+      }
+    },
     "93 languages, mixed Chinese and English, needs internet": {
       "extractionState": "manual",
       "localizations": {
@@ -65,6 +439,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "93 种语言 · 中英混说 · 需要联网"
+          }
+        }
+      }
+    },
+    "API key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API Key"
+          }
+        }
+      }
+    },
+    "API key invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API key invalid"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API Key 无效"
+          }
+        }
+      }
+    },
+    "API not enabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API not enabled"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 未启用"
+          }
+        }
+      }
+    },
+    "API requests": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API requests"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 请求"
+          }
+        }
+      }
+    },
+    "Add API key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add API key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "填写 API Key"
+          }
+        }
+      }
+    },
+    "Add credits / view billing in AI Studio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add credits / view billing in AI Studio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去 AI Studio 充值 / 查看账单"
           }
         }
       }
@@ -120,6 +596,91 @@
         }
       }
     },
+    "After stopping · %@ polishing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After stopping · %@ polishing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止后 · %@ 整理"
+          }
+        }
+      }
+    },
+    "After you transcribe a recording or file with Google Gemini, each request's length, count and estimated cost appear here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After you transcribe a recording or file with Google Gemini, each request's length, count and estimated cost appear here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 Google Gemini 识别录音或文件后，每一次的时长、请求和预估费用都会列在这里。"
+          }
+        }
+      }
+    },
+    "All": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
+          }
+        }
+      }
+    },
+    "All time %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All time %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累计 %@"
+          }
+        }
+      }
+    },
+    "All time %@ · estimated locally from list prices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All time %@ · estimated locally from list prices"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累计 %@ · 按公开单价本地估算"
+          }
+        }
+      }
+    },
     "All transcription happens on this Mac": {
       "extractionState": "manual",
       "localizations": {
@@ -171,6 +732,40 @@
         }
       }
     },
+    "Always recognized on device, never uploaded: %@ · %.1f s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always recognized on device, never uploaded: %@ · %.1f s"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始终用本机模型识别，测试录音不会上传：%@ · %.1f 秒"
+          }
+        }
+      }
+    },
+    "As returned by the API": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As returned by the API"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以 API 返回的用量为准"
+          }
+        }
+      }
+    },
     "Audio": {
       "extractionState": "manual",
       "localizations": {
@@ -184,6 +779,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "音频"
+          }
+        }
+      }
+    },
+    "Audio is uploaded to Google for recognition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio is uploaded to Google for recognition"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频会上传到 Google 识别"
+          }
+        }
+      }
+    },
+    "Audio is uploaded to Google for recognition · unavailable right now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio is uploaded to Google for recognition · unavailable right now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频会上传到 Google 识别 · 当前不可用"
+          }
+        }
+      }
+    },
+    "Audio ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio ready"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频已就绪"
+          }
+        }
+      }
+    },
+    "Audio recognized": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio recognized"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别音频"
           }
         }
       }
@@ -290,6 +953,40 @@
         }
       }
     },
+    "Billed to your own API key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billed to your own API key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按你的 Google 账户计费"
+          }
+        }
+      }
+    },
+    "By model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按模型"
+          }
+        }
+      }
+    },
     "CPU only": {
       "extractionState": "manual",
       "localizations": {
@@ -341,6 +1038,23 @@
         }
       }
     },
+    "Change model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改模型"
+          }
+        }
+      }
+    },
     "Check address": {
       "extractionState": "manual",
       "localizations": {
@@ -354,6 +1068,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "检查地址"
+          }
+        }
+      }
+    },
+    "Check settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查设置"
+          }
+        }
+      }
+    },
+    "Checking that the models are available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking that the models are available"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查识别模型是否可用"
+          }
+        }
+      }
+    },
+    "Chinese · news": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chinese · news"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中文 · 新闻播报"
           }
         }
       }
@@ -409,6 +1174,57 @@
         }
       }
     },
+    "Clear local statistics…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear local statistics…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空本地统计…"
+          }
+        }
+      }
+    },
+    "Clear local usage statistics?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear local usage statistics?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空本地用量统计？"
+          }
+        }
+      }
+    },
+    "Clear statistics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear statistics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空统计"
+          }
+        }
+      }
+    },
     "Click Start recording to talk. When you finish, the text lands on your clipboard, ready for ⌘V.": {
       "extractionState": "manual",
       "localizations": {
@@ -460,6 +1276,142 @@
         }
       }
     },
+    "Cloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端"
+          }
+        }
+      }
+    },
+    "Cloud cost for this record %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud cost for this record %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这条记录的云端花费 %@"
+          }
+        }
+      }
+    },
+    "Cloud request failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud request failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端请求失败"
+          }
+        }
+      }
+    },
+    "Cloud settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端设置"
+          }
+        }
+      }
+    },
+    "Cloud timed out": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud timed out"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端响应超时"
+          }
+        }
+      }
+    },
+    "Cloud · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端 · %@"
+          }
+        }
+      }
+    },
+    "Cloud · Google Gemini with your own API key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud · Google Gemini with your own API key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端 · Google Gemini，用你自己的 API Key"
+          }
+        }
+      }
+    },
+    "Cloud · your API key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud · your API key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端 · 你的 API Key"
+          }
+        }
+      }
+    },
     "Coming soon": {
       "extractionState": "manual",
       "localizations": {
@@ -490,6 +1442,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "已确认"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接"
+          }
+        }
+      }
+    },
+    "Connecting to Google": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to Google"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 Google"
+          }
+        }
+      }
+    },
+    "Connecting to Google (via custom relay)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to Google (via custom relay)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 Google（经自定义中转）"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        }
+      }
+    },
+    "Continue with %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续用 %@"
           }
         }
       }
@@ -545,6 +1582,57 @@
         }
       }
     },
+    "Cost calculation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cost calculation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "费用计算"
+          }
+        }
+      }
+    },
+    "Costs are estimated on this Mac from Google's public prices and only count requests from this Mac; your Google bill is what counts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costs are estimated on this Mac from Google's public prices and only count requests from this Mac; your Google bill is what counts."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "费用按 Google 公开单价在本机估算，只统计这台 Mac 上的请求；实际金额以 Google 账单为准。"
+          }
+        }
+      }
+    },
+    "Couldn't read usage statistics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read usage statistics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用量统计读取失败"
+          }
+        }
+      }
+    },
     "Couldn't register %@ — another app may be using it": {
       "extractionState": "manual",
       "localizations": {
@@ -575,6 +1663,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法切换到 %@，已退回原来的麦克风"
+          }
+        }
+      }
+    },
+    "Custom relay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom relay"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义中转"
+          }
+        }
+      }
+    },
+    "Custom vocabulary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom vocabulary"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义词汇"
+          }
+        }
+      }
+    },
+    "Daily estimated cost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily estimated cost"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日预估费用"
+          }
+        }
+      }
+    },
+    "Data & privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data & privacy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据与隐私"
           }
         }
       }
@@ -626,6 +1782,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除这条"
+          }
+        }
+      }
+    },
+    "Direct to Google": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct to Google"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直连 Google"
+          }
+        }
+      }
+    },
+    "Discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放弃"
+          }
+        }
+      }
+    },
+    "Don't show this again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't show this again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以后不再提示"
           }
         }
       }
@@ -715,6 +1922,23 @@
         }
       }
     },
+    "Download an on-device model to try recognition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download an on-device model to try recognition"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载一个本机模型才能试识别"
+          }
+        }
+      }
+    },
     "Downloading %d%%": {
       "extractionState": "manual",
       "localizations": {
@@ -728,6 +1952,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "下载中 %d%%"
+          }
+        }
+      }
+    },
+    "Drops “um, uh”, adds punctuation and paragraphs; no timestamps or speakers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drops “um, uh”, adds punctuation and paragraphs; no timestamps or speakers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去掉「嗯、那个」，补标点分段；不带时间戳和说话人"
           }
         }
       }
@@ -783,6 +2024,74 @@
         }
       }
     },
+    "English · product intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English · product intro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "英文 · 产品介绍"
+          }
+        }
+      }
+    },
+    "Enter a full address starting with https://": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a full address starting with https://"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请填写以 https:// 开头的完整地址"
+          }
+        }
+      }
+    },
+    "Error code %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error code %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "错误码 %@"
+          }
+        }
+      }
+    },
+    "Error code %@ · cloud recognition is unavailable until this is fixed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error code %@ · cloud recognition is unavailable until this is fixed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "错误码 %@ · 修好前云端识别不可用"
+          }
+        }
+      }
+    },
     "Esc to discard": {
       "extractionState": "manual",
       "localizations": {
@@ -796,6 +2105,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esc 放弃"
+          }
+        }
+      }
+    },
+    "Est. cost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Est. cost"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预估费用"
+          }
+        }
+      }
+    },
+    "Estimated %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预估 %@"
+          }
+        }
+      }
+    },
+    "Estimated from audio length (about 25 tokens per second)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated from audio length (about 25 tokens per second)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按音频时长估算（约 25 token/秒）"
+          }
+        }
+      }
+    },
+    "Estimated on this Mac at the public price of %@/hour; your Google bill is what counts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated on this Mac at the public price of %@/hour; your Google bill is what counts."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按公开单价 %@/小时在本机估算，实际以 Google 账单为准。"
+          }
+        }
+      }
+    },
+    "Export CSV": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export CSV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出 CSV"
           }
         }
       }
@@ -834,6 +2228,57 @@
         }
       }
     },
+    "Failed requests aren't billed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed requests aren't billed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败的请求不计费"
+          }
+        }
+      }
+    },
+    "Failed · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败 · %@"
+          }
+        }
+      }
+    },
+    "Failed · %@ · not billed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed · %@ · not billed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败 · %@ · 未计费"
+          }
+        }
+      }
+    },
     "Fastest": {
       "extractionState": "manual",
       "localizations": {
@@ -868,6 +2313,74 @@
         }
       }
     },
+    "File": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件"
+          }
+        }
+      }
+    },
+    "File too long for the cloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File too long for the cloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件太长，云端拒收"
+          }
+        }
+      }
+    },
+    "File · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件 · %@"
+          }
+        }
+      }
+    },
+    "Fill in and test your API key above before trying recognition.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in and test your API key above before trying recognition."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先在上方填写并测试 API Key，才能试识别。"
+          }
+        }
+      }
+    },
     "Find in this record": {
       "extractionState": "manual",
       "localizations": {
@@ -898,6 +2411,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在整理全文…"
+          }
+        }
+      }
+    },
+    "First time recognizing with %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First time recognizing with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一次用 %@ 识别"
           }
         }
       }
@@ -953,6 +2483,23 @@
         }
       }
     },
+    "Get a key in Google AI Studio ↗": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a key in Google AI Studio ↗"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Google AI Studio 获取 Key ↗"
+          }
+        }
+      }
+    },
     "Global": {
       "extractionState": "manual",
       "localizations": {
@@ -966,6 +2513,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "全局"
+          }
+        }
+      }
+    },
+    "Google AI Studio ↗": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google AI Studio ↗"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google AI Studio ↗"
+          }
+        }
+      }
+    },
+    "Google bills your own API key. To avoid the charge, switch to an on-device model — you choose.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google bills your own API key. To avoid the charge, switch to an on-device model — you choose."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "费用由 Google 按你自己的 API Key 计费。不想花钱可以改用本机模型，需要你手动切换。"
+          }
+        }
+      }
+    },
+    "Google pricing page ↗": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google pricing page ↗"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 价格页 ↗"
           }
         }
       }
@@ -987,6 +2585,23 @@
         }
       }
     },
+    "Hide key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏 Key"
+          }
+        }
+      }
+    },
     "High accuracy, 99 languages, stable on Chinese": {
       "extractionState": "manual",
       "localizations": {
@@ -1004,6 +2619,23 @@
         }
       }
     },
+    "Highest %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highest %@ %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高 %@ %@"
+          }
+        }
+      }
+    },
     "Highest accuracy, best on Mac": {
       "extractionState": "manual",
       "localizations": {
@@ -1017,6 +2649,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "精度最高，建议 Mac 使用。"
+          }
+        }
+      }
+    },
+    "If your key is on Google's free tier, Google may use uploaded audio and text to improve its products. For sensitive content (meetings, medical, customer calls), use an on-device model.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If your key is on Google's free tier, Google may use uploaded audio and text to improve its products. For sensitive content (meetings, medical, customer calls), use an on-device model."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你的 Key 处于 Google 的免费层，Google 可能将上传的音频和文字用于改进产品。敏感内容（会议、医疗、客户通话）建议改用本机模型。"
+          }
+        }
+      }
+    },
+    "If your key is on the free tier, Google may use this data to improve its products.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If your key is on the free tier, Google may use this data to improve its products."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你的 Key 处于免费层，Google 可能将这些数据用于改进产品。"
           }
         }
       }
@@ -1140,6 +2806,57 @@
         }
       }
     },
+    "Keeps every word and filler, word-level timestamps, can tell speakers apart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps every word and filler, word-level timestamps, can tell speakers apart"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留原话和语气词，带词级时间戳，可区分说话人"
+          }
+        }
+      }
+    },
+    "Key format looks right": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key format looks right"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key 格式正确"
+          }
+        }
+      }
+    },
+    "Key invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key invalid"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key 无效"
+          }
+        }
+      }
+    },
     "Language": {
       "extractionState": "manual",
       "localizations": {
@@ -1191,6 +2908,40 @@
         }
       }
     },
+    "Leaving this empty is fine — all on-device models keep working.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaving this empty is fine — all on-device models keep working."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不填也没关系，所有本机模型照常使用。"
+          }
+        }
+      }
+    },
+    "Linked record": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linked record"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录"
+          }
+        }
+      }
+    },
     "Listening…": {
       "extractionState": "manual",
       "localizations": {
@@ -1225,6 +2976,40 @@
         }
       }
     },
+    "Live connection closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live connection closed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时连接中断"
+          }
+        }
+      }
+    },
+    "Live text paused · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live text paused · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时出字已暂停 · %@"
+          }
+        }
+      }
+    },
     "Live text paused — recording continues": {
       "extractionState": "manual",
       "localizations": {
@@ -1238,6 +3023,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "实时出字已暂停，录音仍在继续"
+          }
+        }
+      }
+    },
+    "Live text while recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live text while recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音时实时出字"
           }
         }
       }
@@ -1276,6 +3078,23 @@
         }
       }
     },
+    "Loading statistics…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading statistics…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取统计…"
+          }
+        }
+      }
+    },
     "MLX engine": {
       "extractionState": "manual",
       "localizations": {
@@ -1310,6 +3129,23 @@
         }
       }
     },
+    "Manage models…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage models…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理模型…"
+          }
+        }
+      }
+    },
     "Markdown": {
       "extractionState": "manual",
       "localizations": {
@@ -1323,6 +3159,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Markdown"
+          }
+        }
+      }
+    },
+    "Meeting clip · 3 people": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meeting clip · 3 people"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会议片段 · 3 人"
           }
         }
       }
@@ -1361,6 +3214,40 @@
         }
       }
     },
+    "Mixed Chinese & English · work chat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixed Chinese & English · work chat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中英混说 · 工作对话"
+          }
+        }
+      }
+    },
+    "Model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型"
+          }
+        }
+      }
+    },
     "Model failed to load — recording audio only": {
       "extractionState": "manual",
       "localizations": {
@@ -1378,6 +3265,23 @@
         }
       }
     },
+    "Model unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型不可用"
+          }
+        }
+      }
+    },
     "Most people never need to change these. Speaker separation will download an extra model.": {
       "extractionState": "manual",
       "localizations": {
@@ -1391,6 +3295,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "大多数情况下不需要修改。开启「区分说话人」会额外下载一个模型。"
+          }
+        }
+      }
+    },
+    "Network": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络"
+          }
+        }
+      }
+    },
+    "Network unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络断开"
           }
         }
       }
@@ -1514,6 +3452,23 @@
         }
       }
     },
+    "No API key yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No API key yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有 API Key"
+          }
+        }
+      }
+    },
     "No access": {
       "extractionState": "manual",
       "localizations": {
@@ -1527,6 +3482,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "无权限"
+          }
+        }
+      }
+    },
+    "No cloud recognition yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cloud recognition yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有云端识别记录"
+          }
+        }
+      }
+    },
+    "No failures": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No failures"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有失败"
+          }
+        }
+      }
+    },
+    "No matching record": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching record"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无对应记录"
           }
         }
       }
@@ -1667,6 +3673,57 @@
         }
       }
     },
+    "No text yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No text yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有文字"
+          }
+        }
+      }
+    },
+    "Not available in your region": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available in your region"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前地区不可用"
+          }
+        }
+      }
+    },
+    "Not billed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not billed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未计费。"
+          }
+        }
+      }
+    },
     "Not enough disk space, about 400 MB more needed": {
       "extractionState": "manual",
       "localizations": {
@@ -1697,6 +3754,159 @@
           "stringUnit": {
             "state": "translated",
             "value": "未设置"
+          }
+        }
+      }
+    },
+    "Not set up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未配置"
+          }
+        }
+      }
+    },
+    "On device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机"
+          }
+        }
+      }
+    },
+    "On device %@ · cloud this month %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On device %@ · cloud this month %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机已占用 %@ · 云端本月 %@"
+          }
+        }
+      }
+    },
+    "On device · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On device · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机 · %@"
+          }
+        }
+      }
+    },
+    "On device · %@ · free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On device · %@ · free"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机 · %@ · 免费"
+          }
+        }
+      }
+    },
+    "On device · offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On device · offline"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机 · 不联网"
+          }
+        }
+      }
+    },
+    "On device · runs on this Mac, no internet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On device · runs on this Mac, no internet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机 · 在这台 Mac 上运行，不联网"
+          }
+        }
+      }
+    },
+    "Only: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只看：%@"
+          }
+        }
+      }
+    },
+    "Open AI Studio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open AI Studio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 AI Studio"
           }
         }
       }
@@ -1752,6 +3962,23 @@
         }
       }
     },
+    "Open this record ›": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open this record ›"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开这条记录 ›"
+          }
+        }
+      }
+    },
     "Or drop audio or video files here ·": {
       "extractionState": "manual",
       "localizations": {
@@ -1803,6 +4030,91 @@
         }
       }
     },
+    "Paste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴"
+          }
+        }
+      }
+    },
+    "Paste a key that starts with AIza": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste a key that starts with AIza"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴以 AIza 开头的 Key"
+          }
+        }
+      }
+    },
+    "Paste again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新粘贴"
+          }
+        }
+      }
+    },
+    "Paste and test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste and test"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴并测试"
+          }
+        }
+      }
+    },
+    "Paste the key again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the key again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新粘贴 Key"
+          }
+        }
+      }
+    },
     "Pause": {
       "extractionState": "manual",
       "localizations": {
@@ -1850,6 +4162,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在录音，监听已暂停"
+          }
+        }
+      }
+    },
+    "Permission denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permission denied"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有权限"
           }
         }
       }
@@ -1918,6 +4247,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在整理全文"
+          }
+        }
+      }
+    },
+    "Polishing full text with %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polishing full text with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在用 %@ 整理全文"
+          }
+        }
+      }
+    },
+    "Polishing · imported files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polishing · imported files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理全文 · 导入文件"
+          }
+        }
+      }
+    },
+    "Prepaid credits used up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepaid credits used up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预付额度已用完"
           }
         }
       }
@@ -2075,6 +4455,23 @@
         }
       }
     },
+    "Rate limited": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate limited"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求太多，暂时被限流"
+          }
+        }
+      }
+    },
     "Reading audio…": {
       "extractionState": "manual",
       "localizations": {
@@ -2109,6 +4506,23 @@
         }
       }
     },
+    "Rebuild statistics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebuild statistics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重建统计"
+          }
+        }
+      }
+    },
     "Recognition": {
       "extractionState": "manual",
       "localizations": {
@@ -2126,6 +4540,23 @@
         }
       }
     },
+    "Recognition failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognition failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别失败"
+          }
+        }
+      }
+    },
     "Recognition failed: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2139,6 +4570,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "识别失败：%@"
+          }
+        }
+      }
+    },
+    "Recognition style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognition style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别方式"
           }
         }
       }
@@ -2262,6 +4710,23 @@
         }
       }
     },
+    "Recording continues and the audio stays on this Mac; after you stop, the whole recording is recognized again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording continues and the audio stays on this Mac; after you stop, the whole recording is recognized again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音仍在继续，音频保存在本机；停止后会整段重新识别。"
+          }
+        }
+      }
+    },
     "Recording from the main window": {
       "extractionState": "manual",
       "localizations": {
@@ -2275,6 +4740,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "主窗口正在录音"
+          }
+        }
+      }
+    },
+    "Recording source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording source"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音"
+          }
+        }
+      }
+    },
+    "Recordings and text are still saved on this Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordings and text are still saved on this Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音和文字仍保存在这台 Mac 上。"
+          }
+        }
+      }
+    },
+    "Records up to 5 seconds, plays it back and shows what an on-device model heard. Always recognized on this Mac — test recordings are never uploaded or saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records up to 5 seconds, plays it back and shows what an on-device model heard. Always recognized on this Mac — test recordings are never uploaded or saved."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录最多 5 秒，回放并显示本机模型听到的文字。始终在这台 Mac 上识别，测试录音不会上传、不会保存。"
           }
         }
       }
@@ -2296,6 +4812,23 @@
         }
       }
     },
+    "Relay address (replaces generativelanguage.googleapis.com)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relay address (replaces generativelanguage.googleapis.com)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中转地址（替换 generativelanguage.googleapis.com）"
+          }
+        }
+      }
+    },
     "Remove": {
       "extractionState": "manual",
       "localizations": {
@@ -2309,6 +4842,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除"
+          }
+        }
+      }
+    },
+    "Remove %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除 %@"
+          }
+        }
+      }
+    },
+    "Remove key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 Key"
           }
         }
       }
@@ -2343,6 +4910,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "重命名…"
+          }
+        }
+      }
+    },
+    "Requests": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requests"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求"
+          }
+        }
+      }
+    },
+    "Requests go straight to Google and follow the macOS system proxy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requests go straight to Google and follow the macOS system proxy."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求直接发往 Google，跟随 macOS 系统代理。"
+          }
+        }
+      }
+    },
+    "Requests go through your relay %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requests go through your relay %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求经过你设置的中转 %@。"
           }
         }
       }
@@ -2432,6 +5050,23 @@
         }
       }
     },
+    "Run a built-in sample through full recognition. The text and cost are added to usage (source: test).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run a built-in sample through full recognition. The text and cost are added to usage (source: test)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用内置示例语音走一遍完整识别，结果和费用会记入用量（来源：测试）。"
+          }
+        }
+      }
+    },
     "Run on": {
       "extractionState": "manual",
       "localizations": {
@@ -2445,6 +5080,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "运行芯片"
+          }
+        }
+      }
+    },
+    "Sample: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示例：%@"
           }
         }
       }
@@ -2466,6 +5118,40 @@
         }
       }
     },
+    "Save and test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save and test"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存并测试"
+          }
+        }
+      }
+    },
+    "Saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存。"
+          }
+        }
+      }
+    },
     "Search records": {
       "extractionState": "manual",
       "localizations": {
@@ -2479,6 +5165,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索记录"
+          }
+        }
+      }
+    },
+    "Set up a proxy or relay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up a proxy or relay"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置代理或中转"
           }
         }
       }
@@ -2551,6 +5254,23 @@
         }
       }
     },
+    "Show key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 Key"
+          }
+        }
+      }
+    },
     "Show menu bar icon": {
       "extractionState": "manual",
       "localizations": {
@@ -2585,6 +5305,57 @@
         }
       }
     },
+    "Since first use": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Since first use"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自首次使用起"
+          }
+        }
+      }
+    },
+    "Smart cleanup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart cleanup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能整理"
+          }
+        }
+      }
+    },
+    "Source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源"
+          }
+        }
+      }
+    },
     "Speaker separation": {
       "extractionState": "manual",
       "localizations": {
@@ -2598,6 +5369,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "区分说话人"
+          }
+        }
+      }
+    },
+    "Speakers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speakers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "说话人"
+          }
+        }
+      }
+    },
+    "Speakers ≤ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speakers ≤ %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "说话人 ≤%lld 人"
           }
         }
       }
@@ -2670,6 +5475,40 @@
         }
       }
     },
+    "Status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态"
+          }
+        }
+      }
+    },
+    "Stays on this Mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stays on this Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留在本机"
+          }
+        }
+      }
+    },
     "Stop": {
       "extractionState": "manual",
       "localizations": {
@@ -2721,6 +5560,23 @@
         }
       }
     },
+    "Success": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Success"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成功"
+          }
+        }
+      }
+    },
     "Switched to %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2738,6 +5594,74 @@
         }
       }
     },
+    "Tags mean the same everywhere: grey = supported, outlined = partly supported, struck through = not supported, orange = leaves this Mac or costs money.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags mean the same everywhere: grey = supported, outlined = partly supported, struck through = not supported, orange = leaves this Mac or costs money."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签含义一致：灰底 = 支持，白底描边 = 部分支持，划线 = 不支持，橙色 = 会离开本机或产生费用。"
+          }
+        }
+      }
+    },
+    "Tell speakers apart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell speakers apart"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "区分说话人"
+          }
+        }
+      }
+    },
+    "Test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试"
+          }
+        }
+      }
+    },
+    "Test connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test connection"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试连接"
+          }
+        }
+      }
+    },
     "Test microphone": {
       "extractionState": "manual",
       "localizations": {
@@ -2751,6 +5675,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "测试麦克风"
+          }
+        }
+      }
+    },
+    "Testing connection…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testing connection…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在测试连接…"
           }
         }
       }
@@ -2823,6 +5764,40 @@
         }
       }
     },
+    "The Gemini API isn't open to mainland China or Hong Kong; those regions need a proxy or your own relay. With a relay, your key and audio pass through that server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Gemini API isn't open to mainland China or Hong Kong; those regions need a proxy or your own relay. With a relay, your key and audio pass through that server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini API 不向中国大陆和香港开放，这些地区需要代理或自建中转。用中转时，你的 Key 和音频都会经过这台服务器。"
+          }
+        }
+      }
+    },
+    "The audio is decoded and kept — retry anytime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The audio is decoded and kept — retry anytime"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频已解码并保留，随时可以重试"
+          }
+        }
+      }
+    },
     "The audio is longer than the cloud's 8-hour limit.": {
       "extractionState": "manual",
       "localizations": {
@@ -2836,6 +5811,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "音频超过云端单次 8 小时上限。"
+          }
+        }
+      }
+    },
+    "The audio is over %lld minutes, so speakers won't be told apart this time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The audio is over %lld minutes, so speakers won't be told apart this time."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频超过 %lld 分钟，这次不区分说话人。"
           }
         }
       }
@@ -2891,6 +5883,23 @@
         }
       }
     },
+    "The key is kept in the macOS Keychain and only placed in the x-goog-api-key header of requests to Google.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The key is kept in the macOS Keychain and only placed in the x-goog-api-key header of requests to Google."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key 保存在 macOS 钥匙串里，只在请求 Google 时放进请求头 x-goog-api-key。"
+          }
+        }
+      }
+    },
     "The live connection was closed.": {
       "extractionState": "manual",
       "localizations": {
@@ -2904,6 +5913,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "实时连接已断开。"
+          }
+        }
+      }
+    },
+    "The local statistics file may be damaged. Recognition isn't affected, and new usage keeps being recorded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The local statistics file may be damaged. Recognition isn't affected, and new usage keeps being recorded."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地统计文件可能损坏。识别不受影响，新的用量会继续记录。"
           }
         }
       }
@@ -2925,6 +5951,23 @@
         }
       }
     },
+    "The recording is kept — retrying doesn't need a new recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recording is kept — retrying doesn't need a new recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音已保留，重试不需要重新录"
+          }
+        }
+      }
+    },
     "The request was rejected.": {
       "extractionState": "manual",
       "localizations": {
@@ -2938,6 +5981,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "请求被拒绝。"
+          }
+        }
+      }
+    },
+    "The selected model does all recognition: live text while recording, polishing after you stop, and imported files.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected model does all recognition: live text while recording, polishing after you stop, and imported files."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选中的模型负责全部识别：录音实时出字、停止后整理全文、导入文件"
           }
         }
       }
@@ -2989,6 +6049,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "这个文件里没有音轨"
+          }
+        }
+      }
+    },
+    "This file is long. Recognize it with %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is long. Recognize it with %@?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个文件比较长，确认用 %@ 识别？"
           }
         }
       }
@@ -3061,6 +6138,108 @@
         }
       }
     },
+    "This month": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月"
+          }
+        }
+      }
+    },
+    "This month (est.)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month (est.)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月预估"
+          }
+        }
+      }
+    },
+    "This only deletes the usage numbers on this Mac. Your records and your Google bill are not affected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This only deletes the usage numbers on this Mac. Your records and your Google bill are not affected."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只删除这台 Mac 上的用量统计，不影响记录本身，也不影响 Google 账单。"
+          }
+        }
+      }
+    },
+    "This request": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This request"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次费用"
+          }
+        }
+      }
+    },
+    "This request wasn't billed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This request wasn't billed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这次没有计费。"
+          }
+        }
+      }
+    },
+    "This uses your own Google API key. Google charges your account at its own rates — please check the costs yourself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This uses your own Google API key. Google charges your account at its own rates — please check the costs yourself."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用的是你自己的 Google API Key，按 Google 的计费标准向你的账户收费，请自行了解费用。"
+          }
+        }
+      }
+    },
     "This week": {
       "extractionState": "manual",
       "localizations": {
@@ -3074,6 +6253,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "本周"
+          }
+        }
+      }
+    },
+    "Time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间"
+          }
+        }
+      }
+    },
+    "Time taken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time taken"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耗时"
+          }
+        }
+      }
+    },
+    "Timestamps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timestamps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间戳"
+          }
+        }
+      }
+    },
+    "Timestamps after polishing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timestamps after polishing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间戳 整理后才有"
+          }
+        }
+      }
+    },
+    "Timestamps · coarse (chunks)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timestamps · coarse (chunks)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间戳 粗粒度(段)"
           }
         }
       }
@@ -3095,6 +6359,40 @@
         }
       }
     },
+    "Tokens": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token"
+          }
+        }
+      }
+    },
+    "Tokens in / out": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens in / out"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token 入 / 出"
+          }
+        }
+      }
+    },
     "Too many requests — rate limited. Try again shortly.": {
       "extractionState": "manual",
       "localizations": {
@@ -3112,6 +6410,23 @@
         }
       }
     },
+    "Took %.1f s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Took %.1f s"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耗时 %.1f 秒"
+          }
+        }
+      }
+    },
     "Transcribing": {
       "extractionState": "manual",
       "localizations": {
@@ -3125,6 +6440,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在转写"
+          }
+        }
+      }
+    },
+    "Transcribing with %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribing with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在用 %@ 识别"
+          }
+        }
+      }
+    },
+    "Transcript style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcript style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理方式"
           }
         }
       }
@@ -3163,6 +6512,40 @@
         }
       }
     },
+    "Try %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试识别 %@"
+          }
+        }
+      }
+    },
+    "Try a sample": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a sample"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用示例语音试一下"
+          }
+        }
+      }
+    },
     "Try a smaller one": {
       "extractionState": "manual",
       "localizations": {
@@ -3176,6 +6559,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "换个小一点的"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再试一次"
+          }
+        }
+      }
+    },
+    "Try another": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try another"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再试一段"
+          }
+        }
+      }
+    },
+    "Try another on-device model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try another on-device model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "换个本机模型再识别"
+          }
+        }
+      }
+    },
+    "Try recognition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try recognition"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试一下识别"
+          }
+        }
+      }
+    },
+    "Try with my own file…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try with my own file…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用我自己的文件试一下…"
           }
         }
       }
@@ -3210,6 +6678,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "云端返回了无法识别的结果。"
+          }
+        }
+      }
+    },
+    "Up to %lld people; audio longer than %lld minutes skips this step": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to %lld people; audio longer than %lld minutes skips this step"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最多 %lld 人；超过 %lld 分钟的音频会自动跳过这一步"
           }
         }
       }
@@ -3350,6 +6835,91 @@
         }
       }
     },
+    "Uploads audio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploads audio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传音频"
+          }
+        }
+      }
+    },
+    "Usage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用量"
+          }
+        }
+      }
+    },
+    "Usage & cost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage & cost"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用量与费用"
+          }
+        }
+      }
+    },
+    "Usage & cost · cloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage & cost · cloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用量与费用 · 云端"
+          }
+        }
+      }
+    },
+    "Usage and cost…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage and cost…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用量与费用…"
+          }
+        }
+      }
+    },
     "Use": {
       "extractionState": "manual",
       "localizations": {
@@ -3363,6 +6933,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用"
+          }
+        }
+      }
+    },
+    "Use an on-device model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use an on-device model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用本机模型"
+          }
+        }
+      }
+    },
+    "Use as current model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use as current model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设为当前模型"
           }
         }
       }
@@ -3418,6 +7022,23 @@
         }
       }
     },
+    "Verbatim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbatim"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字"
+          }
+        }
+      }
+    },
     "Verify again": {
       "extractionState": "manual",
       "localizations": {
@@ -3435,6 +7056,23 @@
         }
       }
     },
+    "Verifying": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifying"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证中"
+          }
+        }
+      }
+    },
     "Verifying key…": {
       "extractionState": "manual",
       "localizations": {
@@ -3448,6 +7086,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在验证 Key…"
+          }
+        }
+      }
+    },
+    "View usage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View usage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看用量"
+          }
+        }
+      }
+    },
+    "View usage & cost ›": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View usage & cost ›"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看用量与费用 ›"
+          }
+        }
+      }
+    },
+    "View usage details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View usage details"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看用量明细"
           }
         }
       }
@@ -3520,6 +7209,23 @@
         }
       }
     },
+    "While recording, audio is uploaded to Google in real time (%@ shows live text); after you stop, the whole recording goes to %@ to polish. Imported files are uploaded the same way.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While recording, audio is uploaded to Google in real time (%@ shows live text); after you stop, the whole recording goes to %@ to polish. Imported files are uploaded the same way."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音时音频会实时上传到 Google（%@ 出字），停止后整段交给 %@ 整理；导入的文件同样上传。"
+          }
+        }
+      }
+    },
     "Whisper models only": {
       "extractionState": "manual",
       "localizations": {
@@ -3533,6 +7239,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅 Whisper 模型支持"
+          }
+        }
+      }
+    },
+    "Working out the cost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Working out the cost"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计算本次费用"
+          }
+        }
+      }
+    },
+    "Works offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works offline"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线可用"
           }
         }
       }
@@ -3601,6 +7341,125 @@
           "stringUnit": {
             "state": "translated",
             "value": "约剩 %@"
+          }
+        }
+      }
+    },
+    "live connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "live connection"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时连接"
+          }
+        }
+      }
+    },
+    "live part": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "live part"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时"
+          }
+        }
+      }
+    },
+    "live text has no timestamps; %@ adds them after you stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "live text has no timestamps; %@ adds them after you stop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时文字没有时间戳，停止后由 %@ 整理并补上"
+          }
+        }
+      }
+    },
+    "polish part": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "polish part"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理"
+          }
+        }
+      }
+    },
+    "reconnects every %lld minutes without interrupting the recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reconnects every %lld minutes without interrupting the recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 %lld 分钟自动续接，不中断录音"
+          }
+        }
+      }
+    },
+    "verified %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "verified %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@验证"
+          }
+        }
+      }
+    },
+    "whole-file request": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "whole-file request"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整段识别"
           }
         }
       }

@@ -49,11 +49,28 @@ extension AppStore {
         UserDefaults.standard.set(uid, forKey: Prefs.micDevice)
     }
 
-    /// 测试录音的识别：走当前模型（引擎无关）；nil = 还没有可用模型。
-    private func transcribeTest(_ samples: [Float]) async throws -> String? {
-        guard registry.selected != nil else { return nil }
-        let engine = try await registry.engine()
-        let transcript = try await engine.transcribe(samples, options: transcribeOptions, progress: nil, onSegment: nil)
-        return transcript.segments.joinedText
+    /// 测试麦克风用的本机模型：用户在测试结果里选过的 ▸ 当前模型（若是本机）▸ 第一个已安装的本机模型。
+    /// 永远不用云端：测试录音不上传、不计费。
+    var micTestModel: ModelDescriptor? {
+        let local = registry.installed.filter { !$0.isCloud }
+        let chosen = UserDefaults.standard.string(forKey: Prefs.micTestModel)
+        return local.first { $0.id == chosen } ?? local.first { $0.id == registry.selected?.id } ?? local.first
+    }
+
+    /// 「换个本机模型再识别」：记住选择，用刚录的那段再识别一次。
+    func retestMic(with id: String) {
+        UserDefaults.standard.set(id, forKey: Prefs.micTestModel)
+        mic?.retranscribe()
+    }
+
+    /// 测试录音的识别：只走本机模型；nil = 一个本机模型都没有。
+    private func transcribeTest(_ samples: [Float]) async throws -> MicHeard? {
+        guard let model = micTestModel else { return nil }
+        let engine = try await registry.load(model.id)
+        let started = Date()
+        let transcript = try await engine.transcribe(samples, options: TranscribeOptions(language: Prefs.languageCode),
+                                                     progress: nil, onSegment: nil)
+        return MicHeard(text: transcript.segments.joinedText, model: model.displayName,
+                        seconds: Date().timeIntervalSince(started))
     }
 }

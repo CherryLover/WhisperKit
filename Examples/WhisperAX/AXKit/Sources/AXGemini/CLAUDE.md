@@ -73,6 +73,8 @@ AXGemini/
 - 文件转写 zh.wav → 402 → 进度页错误卡片，usage.jsonl 一条 failed / billed=false / PAYMENT_REQUIRED。
 - `-AXAutoLive jfk.wav` → Live setup 被 1011 关闭 → `liveError = paymentRequired`（录音继续）→ 停止后整理 402；
   两条用量都记到同一 recordID。整个任务真实识别请求 9 次，全部 402 / 1011 未计费（另有若干免费的 GET models）。
+- UI 层（2026-12-13）：设置 › 云端「试一下识别」中文 15 s 段真实请求 1 次 → 402，卡片显示「预付额度已用完 · 未计费」+ 充值链接，
+  usage.jsonl 一条 failed / billed=false。成功路径用 AXKit/Tools/gemini_mock.py 本地 mock 走通（批量 interactions + WebSocket Live；mock 也实现了 Files API 两步，但 App 只在 > 20 MB 时走它，本次未触发）。
 
 ## 测试（Tests/AXGeminiTests）
 

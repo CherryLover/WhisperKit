@@ -92,7 +92,7 @@ struct MicTestSection: View {
         }
         .motion(Motion.snappy, value: test.phase)
         .disabled(monitor == nil || monitor?.denied == true)
-        SettingsNote(text: L("Records up to 5 seconds, then plays it back and shows what the current model heard. Test recordings aren't saved or uploaded."))
+        SettingsNote(text: L("Records up to 5 seconds, plays it back and shows what an on-device model heard. Always recognized on this Mac — test recordings are never uploaded or saved."))
     }
 
     private var monitor: MicMonitor? { app.mic }
@@ -134,16 +134,38 @@ struct MicTestSection: View {
         case .heard(let text) where text.isEmpty:
             Text(L("No speech heard — try speaking closer to the microphone")).foregroundStyle(Theme.secondary)
         case .heard(let text):
-            Text(text).textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(text).textSelection(.enabled)
+                heardBy
+            }
         case .failed(let message):
             Text(L("Recognition failed: %@", message)).foregroundStyle(Theme.error)
         case .needsModel:
             HStack {
-                Text(L("Download a model to try recognition")).foregroundStyle(Theme.secondary)
+                Text(L("Download an on-device model to try recognition")).foregroundStyle(Theme.secondary)
                 Button(L("Choose model")) { chooseModel() }.buttonStyle(.axLink)
             }
         case .idle, .recording:
             EmptyView()
+        }
+    }
+
+    /// 「始终用本机模型识别，不上传：Cohere Nano · 0.4 秒」+ 换个本机模型再识别。
+    @ViewBuilder private var heardBy: some View {
+        if let by = monitor?.heardBy {
+            HStack(spacing: 6) {
+                Dot(color: CloudColors.local, size: 7)
+                Text(L("Always recognized on device, never uploaded: %@ · %.1f s", by.model, by.seconds))
+                Spacer(minLength: 8)
+                let local = app.registry.installed.filter { !$0.isCloud }
+                if local.count > 1 {
+                    Menu(L("Try another on-device model")) {
+                        ForEach(local, id: \.id) { model in Button(model.displayName) { app.retestMic(with: model.id) } }
+                    }
+                    .menuStyle(.borderlessButton).fixedSize()
+                }
+            }
+            .font(.system(size: 12)).foregroundStyle(Theme.muted)
         }
     }
 

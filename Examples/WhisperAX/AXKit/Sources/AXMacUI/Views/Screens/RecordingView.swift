@@ -16,6 +16,10 @@ struct RecordingView: View {
                 header(session)
                 LiveTextView(session: session)
                     .overlay(alignment: .bottom) { MicNoticeView(notice: session.notice).padding(.bottom, 12) }
+                    .overlay(alignment: .top) {
+                        if let error = session.transcriber.liveError { LiveErrorNotice(error: error).padding(.top, 12) }
+                    }
+                    .motion(Motion.snappy, value: session.transcriber.liveError)
                 RecordingBar(session: session)
             }
         }
@@ -25,6 +29,7 @@ struct RecordingView: View {
         PageHeader {
             Text(L("New recording")).font(.system(size: 14, weight: .semibold))
             StatusChip(session: session)
+            ModelPill(liveFailed: session.transcriber.liveError != nil)
             Spacer()
             MicMenu(session: session)
             LanguageMenu(detected: session.transcriber.language)
@@ -33,6 +38,22 @@ struct RecordingView: View {
 }
 
 // ─── 页头部件 ──────────────────────────────────────────────────────
+
+/// 「本机 · Cohere Nano」/「云端 · Gemini Live 1」：选了什么模型，界面就只说一种话（设计稿 ModeIndicators）。
+private struct ModelPill: View {
+    @Environment(AppStore.self) private var app
+    var liveFailed = false
+
+    var body: some View {
+        if let model = app.registry.selected {
+            if let live = model.capabilities.roles?.liveName {
+                EnginePill(text: L("Cloud · %@", live), tone: liveFailed ? .error : .cloud)
+            } else {
+                EnginePill(text: L("On device · %@", model.displayName), tone: .local)
+            }
+        }
+    }
+}
 
 private struct StatusChip: View {
     let session: LiveSession
@@ -137,7 +158,7 @@ private struct LiveTextView: View {
                     tail
                         .id(paragraphs.count)           // 新起一段 = 新视图：整段淡入
                         .transition(MotionTransition.rise)
-                    legend.id("bottom")
+                    LiveLegend().id("bottom")
                 }
                 .frame(maxWidth: .infinity, minHeight: 400, alignment: .bottomLeading)
                 .padding(.horizontal, 64).padding(.vertical, 28)
@@ -167,12 +188,35 @@ private struct LiveTextView: View {
             .contentTransition(.interpolate)
     }
 
-    private var legend: some View {
-        HStack(spacing: 16) {
-            LegendDot(color: Theme.ink, label: L("Confirmed"))
-            LegendDot(color: Color(hex: 0xB5B5AF), label: L("Recognizing, may still change"))
+}
+
+/// 图例：已确认 / 识别中；云端实时另说明「到点续接、无时间戳」（全部读 Capabilities）。
+private struct LiveLegend: View {
+    @Environment(AppStore.self) private var app
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let note {
+                Text(note).font(.system(size: 11)).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 16) {
+                LegendDot(color: Theme.ink, label: L("Confirmed"))
+                LegendDot(color: Color(hex: 0xB5B5AF), label: L("Recognizing, may still change"))
+            }
         }
         .padding(.top, 4)
+    }
+
+    private var note: String? {
+        guard let model = app.registry.selected, let roles = model.capabilities.roles else { return nil }
+        var parts = [roles.liveName]
+        if let session = roles.liveSession {
+            parts.append(L("reconnects every %lld minutes without interrupting the recording", Int(session / 60)))
+        }
+        if !model.capabilities.liveTimestamps {
+            parts.append(L("live text has no timestamps; %@ adds them after you stop", roles.batchName))
+        }
+        return parts.joined(separator: " · ")
     }
 }
 

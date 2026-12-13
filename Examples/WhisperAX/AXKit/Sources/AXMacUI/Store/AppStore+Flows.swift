@@ -18,8 +18,6 @@ import Foundation
 extension AppStore {
     var isBusy: Bool { route == .recording || route == .working }
 
-    var transcribeOptions: TranscribeOptions { transcribeOptions(.test) }
-
     /// 识别选项 + 用量归属（来源、记录 id）。识别方式 / 说话人 / 词汇只有支持的引擎会用。
     func transcribeOptions(_ source: UsageSource, record: UUID? = nil) -> TranscribeOptions {
         TranscribeOptions(language: Prefs.languageCode, timestamps: true, mode: Prefs.transcribeMode,
@@ -37,6 +35,7 @@ extension AppStore {
     func startRecording(copyWhenDone: Bool = false) {
         guard !isBusy else { return }
         guard registry.selected != nil else { route = .home; return }
+        guard confirmCloud({ [weak self] in self?.startRecording(copyWhenDone: copyWhenDone) }) else { return }
         Task { await beginRecording(copyWhenDone: copyWhenDone) }
     }
 
@@ -109,6 +108,13 @@ extension AppStore {
     /// 拖入 / ⌘O：全部排队；忙（录音、转写中）时只入队，当前任务结束后自动接上。
     func openFiles(_ urls: [URL]) {
         guard registry.selected != nil else { route = .home; return }
+        guard confirmCloud({ [weak self] in self?.openFiles(urls) }) else { return }
+        guard cloudModel != nil else { return enqueue(urls) }       // 本机模型：同步入队，不读时长
+        Task { if await confirmLongFiles(urls) { enqueue(urls) } }
+    }
+
+    /// 已通过确认：入队并尝试开跑。
+    func enqueue(_ urls: [URL]) {
         queue.add(urls)
         pump()
     }
@@ -118,6 +124,7 @@ extension AppStore {
     func pump() -> Bool {
         guard live == nil, work == nil, let item = queue.next() else { return false }
         let work = WorkState(kind: .file(name: item.name), duration: 0, itemID: item.id)
+        work.itemURL = item.url
         runWork(work, source: .file) {
             let samples = try await AudioDecoder.decode(item.url)
             work.duration = Double(samples.count) / Double(axSampleRate)
@@ -140,6 +147,22 @@ extension AppStore {
     func dismissWork() {
         work = nil
         if !pump() { route = .home }
+    }
+
+    /// 错误卡片「重试」：用留下的采样（没有就重新读文件）再跑一次，记录 id 不变（用量归到同一条）。
+    func retryWork() {
+        guard let old = work, old.error != nil else { return }
+        if let id = old.itemID { queue.remove(id) }
+        let next = WorkState(kind: old.kind, duration: old.duration, recordID: old.recordID)
+        next.copyWhenDone = old.copyWhenDone
+        let kept = old.kept
+        let file = old.itemURL
+        runWork(next, source: old.kind == .finalize ? .recording : .file) {
+            guard kept.isEmpty, let file else { return kept }
+            let samples = try await AudioDecoder.decode(file)
+            next.duration = Double(samples.count) / Double(axSampleRate)
+            return samples
+        }
     }
 
     // ─── 公共：完整识别 → 保存 → 上传 ──────────────────────────────
@@ -169,6 +192,8 @@ extension AppStore {
     private func fail(_ work: WorkState, source: Record.Source, error: Error, samples: [Float]) {
         guard Task.isCancelled || error is CancellationError else {
             work.error = ModelRegistry.describe(error)
+            work.cloudError = error as? CloudError
+            work.kept = samples
             if error is CloudError { Task { await registry.refresh() } }
             complete(work, failure: work.error, then: nil)
             return

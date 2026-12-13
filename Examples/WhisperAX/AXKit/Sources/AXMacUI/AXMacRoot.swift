@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 // │                                                                  │
 // │   AppStore（App 级，唯一）─┬─► WindowGroup(main) ─► AXMacRoot       │
 // │                           ├─► Settings（⌘, 标准设置窗口）            │
+// │                           ├─► Window(usage)（用量与费用）           │
 // │                           ├─► AppCommands（文件菜单 ⌘N / ⌘O / ⌘R）   │
 // │                           ├─► MenuBarController（菜单栏 + 全局热键）│
 // │                           └─► BubbleController（录音悬浮气泡）      │
@@ -33,6 +34,10 @@ public struct AXMacScene: Scene {
         Settings {
             SettingsView().environment(app)
         }
+        Window(L("Usage & cost · cloud"), id: UsageView.windowID) {
+            UsageView().environment(app)
+        }
+        .defaultSize(width: 1180, height: 900)
     }
 
     /// 把主窗口叫到前台；关掉了就重开一个（菜单栏面板、⌘N / ⌘O 共用）。
@@ -107,6 +112,7 @@ struct AXMacRoot: View {
             return true
         }
         .sheet(item: $app.sheet) { _ in ModelPickerSheet().environment(app) }
+        .sheet(item: $app.gate) { CloudGateSheet(gate: $0).environment(app) }
         .task { await boot() }
     }
 
@@ -117,6 +123,9 @@ struct AXMacRoot: View {
         let open = openWindow
         MenuBarController.install(app) { AXMacScene.showMain(open) }
         BubbleController.install(app)
+        #if DEBUG
+        DemoRemote.install(app, openWindow: openWindow, openSettings: openSettings)
+        #endif
         await Demo.boot(app)
         if Demo.opensSettings { openSettings() }
     }

@@ -14,8 +14,15 @@ import Observation
 // │ 生死由 AppStore.monitorMic 决定：页可见且没在录音才活着。              │
 // └──────────────────────────────────────────────────────────────────┘
 
-/// 测试录音的识别：返回 nil = 没有可用模型。
-typealias MicTranscribe = @MainActor (_ samples: [Float]) async throws -> String?
+/// 测试录音的识别结果：文字 + 哪个模型 + 用时。
+struct MicHeard: Equatable {
+    var text: String
+    var model: String
+    var seconds = 0.0
+}
+
+/// 测试录音的识别：返回 nil = 没有可用的本机模型。
+typealias MicTranscribe = @MainActor (_ samples: [Float]) async throws -> MicHeard?
 
 @MainActor @Observable
 final class MicMonitor {
@@ -29,6 +36,8 @@ final class MicMonitor {
     private(set) var test = MicTest()
     /// 回放刚录的测试声音。
     private(set) var player: Playback?
+    /// 最近一次测试是哪个模型识别的、用了多久（「始终用本机模型识别：Cohere Nano · 0.4 秒」）。
+    private(set) var heardBy: MicHeard?
 
     @ObservationIgnored let source: any AudioSource
     @ObservationIgnored private let transcribe: MicTranscribe
@@ -101,12 +110,16 @@ final class MicMonitor {
         test.begin()
     }
 
-    /// 结束录音：先准备回放，再用当前模型识别（没模型就停在 needsModel）。
+    /// 结束录音：先准备回放，再用本机模型识别（没有本机模型就停在 needsModel）。
     func endTest() {
         let wants = test.end()
         guard test.canPlay else { return }
         player = Playback(url: Self.writeTake(test.samples), fallbackDuration: test.seconds)
         guard wants else { return }
+        endTestRecognition()
+    }
+
+    private func endTestRecognition() {
         let samples = test.samples
         job = Task { [weak self, transcribe] in
             do {
@@ -120,11 +133,19 @@ final class MicMonitor {
         }
     }
 
+    /// 换个模型重新识别刚录的这段（测试结果里的「换个本机模型再识别」）。
+    func retranscribe() {
+        guard test.canPlay, !test.isBusy else { return }
+        test.retry()
+        endTestRecognition()
+    }
+
     /// 日志只记字数，不记内容（测试录音可能录到旁人说话）。
-    private func settle(_ text: String?) {
-        NSLog("[AXMic] test %.1fs → %@", test.seconds, text.map { "\($0.count) chars" } ?? "no model")
-        guard let text else { return test.noModel() }
-        test.resolve(text)
+    private func settle(_ heard: MicHeard?) {
+        NSLog("[AXMic] test %.1fs → %@", test.seconds, heard.map { "\($0.text.count) chars by \($0.model)" } ?? "no model")
+        heardBy = heard
+        guard let heard else { return test.noModel() }
+        test.resolve(heard.text)
     }
 
     /// 测试录音只落在临时目录（供 AVAudioPlayer 回放），不进历史、不上传。

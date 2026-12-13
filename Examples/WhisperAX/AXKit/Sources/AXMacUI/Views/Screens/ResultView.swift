@@ -60,6 +60,7 @@ struct ResultView: View {
         PageHeader {
             Text(record.title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
             Text(meta(record)).font(.system(size: 12)).foregroundStyle(Theme.secondary).lineLimit(1)
+            SourceBadge(record: record)
             Spacer()
             if finding {
                 TextField(L("Find in this record"), text: $find)
@@ -68,6 +69,7 @@ struct ResultView: View {
             }
             IconButton(systemName: "magnifyingglass", help: L("Find in this record")) { finding.toggle() }
             Menu {
+                CostBreakdown(record: record)
                 Button(L("Delete"), role: .destructive) { app.delete(record.id) }
             } label: {
                 Image(systemName: "ellipsis")
@@ -78,8 +80,69 @@ struct ResultView: View {
     }
 
     private func meta(_ record: Record) -> String {
-        [Format.duration(record.duration), record.language.map(Format.language), record.modelName]
+        [Format.duration(record.duration), record.language.map(Format.language)]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+// ─── 来源标识 + 花费 ────────────────────────────────────────────────
+
+/// 结果页的来源标识：本机「本机 · 模型 · 免费」；云端「Live 1 + Transcribe 1 · ≈ $0.0114」，点开进用量明细。
+private struct SourceBadge: View {
+    @Environment(AppStore.self) private var app
+    @Environment(\.openWindow) private var openWindow
+    let record: Record
+
+    var body: some View {
+        if record.runtime == ModelDescriptor.Runtime.cloud.rawValue || record.cost != nil {
+            Button { app.usageFocus = record.id; openWindow(id: UsageView.windowID) } label: {
+                EnginePill(text: "\(app.recordModels(record.id).joined(separator: " + ")) · \(Money.text(record.cost ?? 0))", tone: .cloud)
+            }
+            .buttonStyle(.axPress)
+            .help(L("View usage details"))
+        } else if !record.modelName.isEmpty {
+            EnginePill(text: L("On device · %@ · free", record.modelName), tone: .local)
+        }
+    }
+}
+
+/// 「更多」菜单顶部：这条记录的云端花费，按模型拆开。
+private struct CostBreakdown: View {
+    @Environment(AppStore.self) private var app
+    let record: Record
+
+    var body: some View {
+        if let cost = record.cost {
+            Section(L("Cloud cost for this record %@", Money.text(cost))) {
+                ForEach(app.recordCosts(record.id), id: \.name) { line in
+                    Text(verbatim: "\(line.name) · \(Format.clock(line.seconds, compact: true)) · \(Money.text(line.cost))")
+                }
+            }
+            Divider()
+        }
+    }
+}
+
+extension AppStore {
+    /// 一条记录用到的云端模型（显示名，去重保序）；没有用量就用记录里的模型名。
+    func recordModels(_ id: UUID) -> [String] {
+        let names = recordCosts(id).map(\.name)
+        return names.isEmpty ? [records.first { $0.id == id }?.modelName ?? ""] : names
+    }
+
+    /// 按模型汇总一条记录的用量：名字 · 音频秒数 · 费用。
+    func recordCosts(_ id: UUID) -> [(name: String, seconds: Double, cost: Double)] {
+        var out: [(name: String, seconds: Double, cost: Double)] = []
+        for e in ledger.events where e.recordID == id {
+            let name = usageModelName(e.model)
+            if let i = out.firstIndex(where: { $0.name == name }) {
+                out[i].seconds = max(out[i].seconds, e.audioSeconds)
+                out[i].cost += e.costUSD
+            } else {
+                out.append((name, e.audioSeconds, e.costUSD))
+            }
+        }
+        return out
     }
 }
 

@@ -40,6 +40,26 @@ extension AppStore {
         }
     }
 
+    /// 设置 › 云端：存 Key 并立即验证（模型卡片的「下载」= 验证）；验证结果写进 keyCheckedAt。
+    func connectKey(_ key: String, model: ModelDescriptor) {
+        guard let account = model.capabilities.keyAccount else { return }
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        saveKey(trimmed, account: account)
+        keySavedAt = Date()
+        verifyKey(model)
+    }
+
+    func verifyKey(_ model: ModelDescriptor) {
+        registry.download(model.id)
+        keyCheckedAt = Date()
+    }
+
+    /// 当前保存的 Key（只用于设置页显示 / 打码；不进日志）。
+    func storedKey(_ model: ModelDescriptor) -> String? {
+        model.capabilities.keyAccount.flatMap(keys.secret)
+    }
+
     #if DEBUG
     /// -AXGeminiKeyImport <容器内文件>：读入 Keychain 后删除该文件。Key 不进命令行、不进日志。
     func importKeyIfRequested() {
