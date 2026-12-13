@@ -27,16 +27,21 @@ public struct CohereProvider: ModelProvider {
         return FileManager.default.fileExists(atPath: sandbox.path) ? sandbox : nil
     }
 
+    /// 块级时间戳（≤35 s 一段），实时靠窗口重识别。
+    static let capabilities = Capabilities(timestamps: .coarse)
+
     static let languages = ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"]
 
     public var models: [ModelDescriptor] {
         [
             ModelDescriptor(id: "cohere-transcribe-2-nano", displayName: "Cohere Transcribe 2 Nano",
                             runtime: .mlx, summary: "Next-gen model, 14 languages, small and fast",
-                            approxBytes: Self.bytes("cohere-transcribe-2-nano"), badge: .new, languages: Self.languages),
+                            approxBytes: Self.bytes("cohere-transcribe-2-nano"), badge: .new, languages: Self.languages,
+                            capabilities: Self.capabilities),
             ModelDescriptor(id: "cohere-transcribe-2", displayName: "Cohere Transcribe 2",
                             runtime: .mlx, summary: "Highest accuracy, best on Mac",
-                            approxBytes: Self.bytes("cohere-transcribe-2"), badge: nil, languages: Self.languages),
+                            approxBytes: Self.bytes("cohere-transcribe-2"), badge: nil, languages: Self.languages,
+                            capabilities: Self.capabilities),
         ]
     }
 

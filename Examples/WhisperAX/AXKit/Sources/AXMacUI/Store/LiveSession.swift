@@ -11,6 +11,7 @@ import Observation
 // │                                                                  │
 // │ 暂停 = 停止来源（释放麦克风），继续 = 重新开始；切换麦克风同理。       │
 // │ 计时直接取 transcriber.duration，暂停期间自然不计入。                │
+// │ 实时出字的方式由 LiveStrategies.for(引擎) 一处决定：窗口重识别 / 原生流式。│
 // └──────────────────────────────────────────────────────────────────┘
 
 @MainActor @Observable
@@ -53,7 +54,8 @@ final class LiveSession {
     func attach(_ engine: any TranscriptionEngine) {
         guard !isStopped else { return }
         transcriber.engine = engine
-        loop = Task { [transcriber] in await transcriber.run() }
+        let strategy = LiveStrategies.for(engine)
+        loop = Task { [transcriber] in await strategy.run(transcriber) }
     }
 
     func pause() {

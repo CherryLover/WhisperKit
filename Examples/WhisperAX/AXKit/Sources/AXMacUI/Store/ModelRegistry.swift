@@ -1,5 +1,6 @@
 import AXCohere
 import AXEngine
+import AXGemini
 import AXWhisper
 import Foundation
 import Observation
@@ -32,7 +33,8 @@ final class ModelRegistry {
     }
 
     nonisolated static var defaultProviders: [any ModelProvider] {
-        [WhisperProvider(tuning: Prefs.whisperTuning), CohereProvider()]
+        [WhisperProvider(tuning: Prefs.whisperTuning), CohereProvider(),
+         GeminiProvider(keys: KeychainStore.shared, endpoint: Prefs.cloudBase, onUsage: UsageFeed.report)]
     }
 
     // ─── 查询 ──────────────────────────────────────────────────────
@@ -43,8 +45,8 @@ final class ModelRegistry {
 
     var installed: [ModelDescriptor] { models.filter { state($0.id) == .installed } }
 
-    /// 当前可用的模型：选中且已安装。
-    var selected: ModelDescriptor? { installed.first { $0.id == selectedID } }
+    /// 当前模型：选中且可用；云端暂时不可用（Key / 额度问题）时仍保持选中，由错误卡片交给用户决定，不自动换。
+    var selected: ModelDescriptor? { models.first { $0.id == selectedID && state($0.id).keepsSelection } }
 
     var hasAnyInstalled: Bool { !installed.isEmpty }
 
@@ -61,7 +63,7 @@ final class ModelRegistry {
 
     /// 只能选中已安装的模型；其它情况忽略，当前选择保持不变。
     func select(_ id: String) {
-        guard state(id) == .installed else { return }
+        guard state(id).keepsSelection else { return }
         selectedID = id
         UserDefaults.standard.set(id, forKey: Prefs.selectedModel)
     }
@@ -80,7 +82,7 @@ final class ModelRegistry {
 
     func download(_ id: String) {
         guard let provider = provider(id), downloads[id] == nil else { return }
-        states[id] = .downloading(fraction: 0)
+        states[id] = models.first { $0.id == id }?.isCloud == true ? .verifying : .downloading(fraction: 0)
         downloads[id] = Task { [weak self] in
             do {
                 try await provider.download(id) { p in
@@ -88,7 +90,7 @@ final class ModelRegistry {
                 }
                 self?.finish(id, .installed)
             } catch {
-                self?.finish(id, Task.isCancelled ? .notInstalled : .failed(message: Self.describe(error)))
+                self?.finish(id, Task.isCancelled ? .notInstalled : Self.failure(error))
             }
         }
     }
@@ -105,6 +107,11 @@ final class ModelRegistry {
         states[id] = await provider.installState(of: id)
         // 删掉的正是当前模型：自动换到另一个已安装的，侧栏不会显示「没有模型」
         if selected == nil, let first = installed.first { select(first.id) }
+    }
+
+    /// 丢掉某个模型已加载的引擎（例如换了 API Key），下次 engine() 重新加载。
+    func forget(_ id: String) async {
+        if loaded?.key.hasPrefix(id + "|") == true { await unload() }
     }
 
     /// 取当前模型的推理引擎；同一 (模型, 算力) 只加载一次。
@@ -142,15 +149,22 @@ final class ModelRegistry {
         if state == .installed, selected == nil { select(id) }
     }
 
-    /// 引擎错误描述是英文契约文案；「尚未实现」翻成用户能懂的话，其它原样显示。
+    /// 引擎错误描述是英文契约文案；「尚未实现」与云端错误翻成用户能懂的话，其它原样显示。
     nonisolated static func describe(_ error: Error) -> String {
         if case EngineError.notImplemented = error { return L("This model isn't available yet — coming soon") }
+        if let cloud = error as? CloudError { return cloud.userMessage }
         return error.localizedDescription
+    }
+
+    /// 下载 / 验证失败后的状态：云端错误带原因（卡片按原因给下一步），其它是一句话。
+    nonisolated static func failure(_ error: Error) -> InstallState {
+        (error as? CloudError).map(InstallState.unavailable) ?? .failed(message: describe(error))
     }
 
     /// 首轮识别有一次性开销（Cohere / MLX 图编译与内核预热 ≈ 3 s）：加载完先用 1 s 静音跑一遍。
     /// 对所有引擎一视同仁；预热失败不影响加载结果。
     private nonisolated static func warmUp(_ engine: any TranscriptionEngine) async -> any TranscriptionEngine {
+        guard engine.descriptor.capabilities.pricing == nil else { return engine }   // 计费引擎不预热（会花钱）
         let started = Date()
         _ = try? await engine.transcribe([Float](repeating: 0, count: axSampleRate), options: TranscribeOptions(),
                                          progress: nil, onSegment: nil)

@@ -1,6 +1,6 @@
 # AXMacUI — WhisperAX 的 Mac 界面
 
-只认 `AXEngine` 协议；具体引擎（AXWhisper / AXCohere）只在 `ModelRegistry.defaultProviders` 出现一次。
+只认 `AXEngine` 协议；具体引擎（AXWhisper / AXCohere / AXGemini）只在 `ModelRegistry.defaultProviders` 出现一次。
 
 ```
 AXMacUI/
@@ -11,10 +11,18 @@ AXMacUI/
 │   ├── AppStore+Flows.swift 录音、文件队列、整理全文 → 同一条「识别 → 保存 → 上传」路径
 │   ├── FileQueue.swift      批量文件排队表（纯值类型）：waiting → running → 出队 / failed
 │   ├── LiveSession.swift    一次录音 = AudioSource + LiveTranscriber + 波形；暂停 / 换麦克风（notice → 录音页「已切换到 xxx」）
-│   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载 / 取消 / 删除、选中、引擎缓存（加载即 1 s 静音预热；use = 选中 + 后台预加载）
-│   ├── Record.swift         Record / UploadReport；按日期分组、全文搜索、标题
+│   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载（云端 = 验证 Key）/ 取消 / 删除、选中（keepsSelection：云端出错不换）、
+│   │                        引擎缓存（本地加载即 1 s 静音预热，计费引擎不预热；forget = 换 Key 后丢掉旧引擎）
+│   ├── Record.swift         Record（+ modelID / runtime / cost / notes，旧 json 兼容）/ UploadReport；按日期分组、全文搜索、标题
 │   ├── RecordStore.swift    磁盘：Records/<uuid>/record.json + audio.wav
-│   └── Prefs.swift          UserDefaults 键（上传四键与旧版共享；快速录音组合 ax.quickCombo）+ WhisperTuning 注入
+│   └── Prefs.swift          UserDefaults 键（上传四键与旧版共享；快速录音组合 ax.quickCombo；云端 ax.cloudMode / ax.diarize /
+│                            ax.vocabulary / ax.cloudEndpoint）+ WhisperTuning 注入 + cloudBase()
+├── Cloud/                   云端（引擎无关的 App 侧）：Key · 用量 · 错误文案
+│   ├── KeychainStore.swift  SecretStore 的钥匙串实现：service = <bundle id>.api-keys，account = Capabilities.keyAccount
+│   ├── UsageLedger.swift    UsageFeed（引擎 → App 的全局接线点）+ 账本：usage.jsonl 追加 / 读（坏行计数）/ 区间 / 每记录花费 / 清空
+│   ├── UsageSummary.swift   汇总纯值：费用 · 时长 · 请求（失败 / 失败未计费）· 按模型 · 按天 · CSV
+│   ├── CloudText.swift      CloudError → L() 用户文案（唯一翻译处）
+│   └── CloudFlow.swift      AppStore 扩展：connectUsage · absorb（入账 + 回写 Record.cost）· costSoFar · saveKey · DEBUG -AXGeminiKeyImport
 ├── MenuBar/                 08 菜单栏快速录音（主窗口关掉也能用）
 │   ├── MenuBarController.swift NSStatusItem + NSPopover；快速录音 / Esc 热键（偏好变了即重注册，结果写回 quickKeyFailed）
 │   ├── HotKey.swift         Carbon RegisterEventHotKey：全局快捷键，无需辅助功能权限；isRegistered 报告占用
@@ -35,6 +43,7 @@ AXMacUI/
 │   ├── AudioDevices.swift   CoreAudio 输入设备列表（UID 持久化；滤掉引擎临时聚合设备）+ observe 热插拔
 │   ├── AudioDecoder.swift   任意音视频文件 → 16kHz Float（AVAssetReader 一条路径）
 │   ├── LiveTranscriber.swift 引擎无关的伪流式：停顿处切刀定稿 + 反复识别未定稿窗口；记录每轮耗时
+│   │                        + LiveStrategies（一处分流）：WindowedLive（上面的 tick）/ NativeLive（StreamingTranscriptionEngine：喂采样收 partial/final）
 │   ├── ConfirmPolicy.swift  定稿规则（纯函数）：两轮一致且非末段 → 定稿；停顿 / 超窗 → 切刀
 │   ├── Playback.swift       结果页播放器，供高亮正在播放的段落
 │   └── Wav.swift            Float ⇄ 16-bit WAV（存档 / 导出 / 上传共用）
@@ -45,7 +54,7 @@ AXMacUI/
 │   ├── Localize.swift       L()：本地化唯一入口
 │   ├── Format.swift         时间 / 体积 / 文字拼接（TextJoin）
 │   ├── Demo.swift           DEBUG 演示态：-AXDemoState（样例数据、临时目录）；否则真实启动后交给 DemoAuto
-│   ├── DemoAuto.swift       DEBUG 端到端自动化：-AXAutoModel / -AXAutoFile / -AXAutoLive / -AXAutoQuick / -AXOpenSheet
+│   ├── DemoAuto.swift       DEBUG 端到端自动化：-AXAutoModel / -AXAutoFile / -AXAutoLive / -AXAutoQuick / -AXOpenSheet；结束打印 [AXAuto] usage …
 │   └── DemoData.swift       演示态样例数据
 ├── Views/
 │   ├── Theme.swift          颜色、按钮样式（带按压 / 悬停）、进度条（宽度平滑）、页头
@@ -66,9 +75,10 @@ AXMacUI/
 ## 数据流
 
 ```
-麦克风 ─► AudioCapture ─┐
-文件回放 ► FileAudioSource ┴► LiveSession ─► LiveTranscriber ──tick──► engine.transcribe(窗口)
-          （AudioSource 协议）                 │                     └► ConfirmPolicy ─► 黑字 / 灰字
+麦克风 ─► AudioCapture ─┐                         LiveStrategies.for(引擎)
+文件回放 ► FileAudioSource ┴► LiveSession ─► LiveTranscriber ─┬─ WindowedLive ──tick──► engine.transcribe(窗口)
+          （AudioSource 协议）                 │               │                      └► ConfirmPolicy ─► 黑字 / 灰字
+                                              │               └─ NativeLive ──feed──► TranscriptionStream ─► partial(灰) / final(黑)
                          stop ────────────────┘
 文件×N ─► FileQueue ─pump─► AudioDecoder ─┐
 录音全部采样 ──────────────────────────────┴─► AppStore.runWork ─► engine.transcribe(全部) ─► WorkState（进度 / 逐段）
@@ -76,7 +86,11 @@ AXMacUI/
                                                         ├─(copyWhenDone)─► 剪贴板 + 面板「已复制」
                                                         complete ─► 队列下一个 / 结果页
 ⌥Space / 菜单栏面板 ─► startRecording(copyWhenDone: true) ─► 与上面完全相同的录音 → 识别 → 保存 → 上传
+计费引擎 ─onUsage─► UsageFeed ─► AppStore.absorb ─► UsageLedger(usage.jsonl) + Record.cost
 ```
+
+**记录 id 先定**：录音开始时生成（LiveSession 的 `options.usage.recordID`），文件在 WorkState 创建时生成；
+实时 + 整理 + 重试的用量都记到同一 id 名下，`finish` 用这个 id 建 Record。
 
 **AppStore 的归属**：挂在 `AXMacScene` 的 `@State` 上（App 级），主窗口只是它的一个视图；
 `MenuBarController` / `BubbleController` 在第一个窗口出现时装一次，之后与窗口生死无关。
@@ -116,6 +130,14 @@ AXMacUI/
   设备选择用单选列表（Orca 可点；弹出菜单在后台无法操作）；`chooseMic` 录音中切 LiveSession、否则切监听，**换成功才写偏好**。
   电平 `AudioLevel.of` 是 -60…0 dBFS → 0…1（环境声也看得见起伏）。日志 `[AXMic] monitor start|stop` / `switch … → ok|failed` /
   `inputs …` / `test 4.6s → N chars`（只记字数不记内容）。
+- **云端（Gemini）**：选中即全程用它（实时 Live 1 / 整理与文件 Transcribe 1），不混用、不回落本机。
+  Key 只在 Keychain（`KeychainStore`），`saveKey` 存 / 删后 forget + refresh；模型卡片的「下载」= 验证 Key。
+  错误一律经 `ModelRegistry.describe` → `CloudError.userMessage`；遇到 CloudError 会 refresh 状态（Key 无效 → unavailable 但保持选中）。
+  实时中断（`LiveTranscriber.liveError`）录音继续，录音页胶囊提示，停止后照常整理。
+  验证：`-AXGeminiKeyImport <容器内文件>`（DEBUG；读入 Keychain 后删文件），配合 `-AXAutoModel gemini-transcribe-1 -AXAutoFile/-AXAutoLive`，
+  日志 `[AXAuto] usage …` 每条用量一行 + 汇总。验证实例的 Keychain 条目：`security delete-generic-password -s com.argmax.whisperkit.WhisperAX.verify-<slot>.api-keys -a gemini`。
+  **UI 留给下一步**：设置 › 云端（Key 输入 / 测试 / 试一下识别 / 网络中转 / 识别方式 / 词汇）、用量页、错误卡片、结果页花费、模型卡片能力标签；
+  测试麦克风按设计稿应始终用本机模型（目前走当前模型，用量来源记为 test）。
 - **NSStatusItem.isVisible 只在变化时赋值**：它会自动写 UserDefaults，无条件赋值会经 didChangeNotification 无限递归。
 - **快速录音只多一个标志**：`LiveSession.copyWhenDone` → `WorkState.copyWhenDone` → `finish` 末尾复制。不要另起识别 / 保存路径。
 - **实时链路的性能依据**（M4 Max + Cohere Nano，`CohereLiveIntegrationTests` 实测）：一轮识别 p50 ≈ 0.15–0.19 s、

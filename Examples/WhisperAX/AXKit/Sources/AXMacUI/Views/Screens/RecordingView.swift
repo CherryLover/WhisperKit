@@ -40,16 +40,18 @@ private struct StatusChip: View {
     var body: some View {
         Text(title)
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(session.engineError == nil ? Color(hex: 0xA12A2A) : Theme.errorInk)
+            .foregroundStyle(session.engineError == nil && session.transcriber.liveError == nil
+                             ? Color(hex: 0xA12A2A) : Theme.errorInk)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(session.isPaused ? Theme.chip : Theme.errorWash, in: RoundedRectangle(cornerRadius: 6))
             .contentTransition(.opacity)
             .motion(Motion.snappy, value: title)
-            .help(session.engineError ?? "")
+            .help(session.engineError ?? session.transcriber.liveError?.userMessage ?? "")
     }
 
     private var title: String {
         if session.engineError != nil { return L("Model failed to load — recording audio only") }
+        if session.transcriber.liveError != nil { return L("Live text paused — recording continues") }
         if session.isPaused { return L("Paused") }
         return session.isTranscribing ? L("Live transcribing") : L("Loading model…")
     }

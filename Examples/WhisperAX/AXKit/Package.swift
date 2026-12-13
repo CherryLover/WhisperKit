@@ -4,9 +4,9 @@
 // │ AXKit — WhisperAX 的 fork 专属代码，全部收在这个本地包里            │
 // │                                                                  │
 // │   AXEngine  ← 协议与数据类型（零依赖，唯一真相源）                   │
-// │      ▲            ▲                ▲                             │
-// │   AXWhisper    AXCohere         AXMacUI ──► 组合两个 Provider      │
-// │  (WhisperKit)   (MLX)          (SwiftUI, macOS)                  │
+// │      ▲            ▲            ▲              ▲                  │
+// │   AXWhisper    AXCohere     AXGemini       AXMacUI ──► 组合三个 Provider │
+// │  (WhisperKit)   (MLX)   (Foundation 云端)  (SwiftUI, macOS)       │
 // │                                                                  │
 // │ UI 只认 AXEngine 协议，不 import 任何具体引擎的类型。               │
 // └──────────────────────────────────────────────────────────────────┘
@@ -45,9 +45,10 @@ let package = Package(
                 .product(name: "MLXNN", package: "mlx-swift"),
             ]
         ),
+        .target(name: "AXGemini", dependencies: ["AXEngine"]),
         .target(
             name: "AXMacUI",
-            dependencies: ["AXEngine", "AXWhisper", "AXCohere"],
+            dependencies: ["AXEngine", "AXWhisper", "AXCohere", "AXGemini"],
             resources: [.process("Resources")]
         ),
         .testTarget(name: "AXEngineTests", dependencies: ["AXEngine"]),
@@ -56,6 +57,7 @@ let package = Package(
             dependencies: ["AXCohere", "AXEngine"],
             resources: [.copy("Resources")]
         ),
-        .testTarget(name: "AXMacUITests", dependencies: ["AXMacUI", "AXEngine", "AXWhisper", "AXCohere"]),
+        .testTarget(name: "AXGeminiTests", dependencies: ["AXGemini", "AXEngine"]),
+        .testTarget(name: "AXMacUITests", dependencies: ["AXMacUI", "AXEngine", "AXWhisper", "AXCohere", "AXGemini"]),
     ]
 )

@@ -18,8 +18,13 @@ import Foundation
 extension AppStore {
     var isBusy: Bool { route == .recording || route == .working }
 
-    var transcribeOptions: TranscribeOptions {
-        TranscribeOptions(language: Prefs.languageCode, timestamps: true)
+    var transcribeOptions: TranscribeOptions { transcribeOptions(.test) }
+
+    /// 识别选项 + 用量归属（来源、记录 id）。识别方式 / 说话人 / 词汇只有支持的引擎会用。
+    func transcribeOptions(_ source: UsageSource, record: UUID? = nil) -> TranscribeOptions {
+        TranscribeOptions(language: Prefs.languageCode, timestamps: true, mode: Prefs.transcribeMode,
+                          diarize: Prefs.diarizeOn, vocabulary: Prefs.vocabularyTerms,
+                          usage: UsageContext(source: source, recordID: record))
     }
 
     // ─── 录音 ──────────────────────────────────────────────────────
@@ -41,7 +46,8 @@ extension AppStore {
         guard await source.authorize() else { route = .micDenied; return }
         // 等权限弹窗期间可能又按了一次 ⌥Space / ⌘R：只认先回来的那次
         guard live == nil else { return }
-        let session = LiveSession(options: transcribeOptions, source: source)
+        let recordID = UUID()
+        let session = LiveSession(options: transcribeOptions(.recording, record: recordID), source: source)
         session.copyWhenDone = copyWhenDone
         do {
             try session.start(device: AudioDevices.resolve(UserDefaults.standard.string(forKey: Prefs.micDevice) ?? ""))
@@ -59,7 +65,8 @@ extension AppStore {
         do {
             session.attach(try await registry.engine())
         } catch {
-            session.engineError = error.localizedDescription
+            session.engineError = ModelRegistry.describe(error)
+            await registry.refresh()
         }
     }
 
@@ -68,7 +75,8 @@ extension AppStore {
         session.stop()
         live = nil
         guard !session.transcriber.samples.isEmpty else { route = .home; return }
-        let work = WorkState(kind: .finalize, duration: session.transcriber.duration)
+        let work = WorkState(kind: .finalize, duration: session.transcriber.duration,
+                             recordID: session.transcriber.options.usage.recordID ?? UUID())
         work.copyWhenDone = session.copyWhenDone
         runWork(work, source: .recording) {
             await session.drained()
@@ -146,11 +154,11 @@ extension AppStore {
                 samples = try await load()
                 let engine = try await registry.engine()
                 let transcript = try await engine.transcribe(
-                    samples, options: transcribeOptions,
+                    samples, options: transcribeOptions(source == .file ? .file : .recording, record: work.recordID),
                     progress: { p in Task { @MainActor in work.fraction = p } },
                     onSegment: { s in Task { @MainActor in work.add(s) } }
                 )
-                finish(work, source: source, segments: transcript.segments, language: transcript.language, samples: samples)
+                finish(work, source: source, transcript: transcript, samples: samples)
             } catch {
                 fail(work, source: source, error: error, samples: samples)
             }
@@ -160,21 +168,25 @@ extension AppStore {
     /// 取消时保留已出的文字；真正的错误就地显示在进度页（队列里还有则记下原因、继续下一个）。
     private func fail(_ work: WorkState, source: Record.Source, error: Error, samples: [Float]) {
         guard Task.isCancelled || error is CancellationError else {
-            work.error = error.localizedDescription
+            work.error = ModelRegistry.describe(error)
+            if error is CloudError { Task { await registry.refresh() } }
             complete(work, failure: work.error, then: nil)
             return
         }
         guard !work.segments.isEmpty else { complete(work, then: .home); return }
-        finish(work, source: source, segments: work.segments, language: nil, samples: samples)
+        finish(work, source: source, transcript: Transcript(segments: work.segments, language: nil), samples: samples)
     }
 
-    private func finish(_ work: WorkState, source: Record.Source, segments: [TranscriptSegment],
-                        language: String?, samples: [Float]) {
+    private func finish(_ work: WorkState, source: Record.Source, transcript: Transcript, samples: [Float]) {
         let fileName: String? = if case .file(let name) = work.kind { name } else { nil }
+        let model = registry.selected
         let record = Record(
-            title: Record.title(source: source, fileName: fileName, segments: segments),
-            duration: work.duration, source: source, language: language,
-            modelName: registry.selected?.displayName ?? "", segments: segments
+            id: work.recordID,
+            title: Record.title(source: source, fileName: fileName, segments: transcript.segments),
+            duration: work.duration, source: source, language: transcript.language,
+            modelName: model?.displayName ?? "", segments: transcript.segments,
+            modelID: model?.id, runtime: model?.runtime.rawValue, cost: costSoFar(work.recordID),
+            notes: transcript.notes.isEmpty ? nil : transcript.notes
         )
         insert(record, samples: samples)
         if work.copyWhenDone { copyToClipboard(record) }

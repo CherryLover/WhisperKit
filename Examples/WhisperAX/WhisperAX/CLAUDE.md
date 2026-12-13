@@ -18,6 +18,7 @@ WhisperAX/                        App target
 ├── AXWhisper  WhisperKit 实现：Large v3 Turbo（632MB）· Small；下载到 Application Support/WhisperAX/Models
 │              （App 开了沙盒，实际在 ~/Library/Containers/com.argmax.whisperkit.WhisperAX/Data/Library/…）
 ├── AXCohere   Cohere Transcribe 2 / Nano（MLX）
+├── AXGemini   Google Gemini 云端（Transcribe 1 整段 + Live 1 原生流式），用户自己的 API Key，按请求记用量
 └── AXMacUI    Mac 界面（详见 AXKit/Sources/AXMacUI/CLAUDE.md）
 ```
 
@@ -28,7 +29,7 @@ AXMacScene ─► AppStore（App 级）─┬─► 主窗口 ─► route
                                  ├─► Settings 窗口（⌘,）+ 文件菜单（⌘N / ⌘O / ⌘R）
                                  └─► 08 菜单栏快速录音（默认 ⌥Space，可改；结果进剪贴板 + 历史）
 AppStore(route) ──► 01 引导 / 02 就绪 / 03 录音 / 04 转写·整理 / 05 结果 / 07 异常
-   ├─ ModelRegistry ──► [WhisperProvider, CohereProvider]（只经协议）
+   ├─ ModelRegistry ──► [WhisperProvider, CohereProvider, GeminiProvider]（只经协议）
    ├─ LiveSession ──► AudioCapture + LiveTranscriber（引擎无关，反复识别未定稿窗口）
    ├─ RecordStore ──► Application Support/WhisperAX/Records/<uuid>/{record.json, audio.wav}
    └─ Uploader ──► 与 iOS 相同的线协议与 AppStorage 键
@@ -50,5 +51,7 @@ AppStore(route) ──► 01 引导 / 02 就绪 / 03 录音 / 04 转写·整理 
 - 2026-12-12 Mac 08 菜单栏快速录音：NSStatusItem 面板 + Carbon ⌥Space；入口改为 `AXMacScene`，AppStore 提到 App 级。
 - 2026-12-13 Mac 导航：侧栏 / 结果页 / 进度页「新录音」入口 + ⌘N；设置改为标准 Settings 窗口（⌘,，五个 tab）；
   快速录音快捷键可自定义（按键录制 · 冲突提示 · 动态重注册）。
+- 2026-12-13 Gemini 引擎层：AXEngine 契约扩展（Capabilities / 云端状态 / 原生流式 / UsageEvent / CloudError / SecretStore）、
+  AXGemini target、AXMacUI 接入（Keychain · usage.jsonl 账本 · 实时策略分流 · Record 花费）；界面留待下一步。
 - 2026-12-13 Mac 麦克风检查：设置 › 录音 选择即生效 + 实时电平 + 测试麦克风（≤ 5 s · 回放 · 当前模型识别）；
   设备表热插拔刷新；录音页换麦克风即时提示。

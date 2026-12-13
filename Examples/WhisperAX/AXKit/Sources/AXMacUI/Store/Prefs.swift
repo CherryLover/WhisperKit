@@ -1,3 +1,5 @@
+import AXEngine
+import AXGemini
 import AXWhisper
 import Foundation
 
@@ -17,6 +19,12 @@ enum Prefs {
     static let language = "ax.language"            // "" = 自动检测
     static let translate = "ax.translate"          // 仅 Whisper
     static let showTimestamps = "ax.showTimestamps"
+
+    // 云端识别（只有支持的引擎会用）
+    static let cloudMode = "ax.cloudMode"          // TranscribeOptions.Mode.rawValue：verbatim（默认）/ smart
+    static let diarize = "ax.diarize"              // 区分说话人（云端 ≤ 15 分钟才生效）
+    static let vocabulary = "ax.vocabulary"        // [String] 自定义词汇
+    static let cloudEndpoint = "ax.cloudEndpoint"  // 自定义中转根地址；"" = 直连 Google
 
     // 高级 / 其它
     static let compute = "ax.compute"              // WhisperTuning.Compute.rawValue
@@ -56,6 +64,20 @@ enum Prefs {
     /// 未注册默认值时（例如单测）也按「保留」处理。
     static var keepsAudio: Bool {
         UserDefaults.standard.object(forKey: keepAudio) as? Bool ?? true
+    }
+
+    static var transcribeMode: TranscribeOptions.Mode {
+        TranscribeOptions.Mode(rawValue: UserDefaults.standard.string(forKey: cloudMode) ?? "") ?? .verbatim
+    }
+
+    static var diarizeOn: Bool { UserDefaults.standard.bool(forKey: diarize) }
+
+    static var vocabularyTerms: [String] { UserDefaults.standard.stringArray(forKey: vocabulary) ?? [] }
+
+    /// 云端服务根地址，每次请求现读（设置里改了立即生效）。
+    @Sendable static func cloudBase() -> URL {
+        let text = UserDefaults.standard.string(forKey: cloudEndpoint) ?? ""
+        return URL(string: text).flatMap { $0.scheme == nil ? nil : $0 } ?? GeminiCatalog.defaultEndpoint
     }
 
     static var languageCode: String? {

@@ -52,6 +52,57 @@
         }
       }
     },
+    "93 languages, mixed Chinese and English, needs internet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "93 languages, mixed Chinese and English, needs internet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "93 种语言 · 中英混说 · 需要联网"
+          }
+        }
+      }
+    },
+    "Add your API key in Settings › Cloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your API key in Settings › Cloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 设置 › 云端 填写 API Key"
+          }
+        }
+      }
+    },
+    "Add your API key to use this model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your API key to use this model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "填写 API Key 后才能使用这个模型"
+          }
+        }
+      }
+    },
     "Advanced": {
       "extractionState": "manual",
       "localizations": {
@@ -252,6 +303,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅 CPU"
+          }
+        }
+      }
+    },
+    "Can't reach Google. Check your network.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach Google. Check your network."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连不上 Google，请检查网络。"
           }
         }
       }
@@ -902,6 +970,23 @@
         }
       }
     },
+    "Google's service had an error. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google's service had an error. Try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 服务出错，请重试。"
+          }
+        }
+      }
+    },
     "High accuracy, 99 languages, stable on Chinese": {
       "extractionState": "manual",
       "localizations": {
@@ -1136,6 +1221,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "实时"
+          }
+        }
+      }
+    },
+    "Live text paused — recording continues": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live text paused — recording continues"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时出字已暂停，录音仍在继续"
           }
         }
       }
@@ -2687,6 +2789,74 @@
         }
       }
     },
+    "The API key was rejected. It may be incomplete or deleted in AI Studio.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The API key was rejected. It may be incomplete or deleted in AI Studio."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 拒绝了这个 Key。可能没复制完整，或已在 AI Studio 删除。"
+          }
+        }
+      }
+    },
+    "The Gemini API isn't enabled for this key's project.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Gemini API isn't enabled for this key's project."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个 Key 所在的项目没有启用 Gemini API。"
+          }
+        }
+      }
+    },
+    "The audio is longer than the cloud's 8-hour limit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The audio is longer than the cloud's 8-hour limit."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频超过云端单次 8 小时上限。"
+          }
+        }
+      }
+    },
+    "The cloud didn't respond in time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cloud didn't respond in time."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端响应超时。"
+          }
+        }
+      }
+    },
     "The current input device is “%@”. If you use an external microphone, switch to it while recording.": {
       "extractionState": "manual",
       "localizations": {
@@ -2721,6 +2891,23 @@
         }
       }
     },
+    "The live connection was closed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The live connection was closed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时连接已断开。"
+          }
+        }
+      }
+    },
     "The model downloads once. After that, everything runs on this Mac, even offline.": {
       "extractionState": "manual",
       "localizations": {
@@ -2734,6 +2921,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "模型只下载一次，之后所有识别都在这台 Mac 上完成，不联网也能用。"
+          }
+        }
+      }
+    },
+    "The request was rejected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request was rejected."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求被拒绝。"
+          }
+        }
+      }
+    },
+    "The service isn't available from your network's region. Use a proxy or relay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The service isn't available from your network's region. Use a proxy or relay."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前网络所在地区不支持 Gemini API，需要代理或自定义中转。"
           }
         }
       }
@@ -2772,6 +2993,23 @@
         }
       }
     },
+    "This key can't access the transcription models.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This key can't access the transcription models."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个 Key 无法使用转写模型。"
+          }
+        }
+      }
+    },
     "This key can't be used": {
       "extractionState": "manual",
       "localizations": {
@@ -2785,6 +3023,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "这个键不能用作快捷键"
+          }
+        }
+      }
+    },
+    "This key doesn't have permission to use the model.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This key doesn't have permission to use the model."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个 Key 没有使用该模型的权限。"
           }
         }
       }
@@ -2836,6 +3091,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天"
+          }
+        }
+      }
+    },
+    "Too many requests — rate limited. Try again shortly.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many requests — rate limited. Try again shortly."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求太多，暂时被限流，请稍后重试。"
           }
         }
       }
@@ -2921,6 +3193,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "在「系统设置 › 隐私与安全性 › 麦克风」里打开 WhisperAX，回来后直接点录音即可。转写文件不受影响。"
+          }
+        }
+      }
+    },
+    "Unexpected response from the cloud.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unexpected response from the cloud."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端返回了无法识别的结果。"
           }
         }
       }
@@ -3129,6 +3418,40 @@
         }
       }
     },
+    "Verify again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新验证"
+          }
+        }
+      }
+    },
+    "Verifying key…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifying key…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在验证 Key…"
+          }
+        }
+      }
+    },
     "Waiting": {
       "extractionState": "manual",
       "localizations": {
@@ -3244,6 +3567,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "下载好后可以随时在左下角切换模型 · 下载期间可以先关掉这个窗口"
+          }
+        }
+      }
+    },
+    "Your Google prepaid credits are used up. Add credits in AI Studio.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Google prepaid credits are used up. Add credits in AI Studio."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 账户的预付额度已用完，请到 AI Studio 充值。"
           }
         }
       }

@@ -54,15 +54,26 @@ final class AppStore {
 
     let registry: ModelRegistry
     let store: RecordStore
+    /// 云端用量账本（usage.jsonl）。
+    let ledger: UsageLedger
+    /// API Key 存取（Keychain）；与 Provider 读的是同一处。
+    @ObservationIgnored let keys: any SecretStore
 
-    init(registry: ModelRegistry? = nil, store: RecordStore = RecordStore()) {
+    init(registry: ModelRegistry? = nil, store: RecordStore = RecordStore(), ledger: UsageLedger? = nil,
+         keys: any SecretStore = KeychainStore.shared) {
         self.registry = registry ?? ModelRegistry()
         self.store = store
+        self.ledger = ledger ?? UsageLedger()
+        self.keys = keys
         watchInputs()
     }
 
     func boot() async {
         records = store.loadAll()
+        connectUsage()
+        #if DEBUG
+        importKeyIfRequested()
+        #endif
         await registry.refresh()
     }
 
@@ -167,6 +178,8 @@ final class WorkState {
     let kind: Kind
     /// 对应的排队项；整理全文为 nil。
     let itemID: UUID?
+    /// 将要生成的记录 id：先定下来，云端用量（实时 + 整理）都记到它名下。
+    let recordID: UUID
     var duration: Double
     var fraction = 0.0
     /// 失败原因；非空时进度页显示错误与「返回」。
@@ -177,9 +190,10 @@ final class WorkState {
     @ObservationIgnored let startedAt = Date()
     @ObservationIgnored var task: Task<Void, Never>?
 
-    init(kind: Kind, duration: Double, itemID: UUID? = nil) {
+    init(kind: Kind, duration: Double, itemID: UUID? = nil, recordID: UUID = UUID()) {
         self.kind = kind
         self.itemID = itemID
+        self.recordID = recordID
         self.duration = duration
     }
 

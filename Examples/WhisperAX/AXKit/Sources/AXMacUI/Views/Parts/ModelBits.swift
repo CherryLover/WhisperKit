@@ -56,6 +56,9 @@ struct DownloadAction<Installed: View>: View {
             case .downloading(let fraction): progress(fraction)
             case .failed(let message): failure(message)
             case .installed: installed
+            case .needsSetup: note(L("Add your API key in Settings › Cloud"))
+            case .verifying: verifying
+            case .unavailable(let error): cloudFailure(error)
             }
         }
         .transition(MotionTransition.item)
@@ -67,11 +70,35 @@ struct DownloadAction<Installed: View>: View {
     /// 只在换形态时过渡；下载中的百分比走进度条与数字自身的动画。
     private var phase: Int {
         switch state {
-        case .notInstalled: 0
-        case .downloading: 1
-        case .failed: 2
+        case .notInstalled, .needsSetup: 0
+        case .downloading, .verifying: 1
+        case .failed, .unavailable: 2
         case .installed: 3
         }
+    }
+
+    // ─── 云端（最小可用；完整卡片见设计稿 ModelPicker / CloudKeyStates） ──
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(.system(size: 12)).foregroundStyle(Theme.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var verifying: some View {
+        HStack(spacing: 6) {
+            ProgressView().controlSize(.small)
+            Text(L("Verifying key…")).font(.system(size: 12))
+        }
+    }
+
+    private func cloudFailure(_ error: CloudError) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(error.userMessage).font(.system(size: 12)).foregroundStyle(Theme.errorInk)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(L("Verify again")) { app.registry.download(model.id) }
+                .buttonStyle(AXButtonStyle(kind: .secondary, height: 30))
+        }
+        .frame(maxWidth: compact ? 220 : nil, alignment: .leading)
     }
 
     private var downloadButton: some View {
