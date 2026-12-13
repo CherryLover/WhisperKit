@@ -117,6 +117,7 @@ private struct UploadChannel: View {
 
 private struct AdvancedSection: View {
     @AppStorage(Prefs.compute) private var compute = WhisperTuning.Compute.auto.rawValue
+    @AppStorage(Prefs.keepAudio) private var keepAudio = true
 
     var body: some View {
         SettingsTitle(text: L("Advanced"))
@@ -126,6 +127,10 @@ private struct AdvancedSection: View {
                     ForEach(WhisperTuning.Compute.allCases, id: \.rawValue) { Text(title($0)).tag($0.rawValue) }
                 }
                 .labelsHidden().fixedSize()
+            }
+            SettingsRow(title: L("Keep original audio"),
+                        note: keepAudio ? nil : L("New records can't be played back or exported as WAV")) {
+                Toggle("", isOn: $keepAudio).tint(Theme.toggleGreen)
             }
             SettingsRow(title: L("Speaker separation"), last: true) {
                 Text(L("Coming soon")).foregroundStyle(Theme.faint)

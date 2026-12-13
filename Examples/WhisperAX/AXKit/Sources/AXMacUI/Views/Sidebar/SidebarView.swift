@@ -3,7 +3,7 @@ import SwiftUI
 
 // ┌──────────────────────────────────────────────────────────────────┐
 // │ SidebarView：搜索 · 历史（今天/昨天/本周/更早）· 模型芯片 · 设置      │
-// │ 录音中在最上方多一组「正在进行」。                                   │
+// │ 录音中在最上方多一组「正在进行」；批量转写时多一组「转写队列」。       │
 // └──────────────────────────────────────────────────────────────────┘
 
 struct SidebarView: View {
@@ -18,6 +18,7 @@ struct SidebarView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     if app.route == .recording { LiveRow() }
+                    if !app.queue.isEmpty { QueueSection() }
                     HistoryList()
                 }
                 .padding(.horizontal, 8)
@@ -71,7 +72,7 @@ private struct HistoryList: View {
     }
 }
 
-private struct SectionLabel: View {
+struct SectionLabel: View {
     let title: String
 
     var body: some View {
@@ -128,7 +129,7 @@ private struct LiveRow: View {
     }
 }
 
-private struct RowShell<Content: View>: View {
+struct RowShell<Content: View>: View {
     let selected: Bool
     @ViewBuilder var content: Content
 

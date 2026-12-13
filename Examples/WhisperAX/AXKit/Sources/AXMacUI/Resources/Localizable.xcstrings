@@ -35,6 +35,23 @@
         }
       }
     },
+    "%lld more in queue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld more in queue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "队列中还有 %lld 个"
+          }
+        }
+      }
+    },
     "Advanced": {
       "extractionState": "manual",
       "localizations": {
@@ -681,6 +698,23 @@
         }
       }
     },
+    "In use by the current task": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In use by the current task"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前任务正在使用"
+          }
+        }
+      }
+    },
     "Include timestamps": {
       "extractionState": "manual",
       "localizations": {
@@ -694,6 +728,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "包含时间戳"
+          }
+        }
+      }
+    },
+    "Keep original audio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep original audio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留原始音频"
           }
         }
       }
@@ -936,6 +987,23 @@
         }
       }
     },
+    "New records can't be played back or exported as WAV": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New records can't be played back or exported as WAV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新记录将无法回放或导出 WAV"
+          }
+        }
+      }
+    },
     "Next-gen model, 14 languages, small and fast": {
       "extractionState": "manual",
       "localizations": {
@@ -1136,6 +1204,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "原始音频"
+          }
+        }
+      }
+    },
+    "Original audio isn't kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original audio isn't kept"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未保留原始音频"
           }
         }
       }
@@ -1391,6 +1476,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "录音中"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
           }
         }
       }
@@ -1854,6 +1956,23 @@
         }
       }
     },
+    "Transcription queue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcription queue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写队列"
+          }
+        }
+      }
+    },
     "Try a smaller one": {
       "extractionState": "manual",
       "localizations": {
@@ -2054,6 +2173,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "已占用 %@"
+          }
+        }
+      }
+    },
+    "Waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排队中"
           }
         }
       }

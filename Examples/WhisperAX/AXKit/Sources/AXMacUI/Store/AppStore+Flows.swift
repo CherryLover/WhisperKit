@@ -6,11 +6,13 @@ import Foundation
 // │ AppStore 流程：录音、文件转写、整理全文                              │
 // │                                                                  │
 // │   startRecording ─► LiveSession(采集 + 实时转写)                    │
-// │   stopRecording  ─┐                                              │
-// │   openFile       ─┴► runWork(采样) ─► 完整识别 ─► finish ─► 记录    │
-// │                                                    └► 自动上传     │
+// │   stopRecording  ─────────────┐                                  │
+// │   openFiles ─► queue ─► pump ─┴► runWork ─► 完整识别 ─► finish     │
+// │                  ▲                                  ├► 记录 + 上传 │
+// │                  └──────────── complete ◄───────────┘             │
 // │                                                                  │
 // │ 录音与文件在「拿到采样」之后走同一条路，没有第二套保存 / 上传逻辑。    │
+// │ 每个任务结束都经 complete：出队 → 有下一个就接着跑，否则去目标页。    │
 // └──────────────────────────────────────────────────────────────────┘
 
 extension AppStore {
@@ -69,33 +71,47 @@ extension AppStore {
     // ─── 文件 ──────────────────────────────────────────────────────
 
     func chooseFile() {
-        guard !isBusy else { return }
         let panel = NSOpenPanel()
         panel.allowedContentTypes = AudioDecoder.acceptedTypes
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        openFile(url)
+        panel.allowsMultipleSelection = true
+        guard panel.runModal() == .OK else { return }
+        openFiles(panel.urls)
     }
 
-    func openFile(_ url: URL) {
-        guard !isBusy else { return }
+    /// 拖入 / ⌘O：全部排队；忙（录音、转写中）时只入队，当前任务结束后自动接上。
+    func openFiles(_ urls: [URL]) {
         guard registry.selected != nil else { route = .home; return }
-        let work = WorkState(kind: .file(name: url.lastPathComponent), duration: 0)
+        queue.add(urls)
+        pump()
+    }
+
+    /// 空闲时取下一个排队文件开跑；返回是否真的开始了。
+    @discardableResult
+    func pump() -> Bool {
+        guard live == nil, work == nil, let item = queue.next() else { return false }
+        let work = WorkState(kind: .file(name: item.name), duration: 0, itemID: item.id)
         runWork(work, source: .file) {
-            let samples = try await AudioDecoder.decode(url)
+            let samples = try await AudioDecoder.decode(item.url)
             work.duration = Double(samples.count) / Double(axSampleRate)
             return samples
         }
+        return true
+    }
+
+    /// 取消一个排队项：正在跑的走「取消转写」（保留已出文字），排队中的直接移除。
+    func cancel(_ itemID: UUID) {
+        guard queue.running?.id == itemID else { queue.remove(itemID); return }
+        cancelWork()
     }
 
     func cancelWork() {
         work?.task?.cancel()
     }
 
-    /// 出错后回到主页。
+    /// 错误卡片上的「返回」：队列里还有就接着跑，否则回主页。
     func dismissWork() {
         work = nil
-        route = .home
+        if !pump() { route = .home }
     }
 
     // ─── 公共：完整识别 → 保存 → 上传 ──────────────────────────────
@@ -121,13 +137,14 @@ extension AppStore {
         }
     }
 
-    /// 取消时保留已出的文字；真正的错误就地显示在进度页。
+    /// 取消时保留已出的文字；真正的错误就地显示在进度页（队列里还有则记下原因、继续下一个）。
     private func fail(_ work: WorkState, source: Record.Source, error: Error, samples: [Float]) {
         guard Task.isCancelled || error is CancellationError else {
             work.error = error.localizedDescription
+            complete(work, failure: work.error, then: nil)
             return
         }
-        guard !work.segments.isEmpty else { dismissWork(); return }
+        guard !work.segments.isEmpty else { complete(work, then: .home); return }
         finish(work, source: source, segments: work.segments, language: nil, samples: samples)
     }
 
@@ -140,8 +157,15 @@ extension AppStore {
             modelName: registry.selected?.displayName ?? "", segments: segments
         )
         insert(record, samples: samples)
+        if !record.isEmpty { upload(record.id, samples: samples) }
+        complete(work, then: .record(record.id))
+    }
+
+    /// 一个任务结束：出队；队列里还有就接着跑，否则停在 next（nil = 留在当前页，例如错误卡片）。
+    private func complete(_ work: WorkState, failure: String? = nil, then next: Route?) {
+        if let id = work.itemID { queue.finish(id, failure: failure) }
+        guard next != nil || queue.waitingCount > 0 else { return }
         self.work = nil
-        route = .record(record.id)
-        if !record.isEmpty { upload(record.id) }
+        if !pump() { route = next ?? .home }
     }
 }

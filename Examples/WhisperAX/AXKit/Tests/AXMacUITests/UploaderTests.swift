@@ -2,7 +2,7 @@
 import XCTest
 
 final class UploaderTests: XCTestCase {
-    private let job = Uploader.Job(source: .recording, text: "你好", language: "zh",
+    private let job = Uploader.Job(source: .recording, text: "你好", language: "zh", duration: 2,
                                    samples: [Float](repeating: 0.25, count: 32_000))
 
     func testTextPayloadMatchesLegacyWireFormat() throws {
@@ -50,6 +50,16 @@ final class UploaderTests: XCTestCase {
         let endpoints = Uploader.Endpoints.current(defaults)
         XCTAssertEqual(endpoints.text, URL(string: "https://t.example"))
         XCTAssertNil(endpoints.audio)
+    }
+
+    /// 不保留原始音频后重试：音频通道明确失败、不发请求；文本仍按记录时长上传。
+    func testAudioChannelWithoutSamplesFailsExplicitly() async throws {
+        let noAudio = Uploader.Job(source: .file, text: "hi", language: "en", duration: 9, samples: [])
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Uploader.textRequest(noAudio).body) as? [String: String])
+        XCTAssertEqual(json["duration"], "9.00")
+        let report = await Uploader.run(noAudio, to: .init(text: nil, audio: URL(string: "https://unreachable.invalid")))
+        XCTAssertEqual(report?.channels, [Uploader.audioNotKept])
+        XCTAssertEqual(report?.failed, true)
     }
 
     func testRunWithNoChannelsReturnsNil() async {

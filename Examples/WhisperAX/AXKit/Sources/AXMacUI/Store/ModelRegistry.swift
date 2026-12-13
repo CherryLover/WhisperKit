@@ -90,6 +90,8 @@ final class ModelRegistry {
         if loaded?.key.hasPrefix(id + "|") == true { await unload() }
         try? await provider.delete(id)
         states[id] = await provider.installState(of: id)
+        // 删掉的正是当前模型：自动换到另一个已安装的，侧栏不会显示「没有模型」
+        if selected == nil, let first = installed.first { select(first.id) }
     }
 
     /// 取当前模型的推理引擎；同一 (模型, 算力) 只加载一次。

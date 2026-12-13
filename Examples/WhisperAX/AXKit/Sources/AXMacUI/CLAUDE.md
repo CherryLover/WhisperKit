@@ -7,13 +7,13 @@ AXMacUI/
 ├── AXMacRoot.swift          入口：侧栏 + 按 route 切换的主区域；全窗口拖放、⌘R / ⌘O、透明标题栏
 ├── Store/                   状态（@Observable，主线程）
 │   ├── AppStore.swift       唯一状态源：route / sheet / 历史 / 上传；WorkState（转写进度）
-│   ├── AppStore+Flows.swift 录音、文件、整理全文 → 同一条「识别 → 保存 → 上传」路径
+│   ├── AppStore+Flows.swift 录音、文件队列、整理全文 → 同一条「识别 → 保存 → 上传」路径
+│   ├── FileQueue.swift      批量文件排队表（纯值类型）：waiting → running → 出队 / failed
 │   ├── LiveSession.swift    一次录音 = AudioCapture + LiveTranscriber + 波形；暂停 / 换麦克风
 │   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载 / 取消 / 删除、选中、引擎缓存
 │   ├── Record.swift         Record / UploadReport；按日期分组、全文搜索、标题
 │   ├── RecordStore.swift    磁盘：Records/<uuid>/record.json + audio.wav
-│   ├── Prefs.swift          UserDefaults 键（上传四键与旧版共享）+ WhisperTuning 注入
-│   └── Demo.swift           DEBUG 启动参数：-AXDemoState / -AXAutoModel / -AXAutoFile
+│   └── Prefs.swift          UserDefaults 键（上传四键与旧版共享）+ WhisperTuning 注入
 ├── Audio/                   音频（纯逻辑，无 UI）
 │   ├── AudioCapture.swift   AVAudioEngine → 16kHz 单声道 Float + 电平
 │   ├── AudioDevices.swift   CoreAudio 输入设备列表（UID 持久化）
@@ -25,10 +25,12 @@ AXMacUI/
 ├── Output/                  结果往外走的两条路
 │   ├── Exporter.swift       txt / md / srt / vtt（纯函数）
 │   └── Uploader.swift       线协议同旧版 TranscriptUploader：JSON 文本 + multipart audio_file
-├── Support/                 L()（本地化唯一入口）、Format（时间 / 体积 / 拼接）、DemoData
+├── Support/                 L()（本地化唯一入口）、Format（时间 / 体积 / 拼接）
+│   ├── Demo.swift           DEBUG 启动参数：-AXDemoState / -AXAutoModel / -AXAutoFile
+│   └── DemoData.swift       演示态样例数据
 ├── Views/
 │   ├── Theme.swift          颜色、按钮样式、进度条、页头
-│   ├── Sidebar/             搜索 · 历史分组 · 模型芯片 · 设置
+│   ├── Sidebar/             SidebarView（搜索 · 历史分组 · 模型芯片 · 设置）+ QueueSection（转写队列）
 │   ├── Screens/             01 Onboarding · 02 Home · 03 Recording · 04 Working ·
 │   │                        05 Result + ResultBar · 07 ErrorViews
 │   ├── Sheets/              ModelPicker · Settings · 06 ExportMenu（popover）
@@ -42,9 +44,10 @@ AXMacUI/
 麦克风 ─► AudioCapture ─► LiveSession ─► LiveTranscriber ──tick──► engine.transcribe(窗口)
                                               │                     └► ConfirmPolicy ─► 黑字 / 灰字
                          stop ────────────────┘
-文件 ──► AudioDecoder ─┐
-录音全部采样 ──────────┴─► AppStore.runWork ─► engine.transcribe(全部) ─► WorkState（进度 / 逐段）
+文件×N ─► FileQueue ─pump─► AudioDecoder ─┐
+录音全部采样 ──────────────────────────────┴─► AppStore.runWork ─► engine.transcribe(全部) ─► WorkState（进度 / 逐段）
                                                   └► Record ─► RecordStore ─► Uploader ─► UploadReport
+                                                        complete ─► 队列下一个 / 结果页
 ```
 
 ## 约定
@@ -52,5 +55,10 @@ AXMacUI/
 - **文案只走 `L("English key")`**：包内资源不被 App 的 catalog 提取；`LocalizationTests` 会 grep 源码，
   任何没有 zh-Hans 的 key 都会让测试失败。注意 Xcode 会为 key 生成符号，「Rename」与「Rename…」这类只差标点的 key 会冲突。
 - **引擎失败一律就地显示**：下载失败 → 卡片；加载失败 → 录音页状态胶囊；转写失败 → 进度卡片。没有弹窗。
-- **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings`
-  用临时目录渲染样例数据；`-AXAutoModel whisper-small -AXAutoFile <沙盒内路径>` 走真实下载 + 文件转写。
+- **批量队列**：拖入 / ⌘O 多选全部入队（非音视频扩展名直接丢弃），同一时刻只跑一个；每个文件各自一条记录 + 自动上传。
+  失败项留在侧栏队列里（✕ 清除），不阻塞后面的文件；只剩它一个时进度页显示错误卡片。
+- **保留原始音频**（`ax.keepAudio`，默认开）：关闭后不写 audio.wav；自动上传用内存里的采样照常发音频；
+  之后的重试 / 再上传只能发文本，音频通道明确记为「未保留原始音频」失败，不发空 WAV。
+- **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|queue`
+  用临时目录渲染样例数据；`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
+  日志 `[AXAuto] record …` 每条记录一行。

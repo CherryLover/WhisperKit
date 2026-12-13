@@ -60,8 +60,8 @@ enum DemoData {
         return session
     }
 
-    static func work(finalize: Bool) -> WorkState {
-        let work = WorkState(kind: finalize ? .finalize : .file(name: "播客片段.mp3"), duration: 372)
+    static func work(finalize: Bool, itemID: UUID? = nil) -> WorkState {
+        let work = WorkState(kind: finalize ? .finalize : .file(name: "播客片段.mp3"), duration: 372, itemID: itemID)
         work.fraction = 0.47
         work.segments = podcast
         return work

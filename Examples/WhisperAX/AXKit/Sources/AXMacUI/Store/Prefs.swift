@@ -22,9 +22,10 @@ enum Prefs {
     static let compute = "ax.compute"              // WhisperTuning.Compute.rawValue
     static let selectedModel = "ax.selectedModel"
     static let micDevice = "ax.micDevice"          // CoreAudio 设备 UID，"" = 系统默认
+    static let keepAudio = "ax.keepAudio"          // 关 = 不写 audio.wav（自动上传仍用内存采样）
 
     static func register(_ defaults: UserDefaults = .standard) {
-        defaults.register(defaults: [showTimestamps: true, compute: WhisperTuning.Compute.auto.rawValue])
+        defaults.register(defaults: [showTimestamps: true, keepAudio: true, compute: WhisperTuning.Compute.auto.rawValue])
     }
 
     /// Whisper 引擎的调参，每次 load / transcribe 时现读。
@@ -34,6 +35,11 @@ enum Prefs {
             compute: WhisperTuning.Compute(rawValue: d.string(forKey: compute) ?? "") ?? .auto,
             translate: d.bool(forKey: translate)
         )
+    }
+
+    /// 未注册默认值时（例如单测）也按「保留」处理。
+    static var keepsAudio: Bool {
+        UserDefaults.standard.object(forKey: keepAudio) as? Bool ?? true
     }
 
     static var languageCode: String? {
