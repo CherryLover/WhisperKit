@@ -17,14 +17,13 @@ struct MicSection: View {
     var body: some View {
         SettingsTitle(text: L("Microphone"))
         SettingsGroup {
-            // 单选列表而不是弹出菜单：设备一览无余，插拔即增减，点一下立即生效
+            // 下拉菜单：系统给当前项打勾；选中即生效（失败不存 → 选中项自动退回），插拔即增减
             SettingsRow(title: L("Input device")) {
-                Picker("", selection: Binding(get: { uid }, set: { app.chooseMic($0) })) {
+                Picker("", selection: Binding(get: { shown }, set: { app.chooseMic($0) })) {
                     Text(L("Default microphone")).tag("")
                     ForEach(app.inputs) { Text($0.name).tag($0.uid) }
                 }
-                .pickerStyle(.radioGroup).labelsHidden().fixedSize()
-                .padding(.vertical, 12)
+                .pickerStyle(.menu).labelsHidden().fixedSize()
             }
             levelRow
         }
@@ -33,6 +32,9 @@ struct MicSection: View {
         if app.mic?.denied == true { MicAccessNote() }
         MicNoticeView(notice: app.mic?.notice).padding(.horizontal, 4)
     }
+
+    /// 存下的设备已拔掉 → 显示「默认麦克风」（录音实际也会落到默认设备），菜单不留空白。
+    private var shown: String { app.inputs.contains { $0.uid == uid } ? uid : "" }
 
     private var levelRow: some View {
         HStack(spacing: 12) {
