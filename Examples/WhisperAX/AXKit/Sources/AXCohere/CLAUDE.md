@@ -44,7 +44,7 @@ AXCohere/
   （参考实现用 `<|unklang|>` 且不报告语言；两者在测试集上文本一致。）
 - 权重键 = mlx-community safetensors 去掉 `model.` 前缀；`word_*` 对齐头暂不加载。
 - 安装 = `Models/<id>/` 下文件齐全；下载永远先写 `.partial/`，不会出现半装状态。
-- 模型目录：`~/Library/Application Support/WhisperAX/Models/<id>/`。
+- 模型目录：`<root>/<id>/`，root 默认 `~/Library/Application Support/WhisperAX/Models`，`CohereProvider(root:)` 可换。
 
 ## 已知缺口
 
@@ -54,5 +54,6 @@ AXCohere/
 ## 测试（Tests/AXCohereTests）
 
 - 无权重：Frontend（对照 Python 数值）、Tokenizer（mini_tokenizer.json）、Chunking、Download 拒绝未知 id。
-- 有权重才跑：IntegrationTests（Nano、2B 各自与 Python 同权重输出逐字对照）。
+- 有权重才跑：IntegrationTests（Nano、2B 各自与 Python 同权重输出逐字对照）；
+  权重目录 `AX_COHERE_ROOT` ▸ App 沙盒里已装好的 Models（测试进程不在沙盒里，默认目录通常是空的）。
 - 手动：`TEST_RUNNER_AX_COHERE_DOWNLOAD=<id>` 跑 DownloadTests 走真实下载。

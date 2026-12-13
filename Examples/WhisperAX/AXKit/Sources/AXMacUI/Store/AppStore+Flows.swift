@@ -33,8 +33,9 @@ extension AppStore {
     }
 
     private func beginRecording() async {
-        guard await AudioCapture.requestPermission() else { route = .micDenied; return }
-        let session = LiveSession(options: transcribeOptions)
+        let source = makeSource()
+        guard await source.authorize() else { route = .micDenied; return }
+        let session = LiveSession(options: transcribeOptions, source: source)
         do {
             try session.start(device: AudioDevices.resolve(UserDefaults.standard.string(forKey: Prefs.micDevice) ?? ""))
         } catch {

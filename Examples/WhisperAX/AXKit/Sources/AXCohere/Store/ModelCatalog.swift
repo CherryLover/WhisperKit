@@ -55,15 +55,18 @@ enum ModelCatalog {
 
     static func spec(_ id: String) -> ModelSpec? { specs.first { $0.id == id } }
 
-    static var root: URL {
+    /// 默认模型根目录；CohereProvider(root:) 可换（测试指向 App 沙盒里已装好的权重）。
+    static var defaultRoot: URL {
         URL.applicationSupportDirectory.appending(path: "WhisperAX/Models", directoryHint: .isDirectory)
     }
 
-    static func directory(_ id: String) -> URL { root.appending(path: id, directoryHint: .isDirectory) }
+    static func directory(_ id: String, in root: URL = defaultRoot) -> URL {
+        root.appending(path: id, directoryHint: .isDirectory)
+    }
 
     /// 文件齐全即视为已安装（下载先落到 .partial 目录，整体改名才算完成）。
-    static func isInstalled(_ spec: ModelSpec) -> Bool {
-        let dir = directory(spec.id)
+    static func isInstalled(_ spec: ModelSpec, in root: URL = defaultRoot) -> Bool {
+        let dir = directory(spec.id, in: root)
         return spec.files.allSatisfy { FileManager.default.fileExists(atPath: dir.appending(path: $0.name).path) }
     }
 }

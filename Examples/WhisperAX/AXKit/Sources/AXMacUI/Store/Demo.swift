@@ -10,6 +10,8 @@ import Foundation
 // │       mic · models · settings                                    │
 // │   -AXAutoModel <id>    启动后自动下载并选中模型                       │
 // │   -AXAutoFile <路径>   模型就绪后自动走一遍文件转写                    │
+// │   -AXAutoLive <路径>   模型就绪后把文件按真实节奏当麦克风「录」一遍：    │
+// │                        录音 → 停止 → 整理全文 → 保存 → 上传           │
 // │   -AXOpenSheet models|settings   启动后直接打开某个表单              │
 // │                                                                  │
 // │ Release 构建里 state 恒为 nil，以下逻辑全部短路。                     │
@@ -21,11 +23,13 @@ enum Demo {
     static let state = UserDefaults.standard.string(forKey: "AXDemoState")
     static let autoModel = UserDefaults.standard.string(forKey: "AXAutoModel")
     static let autoFile = UserDefaults.standard.string(forKey: "AXAutoFile")
+    static let autoLive = UserDefaults.standard.string(forKey: "AXAutoLive")
     static let openSheet = UserDefaults.standard.string(forKey: "AXOpenSheet")
     #else
     static let state: String? = nil
     static let autoModel: String? = nil
     static let autoFile: String? = nil
+    static let autoLive: String? = nil
     static let openSheet: String? = nil
     #endif
 
@@ -62,10 +66,42 @@ enum Demo {
             NSLog("[AXAuto] model %@ → %@", id, String(describing: app.registry.state(id)))
             app.registry.select(id)
         }
-        guard let path = autoFile else { return }
+        if let path = autoFile { await autoTranscribe(app, path) }
+        if let path = autoLive { await autoRecord(app, path) }
+    }
+
+    private static func autoTranscribe(_ app: AppStore, _ path: String) async {
         app.openFile(URL(fileURLWithPath: path))
+        await settle(app)
+    }
+
+    /// 文件回放代替麦克风：等回放送完再停，之后与真实录音完全同一条路径。
+    private static func autoRecord(_ app: AppStore, _ path: String) async {
+        guard let samples = try? await AudioDecoder.decode(URL(fileURLWithPath: path)) else {
+            NSLog("[AXAuto] live: cannot decode %@", path)
+            return
+        }
+        let source = FileAudioSource(samples: samples)
+        app.makeSource = { source }
+        app.startRecording()
+        while !source.isFinished { try? await Task.sleep(for: .milliseconds(500)) }
+        try? await Task.sleep(for: .seconds(1))  // 让最后一块采样与最后一轮识别落地
+        guard let live = app.live else { return }
+        let text = TextJoin.join([live.transcriber.confirmed.joinedText, live.transcriber.hypothesis])
+        NSLog("[AXAuto] live text (%d confirmed) : %@", live.transcriber.confirmed.count, text)
+        live.transcriber.ticks.forEach {
+            NSLog("[AXAuto] tick audio=%.1fs window=%.1fs took=%.3fs", $0.audio, $0.window, $0.seconds)
+        }
+        app.stopRecording()
+        await settle(app)
+    }
+
+    private static func settle(_ app: AppStore) async {
         while app.route == .working { try? await Task.sleep(for: .milliseconds(500)) }
-        NSLog("[AXAuto] file done → %@ : %@", String(describing: app.route), app.currentRecord?.text ?? "<none>")
+        try? await Task.sleep(for: .seconds(3))  // 自动上传
+        let record = app.currentRecord
+        NSLog("[AXAuto] done → %@ upload=%@ : %@", String(describing: app.route),
+              String(describing: record?.upload), record?.text ?? "<none>")
     }
 
     // ─── 演示态 ────────────────────────────────────────────────────

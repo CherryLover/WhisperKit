@@ -7,12 +7,16 @@ import Observation
 // │                                                                  │
 // │   append(采样) ──► samples ─┬─ [0 ..< confirmedEnd]  已定稿        │
 // │                            └─ [confirmedEnd ..< now] 未定稿窗口    │
-// │                                      │ tick()：重识别窗口          │
-// │                                      ▼                           │
-// │                               ConfirmPolicy.step                 │
-// │                                ├─ confirmed += 定稿段（绝对时间）  │
-// │                                └─ hypothesis = 尾巴（灰字）        │
 // │                                                                  │
+// │   tick()：                                                        │
+// │     ① ConfirmPolicy.cut 找到停顿（或窗口超 maxWindow）─► 切一刀       │
+// │        [起点 ..< 切点] 单独识别、全部定稿（切在停顿，不劈字）           │
+// │     ② 识别剩余窗口 ─► ConfirmPolicy.step                           │
+// │          ├─ confirmed += 与上一轮一致的前缀段（绝对时间）            │
+// │          └─ hypothesis = 尾巴（灰字）                              │
+// │                                                                  │
+// │ 只有一个分段的引擎（Cohere：≤35 s 一段）靠 ① 出黑字：说话一停顿就定稿，│
+// │ 灰字最多约 maxWindow 秒，每 tick 的识别量也就有了上界。               │
 // │ 引擎只需实现一次性 transcribe，任何 TranscriptionEngine 都能接。     │
 // │ 停止后由上层对全部 samples 再跑一遍完整识别（整理全文）。             │
 // └──────────────────────────────────────────────────────────────────┘
@@ -32,14 +36,24 @@ final class LiveTranscriber {
     var options: TranscribeOptions
     /// 两次识别之间至少新增多少秒音频。
     let minStep: Double
+    /// 未定稿窗口的上限（秒），超过即在安静处强制定稿。
+    let maxWindow: Double
+    /// 每轮识别的耗时记录（验证「跟得上实时」用）。
+    @ObservationIgnored private(set) var ticks: [Tick] = []
 
     private var confirmedEnd = 0
     private var lastPassCount = 0
     private var previous: [TranscriptSegment] = []
 
-    init(options: TranscribeOptions, minStep: Double = 1.0) {
+    struct Tick: Sendable {
+        /// 本轮识别截至的录音时刻、窗口长度、耗时，单位秒。
+        let audio, window, seconds: Double
+    }
+
+    init(options: TranscribeOptions, minStep: Double = 1.0, maxWindow: Double = ConfirmPolicy.maxWindow) {
         self.options = options
         self.minStep = minStep
+        self.maxWindow = maxWindow
     }
 
     var duration: Double { Double(samples.count) / Double(axSampleRate) }
@@ -53,13 +67,20 @@ final class LiveTranscriber {
     /// 新音频足够时识别一次未定稿窗口；返回是否真的跑了。
     @discardableResult
     func tick() async -> Bool {
-        guard let engine, samples.count - lastPassCount >= Int(minStep * Double(axSampleRate)) else { return false }
-        let start = confirmedEnd
+        guard let engine, samples.count - lastPassCount >= Int(minStep * rate) else { return false }
         let end = samples.count
         lastPassCount = end
-        guard let result = try? await engine.transcribe(Array(samples[start..<end]), options: options,
-                                                         progress: nil, onSegment: nil) else { return true }
-        apply(result, windowStart: start, windowEnd: end)
+        let clock = ContinuousClock()
+        let began = clock.now
+        if let cut = ConfirmPolicy.cut(samples[confirmedEnd ..< end], maxWindow: maxWindow) {
+            await commit(upTo: confirmedEnd + cut, engine)
+        }
+        let start = confirmedEnd
+        if let result = await recognize(start ..< end, engine) {
+            apply(result, windowStart: start, windowEnd: end)
+        }
+        let seconds = (clock.now - began) / .seconds(1)
+        ticks.append(Tick(audio: Double(end) / rate, window: Double(end - start) / rate, seconds: seconds))
         return true
     }
 
@@ -80,15 +101,34 @@ final class LiveTranscriber {
 
     // ─── 定稿 ──────────────────────────────────────────────────────
 
+    /// 一次识别；失败（含停止时的取消）视为没有文字，实时显示只是预览，整理全文兜底。
+    private func recognize(_ range: Range<Int>, _ engine: any TranscriptionEngine) async -> Transcript? {
+        try? await engine.transcribe(Array(samples[range]), options: options, progress: nil, onSegment: nil)
+    }
+
+    /// [confirmedEnd ..< cut] 整段定稿，窗口起点移到切点。
+    private func commit(upTo cut: Int, _ engine: any TranscriptionEngine) async {
+        let start = confirmedEnd
+        let result = await recognize(start ..< cut, engine)
+        confirmed += shifted(result?.segments ?? [], by: start)
+        confirmedEnd = cut
+        previous = []
+        language = result?.language ?? language
+    }
+
     func apply(_ result: Transcript, windowStart: Int, windowEnd: Int) {
-        let rate = Double(axSampleRate)
-        let window = Double(windowEnd - windowStart) / rate
-        let step = ConfirmPolicy.step(previous: previous, current: result.segments, window: window)
-        let offset = Double(windowStart) / rate
-        confirmed += step.confirmed.map { TranscriptSegment(start: $0.start + offset, end: $0.end + offset, text: $0.text) }
+        let step = ConfirmPolicy.step(previous: previous, current: result.segments)
+        confirmed += shifted(step.confirmed, by: windowStart)
         confirmedEnd = min(windowEnd, windowStart + Int(step.advance * rate))
         previous = step.tail
         hypothesis = step.tail.joinedText
         language = result.language ?? language
+    }
+
+    private var rate: Double { Double(axSampleRate) }
+
+    private func shifted(_ segments: [TranscriptSegment], by start: Int) -> [TranscriptSegment] {
+        let offset = Double(start) / rate
+        return segments.map { TranscriptSegment(start: $0.start + offset, end: $0.end + offset, text: $0.text) }
     }
 }

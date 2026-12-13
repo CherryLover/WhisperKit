@@ -36,6 +36,8 @@ final class AppStore {
     var work: WorkState?
     /// 正在上传的记录。
     var uploading: Set<UUID> = []
+    /// 录音的音频来源：默认麦克风；-AXAutoLive 换成文件回放。
+    @ObservationIgnored var makeSource: () -> any AudioSource = { AudioCapture() }
 
     let registry: ModelRegistry
     let store: RecordStore
