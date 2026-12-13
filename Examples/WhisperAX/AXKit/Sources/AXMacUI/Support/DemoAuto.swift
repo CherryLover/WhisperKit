@@ -116,7 +116,7 @@ enum DemoAuto {
     }
 
     private static func settle(_ app: AppStore) async {
-        while app.route == .working { try? await Task.sleep(for: .milliseconds(500)) }
+        while app.route == .working, app.work?.error == nil { try? await Task.sleep(for: .milliseconds(500)) }
         try? await Task.sleep(for: .seconds(3))  // 自动上传
         let record = app.currentRecord
         NSLog("[AXAuto] done → %@ (%@) upload=%@ : %@", String(describing: app.route), record?.id.uuidString ?? "-",

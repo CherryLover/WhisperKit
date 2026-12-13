@@ -67,6 +67,13 @@ AXGemini/
 - 充值后在 Studio 上跑：`TEST_RUNNER_AX_GEMINI_KEY_FILE=$HOME/.config/wax/gemini.key xcodebuild … -only-testing:AXGeminiTests/IntegrationTests`
   （3 次请求，≈ 29 s 音频，≈ $0.002）。
 
+## 已实测（2026-12-13，Studio，验证实例 verify-gem）
+
+- ad-hoc 签名 + 沙盒下 Keychain 存读 Key 正常；`-AXGeminiKeyImport` 导入后文件已删。
+- 文件转写 zh.wav → 402 → 进度页错误卡片，usage.jsonl 一条 failed / billed=false / PAYMENT_REQUIRED。
+- `-AXAutoLive jfk.wav` → Live setup 被 1011 关闭 → `liveError = paymentRequired`（录音继续）→ 停止后整理 402；
+  两条用量都记到同一 recordID。整个任务真实识别请求 9 次，全部 402 / 1011 未计费（另有若干免费的 GET models）。
+
 ## 测试（Tests/AXGeminiTests）
 
 - ParseTests：解析、中文字节偏移切段、偏移错位不崩、无偏移按文字定位、智能整理估时、语言码。
