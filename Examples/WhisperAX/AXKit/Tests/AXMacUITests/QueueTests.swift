@@ -148,6 +148,7 @@ final class AppFlowTests: XCTestCase {
     }
 
     func testCancelRunningKeepsTextAlreadyRecognized() async throws {
+        _ = try await app.registry.engine()  // 先加载完（含 1 s 静音预热），再让引擎变慢
         provider.engine.slow = true
         app.openFiles([try wav("long.wav", 48_000)])
         for _ in 0..<200 where app.work?.segments.isEmpty ?? true { try await Task.sleep(for: .milliseconds(25)) }

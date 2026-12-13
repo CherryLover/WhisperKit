@@ -56,7 +56,7 @@ private struct OnboardingCard: View {
             }
             Spacer(minLength: 0)
             DownloadAction(model: model) {
-                Button(L("Use this model")) { app.registry.select(model.id) }
+                Button(L("Use this model")) { app.registry.use(model.id) }
                     .buttonStyle(.axPrimary).frame(maxWidth: .infinity)
             }
             .padding(.top, 4)

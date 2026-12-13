@@ -9,7 +9,8 @@ import Observation
 // │                                                                  │
 // │   [WhisperProvider, CohereProvider] ──► models / states           │
 // │          ▲ download / cancel / delete                            │
-// │          └ engine() ──► 按 (模型, 算力) 缓存的加载任务               │
+// │          └ engine() ──► 按 (模型, 算力) 缓存的「加载 + 预热」任务    │
+// │   use / prepare ──► 选中即在后台加载，录音开始时不必再等              │
 // │                                                                  │
 // │ 只认 AXEngine 协议；具体引擎的失败（包括 notImplemented）一律变成    │
 // │ InstallState.failed，由卡片就地显示。                               │
@@ -65,6 +66,18 @@ final class ModelRegistry {
         UserDefaults.standard.set(id, forKey: Prefs.selectedModel)
     }
 
+    /// 用户选用一个模型：选中并在后台预加载（含预热）。
+    func use(_ id: String) {
+        select(id)
+        prepare()
+    }
+
+    /// 后台把当前模型加载好；失败不在这里报，真正用到时 engine() 会再抛。
+    func prepare() {
+        guard selected != nil else { return }
+        Task { _ = try? await engine() }
+    }
+
     func download(_ id: String) {
         guard let provider = provider(id), downloads[id] == nil else { return }
         states[id] = .downloading(fraction: 0)
@@ -100,7 +113,7 @@ final class ModelRegistry {
         let key = "\(model.id)|\(Prefs.whisperTuning().compute.rawValue)"
         if loaded?.key != key {
             await unload()
-            loaded = (key, Task { try await provider.load(model.id) })
+            loaded = (key, Task { await Self.warmUp(try await provider.load(model.id)) })
         }
         isLoadingEngine = true
         defer { isLoadingEngine = false }
@@ -133,6 +146,16 @@ final class ModelRegistry {
     nonisolated static func describe(_ error: Error) -> String {
         if case EngineError.notImplemented = error { return L("This model isn't available yet — coming soon") }
         return error.localizedDescription
+    }
+
+    /// 首轮识别有一次性开销（Cohere / MLX 图编译与内核预热 ≈ 3 s）：加载完先用 1 s 静音跑一遍。
+    /// 对所有引擎一视同仁；预热失败不影响加载结果。
+    private nonisolated static func warmUp(_ engine: any TranscriptionEngine) async -> any TranscriptionEngine {
+        let started = Date()
+        _ = try? await engine.transcribe([Float](repeating: 0, count: axSampleRate), options: TranscribeOptions(),
+                                         progress: nil, onSegment: nil)
+        NSLog("[AX] warm-up %@ %.2fs", engine.descriptor.id, Date().timeIntervalSince(started))
+        return engine
     }
 
     private func unload() async {

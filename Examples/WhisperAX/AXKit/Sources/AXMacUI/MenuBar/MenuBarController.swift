@@ -10,6 +10,7 @@ import SwiftUI
 // │   Esc（仅快速录音进行中注册）──► app.cancelQuick()                   │
 // │                                                                  │
 // │   AppStore 变化 ──► sync：图标（录音中变红）· Esc · 「已复制」2 秒后收起 │
+// │                     快速录音真正开始时面板被收起了 ──► 再弹一次       │
 // │   UserDefaults 变化 ──► applyPrefs：图标显隐 · ⌥Space 开关          │
 // │                                                                  │
 // │ 由 App 级的 AppStore 驱动，主窗口关掉之后依然可用。                   │
@@ -89,15 +90,19 @@ final class MenuBarController {
 
     private func sync() {
         item.button?.image = app.live == nil ? Self.idleIcon : Self.recordingIcon
-        setCancelKey(app.live?.copyWhenDone == true)
+        setQuickLive(app.live?.copyWhenDone == true)
         // 演示态要截图，「已复制」不自动收起
         if app.quickCopied != nil, dismiss == nil, Demo.state == nil { scheduleDismiss() }
     }
 
-    private func setCancelKey(_ on: Bool) {
+    /// 快速录音进入 / 离开 live：Esc 热键随之注册 / 注销。
+    /// 进入时面板若已收起（⌥Space 后权限弹窗等抢走焦点），再弹一次；
+    /// 放到下一拍再弹，免得面板里的视图读取被算进这里的观察范围。
+    private func setQuickLive(_ on: Bool) {
         guard on != (cancelKey != nil) else { return }
         cancelKey?.unregister()
         cancelKey = on ? HotKey(HotKey.escape) { [weak self] in self?.app.cancelQuick() } : nil
+        if on { Task { @MainActor [weak self] in self?.showPanel() } }
     }
 
     /// 「已复制」提示停留 2 秒，然后收起面板。

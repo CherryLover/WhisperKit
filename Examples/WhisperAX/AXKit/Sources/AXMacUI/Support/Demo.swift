@@ -59,6 +59,7 @@ enum Demo {
     static func boot(_ app: AppStore) async {
         guard let state else {
             await app.boot()
+            app.registry.prepare()
             await automate(app)
             return
         }
@@ -76,7 +77,7 @@ enum Demo {
             if app.registry.state(id) != .installed { app.registry.download(id) }
             while case .downloading = app.registry.state(id) { try? await Task.sleep(for: .milliseconds(500)) }
             NSLog("[AXAuto] model %@ → %@", id, String(describing: app.registry.state(id)))
-            app.registry.select(id)
+            app.registry.use(id)
         }
         if !autoFiles.isEmpty { await autoTranscribe(app, autoFiles) }
         if let path = autoLive { await autoRecord(app, path, quick: false) }
@@ -111,14 +112,14 @@ enum Demo {
         while !source.isFinished { try? await Task.sleep(for: .milliseconds(500)) }
         try? await Task.sleep(for: .seconds(1))  // 让最后一块采样与最后一轮识别落地
         guard let live = app.live else { return }
-        log(live.transcriber)
+        logLive(live.transcriber)
         app.stopRecording()
         await settle(app)
         guard quick else { return }
         NSLog("[AXAuto] quick done → clipboard: %@", NSPasteboard.general.string(forType: .string) ?? "<none>")
     }
 
-    private static func log(_ transcriber: LiveTranscriber) {
+    private static func logLive(_ transcriber: LiveTranscriber) {
         let text = TextJoin.join([transcriber.confirmed.joinedText, transcriber.hypothesis])
         NSLog("[AXAuto] live text (%d confirmed) : %@", transcriber.confirmed.count, text)
         transcriber.ticks.forEach {

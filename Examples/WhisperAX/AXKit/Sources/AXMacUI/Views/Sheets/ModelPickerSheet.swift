@@ -98,7 +98,7 @@ private struct ModelRow: View {
         } else if inUse {
             Label(L("In use"), systemImage: "checkmark").font(.system(size: 13, weight: .semibold))
         } else {
-            Button(L("Use")) { app.registry.select(model.id) }.buttonStyle(AXButtonStyle(kind: .secondary, height: 32))
+            Button(L("Use")) { app.registry.use(model.id) }.buttonStyle(AXButtonStyle(kind: .secondary, height: 32))
         }
     }
 }

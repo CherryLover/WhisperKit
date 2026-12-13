@@ -10,7 +10,7 @@ AXMacUI/
 │   ├── AppStore+Flows.swift 录音、文件队列、整理全文 → 同一条「识别 → 保存 → 上传」路径
 │   ├── FileQueue.swift      批量文件排队表（纯值类型）：waiting → running → 出队 / failed
 │   ├── LiveSession.swift    一次录音 = AudioSource + LiveTranscriber + 波形；暂停 / 换麦克风
-│   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载 / 取消 / 删除、选中、引擎缓存
+│   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载 / 取消 / 删除、选中、引擎缓存（加载即 1 s 静音预热；use = 选中 + 后台预加载）
 │   ├── Record.swift         Record / UploadReport；按日期分组、全文搜索、标题
 │   ├── RecordStore.swift    磁盘：Records/<uuid>/record.json + audio.wav
 │   └── Prefs.swift          UserDefaults 键（上传四键与旧版共享）+ WhisperTuning 注入
@@ -31,7 +31,9 @@ AXMacUI/
 ├── Output/                  结果往外走的两条路
 │   ├── Exporter.swift       txt / md / srt / vtt（纯函数）
 │   └── Uploader.swift       线协议同旧版 TranscriptUploader：JSON 文本 + multipart audio_file
-├── Support/                 L()（本地化唯一入口）、Format（时间 / 体积 / 拼接）
+├── Support/
+│   ├── Localize.swift       L()：本地化唯一入口
+│   ├── Format.swift         时间 / 体积 / 文字拼接（TextJoin）
 │   ├── Demo.swift           DEBUG 启动参数：-AXDemoState / -AXAutoModel / -AXAutoFile / -AXAutoLive / -AXAutoQuick
 │   └── DemoData.swift       演示态样例数据
 ├── Views/
@@ -79,6 +81,7 @@ AXMacUI/
   日志打印实时全文与每轮识别耗时（`[AXAuto] tick …`）。远程验证不需要点麦克风授权。
 - **快速录音只多一个标志**：`LiveSession.copyWhenDone` → `WorkState.copyWhenDone` → `finish` 末尾复制。不要另起识别 / 保存路径。
 - **实时链路的性能依据**（M4 Max + Cohere Nano，`CohereLiveIntegrationTests` 实测）：一轮识别 p50 ≈ 0.15–0.19 s、
-  p95 ≈ 0.2–0.3 s，远小于 1 s 步长；窗口靠停顿切刀稳定在 ≤ 8 s。首轮有一次 ≈ 3 s 的 MLX 预热。
+  p95 ≈ 0.2–0.3 s，远小于 1 s 步长；窗口靠停顿切刀稳定在 ≤ 8 s。首轮的一次性 MLX 预热（≈ 3 s）由 `ModelRegistry` 在加载时用 1 s 静音吃掉，
+  且选中 / 启动即后台预加载：App 内首轮 tick 实测 3.05 s → 0.08 s。
 - **测试**：`CohereLiveIntegrationTests` 用真实 Nano 跑 zh / zh×9 / jfk×6（> 60 s，跨 35 s 块），断言定稿只增不改、
   时间不重叠、整理全文 == 离线转写、实时全文与之 CER ≤ 15%；权重取 `AX_COHERE_ROOT` ▸ App 沙盒，缺失即跳过。
