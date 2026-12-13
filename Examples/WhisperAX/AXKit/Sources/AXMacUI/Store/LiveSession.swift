@@ -5,10 +5,11 @@ import Observation
 // ┌──────────────────────────────────────────────────────────────────┐
 // │ LiveSession：一次录音 = 采集 + 实时转写 + 波形                       │
 // │                                                                  │
-// │   AudioCapture ──chunk──► receive ──► transcriber.append          │
+// │   AudioSource ──chunk──► receive ──► transcriber.append           │
+// │   （麦克风 AudioCapture / 文件回放 FileAudioSource，二者等价）       │
 // │                                  └──► levels（波形，最近 64 格）    │
 // │                                                                  │
-// │ 暂停 = 停止采集（释放麦克风），继续 = 重新开始采集；切换麦克风同理。   │
+// │ 暂停 = 停止来源（释放麦克风），继续 = 重新开始；切换麦克风同理。       │
 // │ 计时直接取 transcriber.duration，暂停期间自然不计入。                │
 // └──────────────────────────────────────────────────────────────────┘
 
@@ -19,42 +20,47 @@ final class LiveSession {
     let transcriber: LiveTranscriber
     private(set) var levels: [Float] = []
     private(set) var isPaused = false
+    private(set) var isStopped = false
     private(set) var device: InputDevice?
     /// 模型加载失败时的提示；录音本身不受影响。
     var engineError: String?
     /// 结束后把结果复制到剪贴板（菜单栏快速录音发起，或在面板里点了「完成并复制」）。
     var copyWhenDone = false
 
-    @ObservationIgnored private var capture: AudioCapture?
+    @ObservationIgnored let source: any AudioSource
     @ObservationIgnored private var loop: Task<Void, Never>?
 
-    init(options: TranscribeOptions) {
+    init(options: TranscribeOptions, source: any AudioSource = AudioCapture()) {
         transcriber = LiveTranscriber(options: options)
+        self.source = source
     }
 
     var isTranscribing: Bool { transcriber.engine != nil }
 
     func start(device: InputDevice?) throws {
-        let capture = AudioCapture { [weak self] samples, level in
-            Task { @MainActor in self?.receive(samples, level) }
-        }
-        try capture.start(device: device)
-        self.capture = capture
         self.device = device
+        try source.start(device: device, onChunk: onChunk)
     }
 
+    /// 来源回调可能在音频线程，统一跳回主线程。
+    private var onChunk: AudioChunk {
+        { [weak self] samples, level in Task { @MainActor in self?.receive(samples, level) } }
+    }
+
+    /// 模型加载完成后接上引擎；加载期间已停止录音则不再启动识别循环。
     func attach(_ engine: any TranscriptionEngine) {
+        guard !isStopped else { return }
         transcriber.engine = engine
         loop = Task { [transcriber] in await transcriber.run() }
     }
 
     func pause() {
-        capture?.stop()
+        source.stop()
         isPaused = true
     }
 
     func resume() {
-        try? capture?.start(device: device)
+        try? source.start(device: device, onChunk: onChunk)
         isPaused = false
     }
 
@@ -62,13 +68,13 @@ final class LiveSession {
     func switchDevice(_ device: InputDevice) {
         let previous = self.device
         self.device = device
-        guard !isPaused, let capture else { return remember(device) }
+        guard !isPaused else { return remember(device) }
         do {
-            try capture.start(device: device)
+            try source.start(device: device, onChunk: onChunk)
             remember(device)
         } catch {
             self.device = previous
-            try? capture.start(device: previous)
+            try? source.start(device: previous, onChunk: onChunk)
         }
     }
 
@@ -77,7 +83,8 @@ final class LiveSession {
     }
 
     func stop() {
-        capture?.stop()
+        isStopped = true
+        source.stop()
         loop?.cancel()
     }
 
@@ -86,16 +93,11 @@ final class LiveSession {
         await loop?.value
     }
 
-    /// 采集回调落到主线程后的入口；暂停期间到达的尾包直接丢弃。
+    /// 来源回调落到主线程后的入口；暂停期间到达的尾包直接丢弃。
     func receive(_ samples: [Float], _ level: Float) {
         guard !isPaused else { return }
         transcriber.append(samples)
         levels = Array((levels + [level]).suffix(Self.barCount))
-    }
-
-    /// 演示 / 验证：用文件采样代替麦克风，与采集回调走同一个入口。
-    func feed(_ samples: [Float]) {
-        receive(samples, AudioCapture.level(samples))
     }
 
     /// 演示态：灌入波形，不开麦克风。

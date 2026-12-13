@@ -56,6 +56,6 @@ let package = Package(
             dependencies: ["AXCohere", "AXEngine"],
             resources: [.copy("Resources")]
         ),
-        .testTarget(name: "AXMacUITests", dependencies: ["AXMacUI", "AXEngine", "AXWhisper"]),
+        .testTarget(name: "AXMacUITests", dependencies: ["AXMacUI", "AXEngine", "AXWhisper", "AXCohere"]),
     ]
 )

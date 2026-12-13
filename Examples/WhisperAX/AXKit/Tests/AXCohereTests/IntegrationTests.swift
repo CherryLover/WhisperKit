@@ -46,9 +46,9 @@ final class IntegrationTests: XCTestCase {
     // ─── 公共流程 ───────────────────────────────────────────────────
 
     private func run(_ id: String, cases: [Case]) async throws {
-        let provider = CohereProvider()
+        let provider = CohereProvider(root: Fixtures.modelRoot)
         guard await provider.installState(of: id) == .installed else {
-            throw XCTSkip("\(id) not installed under \(ModelCatalog.directory(id).path)")
+            throw XCTSkip("\(id) not installed under \(provider.root.path)")
         }
         let engine = try await provider.load(id)
         _ = try await engine.transcribe(try Fixtures.audio(cases[0].audio), options: .init(language: "en"),

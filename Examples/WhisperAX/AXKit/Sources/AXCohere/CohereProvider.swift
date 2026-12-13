@@ -11,7 +11,12 @@ import Foundation
 // └──────────────────────────────────────────────────────────────────┘
 
 public struct CohereProvider: ModelProvider {
-    public init() {}
+    /// 模型根目录，默认 ~/Library/Application Support/WhisperAX/Models。
+    public let root: URL
+
+    public init(root: URL? = nil) {
+        self.root = root ?? ModelCatalog.defaultRoot
+    }
 
     static let languages = ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"]
 
@@ -29,15 +34,16 @@ public struct CohereProvider: ModelProvider {
     public func installState(of id: String) async -> InstallState {
         guard let spec = ModelCatalog.spec(id) else { return .notInstalled }
         if let live = DownloadBoard.shared.state(id) { return live }
-        return ModelCatalog.isInstalled(spec) ? .installed : .notInstalled
+        return ModelCatalog.isInstalled(spec, in: root) ? .installed : .notInstalled
     }
 
     public func download(_ id: String, progress: @escaping @Sendable (Double) -> Void) async throws {
-        try await Downloader.install(try Self.spec(id), progress: progress)
+        let spec = try Self.spec(id)
+        try await Downloader.install(spec, into: ModelCatalog.directory(id, in: root), progress: progress)
     }
 
     public func delete(_ id: String) async throws {
-        let dir = ModelCatalog.directory(try Self.spec(id).id)
+        let dir = ModelCatalog.directory(try Self.spec(id).id, in: root)
         let partial = dir.deletingLastPathComponent().appending(path: "\(id).partial")
         for url in [dir, partial] where FileManager.default.fileExists(atPath: url.path) {
             try FileManager.default.removeItem(at: url)
@@ -47,9 +53,9 @@ public struct CohereProvider: ModelProvider {
 
     public func load(_ id: String) async throws -> any TranscriptionEngine {
         let spec = try Self.spec(id)
-        guard ModelCatalog.isInstalled(spec) else { throw EngineError.notInstalled(id) }
+        guard ModelCatalog.isInstalled(spec, in: root) else { throw EngineError.notInstalled(id) }
         guard let descriptor = models.first(where: { $0.id == id }) else { throw EngineError.unknownModel(id) }
-        let model = try CohereModel(directory: ModelCatalog.directory(id))
+        let model = try CohereModel(directory: ModelCatalog.directory(id, in: root))
         return CohereEngine(descriptor: descriptor, model: model)
     }
 

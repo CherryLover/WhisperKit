@@ -41,6 +41,8 @@ final class AppStore {
     /// 快速录音刚复制到剪贴板的文字；非空时菜单栏面板显示「已复制」提示。
     var quickCopied: String?
     @ObservationIgnored var didBoot = false
+    /// 录音的音频来源：默认麦克风；-AXAutoLive / -AXAutoQuick 换成文件回放。
+    @ObservationIgnored var makeSource: () -> any AudioSource = { AudioCapture() }
 
     let registry: ModelRegistry
     let store: RecordStore

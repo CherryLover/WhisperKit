@@ -36,10 +36,11 @@ extension AppStore {
     }
 
     private func beginRecording(copyWhenDone: Bool) async {
-        guard await AudioCapture.requestPermission() else { route = .micDenied; return }
+        let source = makeSource()
+        guard await source.authorize() else { route = .micDenied; return }
         // 等权限弹窗期间可能又按了一次 ⌥Space / ⌘R：只认先回来的那次
         guard live == nil else { return }
-        let session = LiveSession(options: transcribeOptions)
+        let session = LiveSession(options: transcribeOptions, source: source)
         session.copyWhenDone = copyWhenDone
         do {
             try session.start(device: AudioDevices.resolve(UserDefaults.standard.string(forKey: Prefs.micDevice) ?? ""))
@@ -50,8 +51,8 @@ extension AppStore {
         await adopt(session)
     }
 
-    /// 会话已在采集（麦克风或演示用的文件采样）：进入录音页并接上引擎。
-    func adopt(_ session: LiveSession) async {
+    /// 会话已在采集（麦克风或文件回放）：进入录音页并接上引擎。
+    private func adopt(_ session: LiveSession) async {
         live = session
         route = .recording
         do {

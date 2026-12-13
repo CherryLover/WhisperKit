@@ -9,7 +9,7 @@ AXMacUI/
 │   ├── AppStore.swift       唯一状态源：route / sheet / 历史 / 上传；WorkState（转写进度）
 │   ├── AppStore+Flows.swift 录音、文件队列、整理全文 → 同一条「识别 → 保存 → 上传」路径
 │   ├── FileQueue.swift      批量文件排队表（纯值类型）：waiting → running → 出队 / failed
-│   ├── LiveSession.swift    一次录音 = AudioCapture + LiveTranscriber + 波形；暂停 / 换麦克风
+│   ├── LiveSession.swift    一次录音 = AudioSource + LiveTranscriber + 波形；暂停 / 换麦克风
 │   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载 / 取消 / 删除、选中、引擎缓存
 │   ├── Record.swift         Record / UploadReport；按日期分组、全文搜索、标题
 │   ├── RecordStore.swift    磁盘：Records/<uuid>/record.json + audio.wav
@@ -20,18 +20,19 @@ AXMacUI/
 │   ├── QuickFlow.swift      AppStore 扩展：toggle / 完成并复制 / Esc 放弃 / 剪贴板；quickPhase
 │   └── QuickPanel.swift     面板四态：空闲 · 录音中 · 整理中 · 已复制
 ├── Audio/                   音频（纯逻辑，无 UI）
-│   ├── AudioCapture.swift   AVAudioEngine → 16kHz 单声道 Float + 电平
+│   ├── AudioSource.swift    录音来源协议 + FileAudioSource（文件按真实节奏回放，代替麦克风）+ 电平
+│   ├── AudioCapture.swift   AudioSource 的麦克风实现：AVAudioEngine → 16kHz 单声道 Float
 │   ├── AudioDevices.swift   CoreAudio 输入设备列表（UID 持久化）
 │   ├── AudioDecoder.swift   任意音视频文件 → 16kHz Float（AVAssetReader 一条路径）
-│   ├── LiveTranscriber.swift 引擎无关的伪流式：反复识别未定稿窗口
-│   ├── ConfirmPolicy.swift  定稿规则（纯函数）：两轮一致且非末段 → 定稿；超窗强制
+│   ├── LiveTranscriber.swift 引擎无关的伪流式：停顿处切刀定稿 + 反复识别未定稿窗口；记录每轮耗时
+│   ├── ConfirmPolicy.swift  定稿规则（纯函数）：两轮一致且非末段 → 定稿；停顿 / 超窗 → 切刀
 │   ├── Playback.swift       结果页播放器，供高亮正在播放的段落
 │   └── Wav.swift            Float ⇄ 16-bit WAV（存档 / 导出 / 上传共用）
 ├── Output/                  结果往外走的两条路
 │   ├── Exporter.swift       txt / md / srt / vtt（纯函数）
 │   └── Uploader.swift       线协议同旧版 TranscriptUploader：JSON 文本 + multipart audio_file
 ├── Support/                 L()（本地化唯一入口）、Format（时间 / 体积 / 拼接）
-│   ├── Demo.swift           DEBUG 启动参数：-AXDemoState / -AXAutoModel / -AXAutoFile / -AXAutoQuick
+│   ├── Demo.swift           DEBUG 启动参数：-AXDemoState / -AXAutoModel / -AXAutoFile / -AXAutoLive / -AXAutoQuick
 │   └── DemoData.swift       演示态样例数据
 ├── Views/
 │   ├── Theme.swift          颜色、按钮样式、进度条、页头
@@ -46,8 +47,9 @@ AXMacUI/
 ## 数据流
 
 ```
-麦克风 ─► AudioCapture ─► LiveSession ─► LiveTranscriber ──tick──► engine.transcribe(窗口)
-                                              │                     └► ConfirmPolicy ─► 黑字 / 灰字
+麦克风 ─► AudioCapture ─┐
+文件回放 ► FileAudioSource ┴► LiveSession ─► LiveTranscriber ──tick──► engine.transcribe(窗口)
+          （AudioSource 协议）                 │                     └► ConfirmPolicy ─► 黑字 / 灰字
                          stop ────────────────┘
 文件×N ─► FileQueue ─pump─► AudioDecoder ─┐
 录音全部采样 ──────────────────────────────┴─► AppStore.runWork ─► engine.transcribe(全部) ─► WorkState（进度 / 逐段）
@@ -72,5 +74,11 @@ AXMacUI/
 - **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|queue|menubar|menubar-idle|menubar-done`
   用临时目录渲染样例数据（menubar* 自动弹出菜单栏面板）；`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
   日志 `[AXAuto] record …` 每条记录一行；
-  `-AXAutoQuick <沙盒内 wav>` 用文件采样代替麦克风走一遍快速录音，结束后剪贴板应是转写文字（`pbpaste` 核对）。
+  `-AXAutoQuick <沙盒内 wav>` 用 FileAudioSource 回放代替麦克风走一遍快速录音，结束后剪贴板应是转写文字（`pbpaste` 核对）；
+  `-AXAutoLive <沙盒内路径>` 把文件当麦克风按真实节奏「录」一遍：录音 → 停止 → 整理全文 → 保存 → 上传，
+  日志打印实时全文与每轮识别耗时（`[AXAuto] tick …`）。远程验证不需要点麦克风授权。
 - **快速录音只多一个标志**：`LiveSession.copyWhenDone` → `WorkState.copyWhenDone` → `finish` 末尾复制。不要另起识别 / 保存路径。
+- **实时链路的性能依据**（M4 Max + Cohere Nano，`CohereLiveIntegrationTests` 实测）：一轮识别 p50 ≈ 0.15–0.19 s、
+  p95 ≈ 0.2–0.3 s，远小于 1 s 步长；窗口靠停顿切刀稳定在 ≤ 8 s。首轮有一次 ≈ 3 s 的 MLX 预热。
+- **测试**：`CohereLiveIntegrationTests` 用真实 Nano 跑 zh / zh×9 / jfk×6（> 60 s，跨 35 s 块），断言定稿只增不改、
+  时间不重叠、整理全文 == 离线转写、实时全文与之 CER ≤ 15%；权重取 `AX_COHERE_ROOT` ▸ App 沙盒，缺失即跳过。

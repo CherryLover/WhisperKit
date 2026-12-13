@@ -55,8 +55,9 @@ enum TextJoin {
             }
     }
 
-    private static func separator(_ left: Character?, _ right: Character?) -> String {
-        isWide(left) || isWide(right) ? "" : " "
+    /// 两段文字之间的分隔：任一侧为空或是中日韩文字 → 不加；否则一个空格。
+    static func separator(_ left: Character?, _ right: Character?) -> String {
+        left == nil || right == nil || isWide(left) || isWide(right) ? "" : " "
     }
 
     private static func isWide(_ c: Character?) -> Bool {

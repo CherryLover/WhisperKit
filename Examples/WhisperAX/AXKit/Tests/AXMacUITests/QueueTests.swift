@@ -190,7 +190,7 @@ final class AppFlowTests: XCTestCase {
     }
 
     func testPausedSessionDropsIncomingAudio() {
-        let session = LiveSession(options: TranscribeOptions())
+        let session = LiveSession(options: TranscribeOptions(), source: FileAudioSource(samples: []))
         session.receive([Float](repeating: 0, count: 100), 0.1)
         session.pause()
         session.receive([Float](repeating: 0, count: 100), 0.1)

@@ -33,11 +33,11 @@ final class DownloadBoard: @unchecked Sendable {
 
 enum Downloader {
     /// 下载并安装；进度经 DownloadBoard 节流后回调。
-    static func install(_ spec: ModelSpec, progress: @escaping @Sendable (Double) -> Void) async throws {
+    static func install(_ spec: ModelSpec, into final: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
         let board = DownloadBoard.shared
         board.set(spec.id, .downloading(fraction: 0))
         do {
-            try await fetch(spec) { if board.advance(spec.id, to: $0) { progress($0) } }
+            try await fetch(spec, into: final) { if board.advance(spec.id, to: $0) { progress($0) } }
             board.set(spec.id, nil)
         } catch {
             board.set(spec.id, error is CancellationError || (error as? URLError)?.code == .cancelled
@@ -46,9 +46,9 @@ enum Downloader {
         }
     }
 
-    private static func fetch(_ spec: ModelSpec, progress: @escaping @Sendable (Double) -> Void) async throws {
+    private static func fetch(_ spec: ModelSpec, into final: URL,
+                              progress: @escaping @Sendable (Double) -> Void) async throws {
         let fm = FileManager.default
-        let final = ModelCatalog.directory(spec.id)
         let partial = final.deletingLastPathComponent().appending(path: "\(spec.id).partial", directoryHint: .isDirectory)
         try? fm.removeItem(at: partial)
         try fm.createDirectory(at: partial, withIntermediateDirectories: true)

@@ -146,8 +146,10 @@ private struct LiveTextView: View {
 
     /// 最后一段已定稿文字 + 灰色识别中文字 + 红色光标，排在同一段里。
     private var tail: some View {
-        (Text(paragraphs.last ?? "")
-            + Text(session.transcriber.hypothesis).foregroundColor(Theme.pending)
+        let done = paragraphs.last ?? ""
+        let pending = session.transcriber.hypothesis.trimmingCharacters(in: .whitespaces)
+        return (Text(done)
+            + Text(TextJoin.separator(done.last, pending.first) + pending).foregroundColor(Theme.pending)
             + Text(verbatim: " ▍").foregroundColor(Theme.red))
             .font(.system(size: 19)).lineSpacing(8)
     }
