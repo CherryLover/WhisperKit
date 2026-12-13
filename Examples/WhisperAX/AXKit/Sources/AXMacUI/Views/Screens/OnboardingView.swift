@@ -65,6 +65,7 @@ private struct OnboardingCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(active ? Theme.ink : Theme.border, lineWidth: active ? 2 : 1))
+        .motion(value: active)
     }
 
     /// 正在下载的卡片加粗描边，表示「这就是你选的」。

@@ -79,6 +79,8 @@ private struct ModelRow: View {
         .padding(.horizontal, 16).padding(.vertical, 14)
         .background(model.runtime == .mlx ? Theme.ground : .white, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(inUse ? Theme.ink : Color(hex: 0xE4E4E0), lineWidth: inUse ? 1.5 : 1))
+        .motion(value: inUse)
+        .motion(Motion.snappy, value: managing)
     }
 
     private var inUse: Bool { app.registry.selected?.id == model.id }
@@ -97,6 +99,7 @@ private struct ModelRow: View {
                 .help(inUse && app.isBusy ? L("In use by the current task") : "")
         } else if inUse {
             Label(L("In use"), systemImage: "checkmark").font(.system(size: 13, weight: .semibold))
+                .transition(MotionTransition.item)
         } else {
             Button(L("Use")) { app.registry.use(model.id) }.buttonStyle(AXButtonStyle(kind: .secondary, height: 32))
         }

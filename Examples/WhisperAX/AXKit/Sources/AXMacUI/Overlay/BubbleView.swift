@@ -77,7 +77,7 @@ private struct BubbleTopRow: View {
         .help(L("Stop"))
         .opacity(showsStop ? 1 : 0)
         .allowsHitTesting(showsStop)
-        .animation(.easeOut(duration: 0.15), value: showsStop)
+        .motion(Motion.snappy, value: showsStop)
     }
 }
 
@@ -98,7 +98,7 @@ private struct BubbleWave: View {
         .foregroundStyle(live ? Theme.red : Color.secondary)
         .opacity(live ? 1 : 0.5)
         .frame(maxWidth: .infinity, maxHeight: 22)
-        .animation(.linear(duration: 0.08), value: levels)
+        .motion(Motion.level, value: levels)
     }
 }
 
@@ -117,7 +117,7 @@ private struct BubbleLine: View {
                 .lineLimit(1).truncationMode(.head)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentTransition(.interpolate)
-                .animation(.easeOut(duration: 0.25), value: done + pending)
+                .motion(Motion.progress, value: done + pending)
                 .transition(.opacity)
         }
     }

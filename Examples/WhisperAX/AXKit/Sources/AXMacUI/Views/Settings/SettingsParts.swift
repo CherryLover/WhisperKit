@@ -47,7 +47,10 @@ struct SettingsRow<Trailing: View>: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                if let note { Text(note).font(.system(size: 11)).foregroundStyle(Theme.secondary) }
+                if let note {
+                    Text(note).font(.system(size: 11)).foregroundStyle(Theme.secondary)
+                        .transition(MotionTransition.rise)
+                }
             }
             Spacer()
             trailing.foregroundStyle(Theme.muted)
@@ -55,6 +58,7 @@ struct SettingsRow<Trailing: View>: View {
         .font(.system(size: 14))
         .padding(.horizontal, 16).frame(minHeight: 48)
         .overlay(alignment: .bottom) { if !last { Rectangle().fill(Theme.chip).frame(height: 1) } }
+        .motion(Motion.snappy, value: note)
     }
 }
 
@@ -67,6 +71,7 @@ struct SettingsNote: View {
         Text(text).font(.system(size: 12)).lineSpacing(3).foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 4)
+            .transition(MotionTransition.rise)
     }
 }
 
@@ -89,8 +94,10 @@ struct UploadChannel: View {
                     TextField("https://example.com/transcripts", text: $url)
                         .textFieldStyle(.roundedBorder).font(.system(size: 13))
                 }
+                .transition(MotionTransition.row)
             }
         }
+        .motion(Motion.snappy, value: isOn)
         .font(.system(size: 14))
         .padding(.horizontal, 16).padding(.vertical, 12)
         .overlay(alignment: .bottom) { if !last { Rectangle().fill(Theme.chip).frame(height: 1) } }

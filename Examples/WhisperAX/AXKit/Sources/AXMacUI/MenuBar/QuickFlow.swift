@@ -21,6 +21,16 @@ extension AppStore {
         case copied(String)
     }
 
+    /// 菜单栏面板换形态的动画键（只看是哪一态，不看内容）。
+    var quickStep: Int {
+        switch quickPhase {
+        case .idle: 0
+        case .live: 1
+        case .finishing: 2
+        case .copied: 3
+        }
+    }
+
     var quickPhase: QuickPhase {
         if let text = quickCopied { return .copied(text) }
         if let live { return .live(live) }

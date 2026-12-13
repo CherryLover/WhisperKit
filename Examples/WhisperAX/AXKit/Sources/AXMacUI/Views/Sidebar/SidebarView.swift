@@ -8,6 +8,7 @@ import SwiftUI
 
 struct SidebarView: View {
     @Environment(AppStore.self) private var app
+    @Namespace private var space
 
     var body: some View {
         VStack(spacing: 0) {
@@ -20,17 +21,26 @@ struct SidebarView: View {
                 .padding(.bottom, 10)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
-                    if app.route == .recording { LiveRow() }
-                    if !app.queue.isEmpty { QueueSection() }
+                    if app.route == .recording { LiveRow().transition(MotionTransition.row) }
+                    if !app.queue.isEmpty { QueueSection().transition(MotionTransition.row) }
                     HistoryList()
                 }
                 .padding(.horizontal, 8)
+                .environment(\.morphSpace, space)      // 选中高亮在行间滑动
+                .motion(value: signature)
             }
             ModelFooter()
         }
         .frame(width: 260)
         .background(Theme.sidebar)
         .overlay(alignment: .trailing) { Rectangle().fill(Theme.border).frame(width: 1) }
+    }
+
+    /// 列表「长什么样」的指纹：增删、改名、筛选、选中、队列进出变化时才动画；进度数字不在其中。
+    private var signature: [String] {
+        let rows = app.visibleRecords.map { "\($0.id)\($0.title)\($0.uploadFailed)" }
+        let queue = app.queue.items.map { "\($0.id)" }
+        return rows + queue + ["\(app.route == .recording)", "\(app.currentRecord?.id.uuidString ?? "")"]
     }
 }
 
@@ -64,10 +74,11 @@ struct NewRecordingButton: View {
 
     var body: some View {
         Button { app.newRecording() } label: { label }
-            .buttonStyle(.plain)
+            .buttonStyle(labeled ? .axPress : .axIcon)
             .focusEffectDisabled()
             .disabled(!app.canStartNew)
             .opacity(app.canStartNew ? 1 : 0.4)
+            .motion(Motion.snappy, value: app.canStartNew)
             .help(help)
             .accessibilityLabel(L("New recording"))
     }
@@ -108,10 +119,11 @@ private struct HistoryList: View {
                 .font(.system(size: 12)).lineSpacing(4)
                 .foregroundStyle(Theme.secondary)
                 .padding(.horizontal, 12).padding(.vertical, 24)
+                .transition(.opacity)
         }
         ForEach(groups, id: \.0) { group, records in
             SectionLabel(title: group.title)
-            ForEach(records) { RecordRow(record: $0) }
+            ForEach(records) { RecordRow(record: $0).transition(MotionTransition.row) }
         }
     }
 }
@@ -136,10 +148,12 @@ private struct RecordRow: View {
     var body: some View {
         RowShell(selected: app.route == .record(record.id)) {
             Text(record.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                .contentTransition(.opacity)
             HStack(spacing: 4) {
                 Text(verbatim: "\(Format.clock(record.duration, compact: true)) · \(Format.listTime(record.createdAt))")
                 if record.uploadFailed {
                     Text("· " + L("Upload failed")).fontWeight(.semibold).foregroundStyle(Theme.error)
+                        .transition(.opacity)
                 }
             }
             .font(.system(size: 11)).foregroundStyle(Theme.secondary)
@@ -171,12 +185,15 @@ private struct LiveRow: View {
                 Circle().fill(Theme.red).frame(width: 7, height: 7)
                 Text(L("New recording")).font(.system(size: 13, weight: .semibold))
             }
-            Text(verbatim: "\(Format.clock(app.live?.transcriber.duration ?? 0)) · \(L("Recording"))")
-                .font(.system(size: 11)).foregroundStyle(Theme.secondary)
+            let clock = Format.clock(app.live?.transcriber.duration ?? 0)
+            Text(verbatim: "\(clock) · \(L("Recording"))")
+                .font(.system(size: 11).monospacedDigit()).foregroundStyle(Theme.secondary)
+                .rollingNumber(clock)
         }
     }
 }
 
+/// 侧栏一行。选中的白底只有一块：靠 morph 在行与行之间滑动（同一时刻至多一行选中）。
 struct RowShell<Content: View>: View {
     let selected: Bool
     @ViewBuilder var content: Content
@@ -185,7 +202,9 @@ struct RowShell<Content: View>: View {
         VStack(alignment: .leading, spacing: 2) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 10).padding(.vertical, 8)
-            .background(selected ? Color.white : .clear, in: RoundedRectangle(cornerRadius: 8))
+            .background {
+                if selected { RoundedRectangle(cornerRadius: 8).fill(Color.white).morph(Morphs.selection) }
+            }
             .contentShape(Rectangle())
     }
 }
@@ -210,13 +229,15 @@ private struct ModelFooter: View {
                 .frame(height: 36)
                 .background(Theme.field, in: RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
+                .contentTransition(.opacity)
+                .motion(value: app.registry.selected?.id)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.axPress)
             Button { openSettings() } label: {
                 Image(systemName: "slider.horizontal.3").font(.system(size: 15))
                     .frame(width: 36, height: 36).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.axIcon)
             .help(L("Settings"))
             .accessibilityLabel(L("Settings"))
         }

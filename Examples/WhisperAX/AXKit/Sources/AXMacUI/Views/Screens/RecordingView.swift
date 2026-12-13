@@ -42,6 +42,8 @@ private struct StatusChip: View {
             .foregroundStyle(session.engineError == nil ? Color(hex: 0xA12A2A) : Theme.errorInk)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(session.isPaused ? Theme.chip : Theme.errorWash, in: RoundedRectangle(cornerRadius: 6))
+            .contentTransition(.opacity)
+            .motion(Motion.snappy, value: title)
             .help(session.engineError ?? "")
     }
 
@@ -125,8 +127,11 @@ private struct LiveTextView: View {
                     Spacer(minLength: 0)
                     ForEach(Array(paragraphs.dropLast().enumerated()), id: \.offset) { _, text in
                         Text(text).font(.system(size: 19)).lineSpacing(8)
+                            .transition(.identity)      // 与刚淡出的尾段同位同字，直接接替
                     }
                     tail
+                        .id(paragraphs.count)           // 新起一段 = 新视图：整段淡入
+                        .transition(MotionTransition.rise)
                     legend.id("bottom")
                 }
                 .frame(maxWidth: .infinity, minHeight: 400, alignment: .bottomLeading)
@@ -134,6 +139,7 @@ private struct LiveTextView: View {
                 .textSelection(.enabled)
             }
             .defaultScrollAnchor(.bottom)
+            .motion(value: session.transcriber.confirmed.count)
             .onChange(of: session.transcriber.confirmed.count) { proxy.scrollTo("bottom", anchor: .bottom) }
         }
     }
@@ -145,6 +151,7 @@ private struct LiveTextView: View {
     }
 
     /// 最后一段已定稿文字 + 灰色识别中文字 + 红色光标，排在同一段里。
+    /// 定稿时同一批字由灰转黑（interpolate）；未定稿文字的每轮刷新不带动画。
     private var tail: some View {
         let done = paragraphs.last ?? ""
         let pending = session.transcriber.hypothesis.trimmingCharacters(in: .whitespaces)
@@ -152,6 +159,7 @@ private struct LiveTextView: View {
             + Text(TextJoin.separator(done.last, pending.first) + pending).foregroundColor(Theme.pending)
             + Text(verbatim: " ▍").foregroundColor(Theme.red))
             .font(.system(size: 19)).lineSpacing(8)
+            .contentTransition(.interpolate)
     }
 
     private var legend: some View {
@@ -185,17 +193,22 @@ private struct RecordingBar: View {
     var body: some View {
         HStack(spacing: 18) {
             Circle().fill(session.isPaused ? Theme.faint : Theme.red).frame(width: 10, height: 10)
+                .morph(Morphs.recordLight)
+                .motion(Motion.snappy, value: session.isPaused)
             Text(Format.clock(session.transcriber.duration))
                 .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                .rollingNumber(Format.clock(session.transcriber.duration))
                 .frame(width: 56, alignment: .leading)
             Waveform(levels: session.levels)
             Button { session.isPaused ? session.resume() : session.pause() } label: {
                 Image(systemName: session.isPaused ? "play.fill" : "pause.fill")
+                    .contentTransition(.symbolEffect(.replace))
                     .font(.system(size: 15)).frame(width: 44, height: 44)
                     .background(Color.white, in: Circle())
                     .overlay(Circle().stroke(Theme.control))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AXPressStyle(scale: 0.92))
+            .motion(Motion.snappy, value: session.isPaused)
             .help(session.isPaused ? L("Resume") : L("Pause"))
             stopButton
         }
@@ -216,7 +229,7 @@ private struct RecordingBar: View {
             .padding(.horizontal, 22).frame(height: 44)
             .background(Theme.ink, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.axPressDark)
     }
 }
 
@@ -234,6 +247,7 @@ struct Waveform: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: 44, alignment: .leading)
+        .motion(Motion.level, value: levels)
         .clipped()
     }
 }
