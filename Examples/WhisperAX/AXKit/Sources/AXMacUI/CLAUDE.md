@@ -34,7 +34,8 @@ AXMacUI/
 ├── Support/
 │   ├── Localize.swift       L()：本地化唯一入口
 │   ├── Format.swift         时间 / 体积 / 文字拼接（TextJoin）
-│   ├── Demo.swift           DEBUG 启动参数：-AXDemoState / -AXAutoModel / -AXAutoFile / -AXAutoLive / -AXAutoQuick
+│   ├── Demo.swift           DEBUG 演示态：-AXDemoState（样例数据、临时目录）；否则真实启动后交给 DemoAuto
+│   ├── DemoAuto.swift       DEBUG 端到端自动化：-AXAutoModel / -AXAutoFile / -AXAutoLive / -AXAutoQuick / -AXOpenSheet
 │   └── DemoData.swift       演示态样例数据
 ├── Views/
 │   ├── Theme.swift          颜色、按钮样式、进度条、页头
@@ -74,7 +75,7 @@ AXMacUI/
 - **保留原始音频**（`ax.keepAudio`，默认开）：关闭后不写 audio.wav；自动上传用内存里的采样照常发音频；
   之后的重试 / 再上传只能发文本，音频通道明确记为「未保留原始音频」失败，不发空 WAV。
 - **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|queue|menubar|menubar-idle|menubar-done`
-  用临时目录渲染样例数据（menubar* 自动弹出菜单栏面板）；`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
+  用临时目录渲染样例数据（menubar* 自动弹出菜单栏面板，见 Demo.swift）；以下 -AXAuto* 见 DemoAuto.swift：`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
   日志 `[AXAuto] record …` 每条记录一行；
   `-AXAutoQuick <沙盒内 wav>` 用 FileAudioSource 回放代替麦克风走一遍快速录音，结束后剪贴板应是转写文字（`pbpaste` 核对）；
   `-AXAutoLive <沙盒内路径>` 把文件当麦克风按真实节奏「录」一遍：录音 → 停止 → 整理全文 → 保存 → 上传，

@@ -46,7 +46,7 @@ final class IntegrationTests: XCTestCase {
     // ─── 公共流程 ───────────────────────────────────────────────────
 
     private func run(_ id: String, cases: [Case]) async throws {
-        let provider = CohereProvider(root: Fixtures.modelRoot)
+        let provider = CohereProvider(root: CohereProvider.sandboxRoot)
         guard await provider.installState(of: id) == .installed else {
             throw XCTSkip("\(id) not installed under \(provider.root.path)")
         }

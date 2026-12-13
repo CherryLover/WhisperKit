@@ -7,7 +7,6 @@ import XCTest
 // │   reference.json  ── Python（mlx-audio 0.6.10）导出的对照数值与文本    │
 // │   audio(url)      ── 任意格式音频 → 16 kHz 单声道 Float（AVFoundation） │
 // │   repoAudio(name) ── 仓库根 Tests/WhisperKitTests/Resources 下的音频    │
-// │   modelRoot       ── 权重目录（env ▸ App 沙盒 ▸ 默认）                 │
 // └──────────────────────────────────────────────────────────────────┘
 
 struct Reference: Decodable {
@@ -59,14 +58,6 @@ enum Fixtures {
             let tone = 0.5 * sin(2 * .pi * 440 * n / 16_000) + 0.25 * sin(2 * .pi * 1234.5 * n / 16_000 + 0.3)
             return Float(tone * min(1, n / 4_000))
         }
-    }
-
-    /// 权重根目录：AX_COHERE_ROOT ▸ App 沙盒里已装好的 ▸ 默认目录。
-    static var modelRoot: URL? {
-        if let path = ProcessInfo.processInfo.environment["AX_COHERE_ROOT"] { return URL(fileURLWithPath: path) }
-        let sandbox = FileManager.default.homeDirectoryForCurrentUser.appending(
-            path: "Library/Containers/com.argmax.whisperkit.WhisperAX/Data/Library/Application Support/WhisperAX/Models")
-        return FileManager.default.fileExists(atPath: sandbox.path) ? sandbox : nil
     }
 
     static func repoAudio(_ name: String) -> URL {

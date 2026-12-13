@@ -116,20 +116,13 @@ final class CohereLiveIntegrationTests: XCTestCase {
     // ─── 数据 ──────────────────────────────────────────────────────
 
     private static func engine() async throws -> any TranscriptionEngine {
-        let provider = CohereProvider(root: modelRoot)
+        let provider = CohereProvider(root: CohereProvider.sandboxRoot)
         guard await provider.installState(of: id) == .installed else {
             throw XCTSkip("\(id) not installed under \(provider.root.path)")
         }
         let engine = try await provider.load(id)
         _ = try await engine.transcribe(silence(1), options: .init(language: "en"), progress: nil, onSegment: nil)
         return engine
-    }
-
-    private static var modelRoot: URL? {
-        if let path = ProcessInfo.processInfo.environment["AX_COHERE_ROOT"] { return URL(fileURLWithPath: path) }
-        let sandbox = FileManager.default.homeDirectoryForCurrentUser.appending(
-            path: "Library/Containers/com.argmax.whisperkit.WhisperAX/Data/Library/Application Support/WhisperAX/Models")
-        return FileManager.default.fileExists(atPath: sandbox.path) ? sandbox : nil
     }
 
     private func clip(_ language: String) async throws -> [Float] {

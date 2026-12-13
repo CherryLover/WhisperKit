@@ -8,6 +8,7 @@ import Foundation
 // │   installState  ── DownloadBoard（进行中/失败）▸ 文件是否齐全          │
 // │   download      ── Downloader → Models/<id>/                     │
 // │   load          ── CohereModel(目录) 包进 CohereEngine               │
+// │   sandboxRoot   ── 沙盒外找已装权重（env ▸ App 沙盒）                 │
 // └──────────────────────────────────────────────────────────────────┘
 
 public struct CohereProvider: ModelProvider {
@@ -16,6 +17,14 @@ public struct CohereProvider: ModelProvider {
 
     public init(root: URL? = nil) {
         self.root = root ?? ModelCatalog.defaultRoot
+    }
+
+    /// 沙盒外进程（测试、脚本）找已装权重：AX_COHERE_ROOT ▸ App 沙盒里的 Models ▸ nil（走默认目录）。
+    public static var sandboxRoot: URL? {
+        if let path = ProcessInfo.processInfo.environment["AX_COHERE_ROOT"] { return URL(fileURLWithPath: path) }
+        let sandbox = FileManager.default.homeDirectoryForCurrentUser.appending(
+            path: "Library/Containers/com.argmax.whisperkit.WhisperAX/Data/Library/Application Support/WhisperAX/Models")
+        return FileManager.default.fileExists(atPath: sandbox.path) ? sandbox : nil
     }
 
     static let languages = ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"]

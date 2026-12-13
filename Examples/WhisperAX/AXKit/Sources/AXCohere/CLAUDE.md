@@ -55,5 +55,6 @@ AXCohere/
 
 - 无权重：Frontend（对照 Python 数值）、Tokenizer（mini_tokenizer.json）、Chunking、Download 拒绝未知 id。
 - 有权重才跑：IntegrationTests（Nano、2B 各自与 Python 同权重输出逐字对照）；
-  权重目录 `AX_COHERE_ROOT` ▸ App 沙盒里已装好的 Models（测试进程不在沙盒里，默认目录通常是空的）。
+  权重目录 `CohereProvider.sandboxRoot`：`AX_COHERE_ROOT` ▸ App 沙盒里已装好的 Models（测试进程不在沙盒里，默认目录通常是空的）；
+  AXCohereTests 与 AXMacUITests/CohereLiveIntegrationTests 共用。
 - 手动：`TEST_RUNNER_AX_COHERE_DOWNLOAD=<id>` 跑 DownloadTests 走真实下载。
