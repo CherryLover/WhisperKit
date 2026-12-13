@@ -18,6 +18,10 @@ struct WorkingView: View {
                         Text(Format.duration(work.duration)).font(.system(size: 12)).foregroundStyle(Theme.secondary)
                     }
                     Spacer()
+                    if app.queue.waitingCount > 0 {
+                        Text(L("%lld more in queue", app.queue.waitingCount))
+                            .font(.system(size: 12)).foregroundStyle(Theme.secondary)
+                    }
                 }
                 ProgressCard(work: work).padding(.horizontal, 40).padding(.top, 20)
                 SegmentPreview(work: work)

@@ -93,6 +93,8 @@ private struct ModelRow: View {
         if managing {
             Button(L("Delete"), role: .destructive) { Task { await app.registry.delete(model.id) } }
                 .buttonStyle(AXButtonStyle(kind: .secondary, height: 32))
+                .disabled(inUse && app.isBusy)          // 录音 / 转写正用着它
+                .help(inUse && app.isBusy ? L("In use by the current task") : "")
         } else if inUse {
             Label(L("In use"), systemImage: "checkmark").font(.system(size: 13, weight: .semibold))
         } else {

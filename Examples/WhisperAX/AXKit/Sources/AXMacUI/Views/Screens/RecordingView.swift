@@ -58,7 +58,8 @@ private struct MicMenu: View {
     var body: some View {
         Menu {
             ForEach(AudioDevices.inputs()) { device in
-                Button(device.name) { session.switchDevice(device) }
+                Toggle(device.name, isOn: Binding(get: { session.device?.uid == device.uid },
+                                                  set: { _ in session.switchDevice(device) }))
             }
         } label: {
             ToolbarPill(icon: "mic", title: session.device?.name ?? L("Default microphone"))

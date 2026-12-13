@@ -27,6 +27,8 @@ enum Uploader {
         var source: Source
         var text: String
         var language: String
+        /// 秒；取记录时长，不从采样推算（未保留音频时采样为空）。
+        var duration: Double
         var samples: [Float]
         var sampleRate = axSampleRate
     }
@@ -50,6 +52,7 @@ enum Uploader {
     // ─── 入口 ──────────────────────────────────────────────────────
 
     /// 依次执行已开启的通道；一个都没开时返回 nil。
+    /// 音频通道开着却没有采样（关闭了「保留原始音频」后重试）→ 该通道明确记为失败，不发空 WAV。
     static func run(_ job: Job, to endpoints: Endpoints, session: URLSession = .shared) async -> UploadReport? {
         let plan: [(UploadReport.Channel.Kind, URL?, () -> URLRequestBody)] = [
             (.text, endpoints.text, { textRequest(job) }),
@@ -58,7 +61,8 @@ enum Uploader {
         var channels: [UploadReport.Channel] = []
         for (kind, url, build) in plan {
             guard let url else { continue }
-            channels.append(await send(kind, build(), to: url, session: session))
+            let missing = kind == .audio && job.samples.isEmpty
+            channels.append(missing ? Self.audioNotKept : await send(kind, build(), to: url, session: session))
         }
         return channels.isEmpty ? nil : UploadReport(channels: channels)
     }
@@ -81,7 +85,7 @@ enum Uploader {
             "text": job.text,
             "source": job.source.rawValue,
             "language": job.language,
-            "duration": String(format: "%.2f", Double(job.samples.count) / Double(job.sampleRate)),
+            "duration": String(format: "%.2f", job.duration),
             "createdAt": ISO8601DateFormatter().string(from: now),
         ]
         let body = (try? JSONEncoder().encode(payload)) ?? Data()
@@ -95,6 +99,10 @@ enum Uploader {
         body.appendFile("audio_file", name, "audio/wav", Wav.encode(job.samples, sampleRate: job.sampleRate), boundary: boundary)
         body.appendASCII("--\(boundary)--\r\n")
         return URLRequestBody(contentType: "multipart/form-data; boundary=\(boundary)", body: body)
+    }
+
+    static var audioNotKept: UploadReport.Channel {
+        .init(kind: .audio, ok: false, detail: L("Original audio isn't kept"))
     }
 
     // ─── 网络 ──────────────────────────────────────────────────────

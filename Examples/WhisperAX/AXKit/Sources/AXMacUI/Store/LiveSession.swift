@@ -56,11 +56,22 @@ final class LiveSession {
         isPaused = false
     }
 
+    /// 换麦克风；新设备开不起来就退回原设备，不让录音静默中断。
     func switchDevice(_ device: InputDevice) {
+        let previous = self.device
         self.device = device
+        guard !isPaused, let capture else { return remember(device) }
+        do {
+            try capture.start(device: device)
+            remember(device)
+        } catch {
+            self.device = previous
+            try? capture.start(device: previous)
+        }
+    }
+
+    private func remember(_ device: InputDevice) {
         UserDefaults.standard.set(device.uid, forKey: Prefs.micDevice)
-        guard !isPaused else { return }
-        try? capture?.start(device: device)
     }
 
     func stop() {
@@ -73,7 +84,8 @@ final class LiveSession {
         await loop?.value
     }
 
-    private func receive(_ samples: [Float], _ level: Float) {
+    /// 采集回调落到主线程后的入口；暂停期间到达的尾包直接丢弃。
+    func receive(_ samples: [Float], _ level: Float) {
         guard !isPaused else { return }
         transcriber.append(samples)
         levels = Array((levels + [level]).suffix(Self.barCount))

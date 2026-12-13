@@ -8,7 +8,7 @@ import Observation
 // │   route ──► 主区域显示什么                                          │
 // │     .home ──(没有模型)──► 首次引导                                  │
 // │     .recording ──stop──► .working(整理全文) ──► .record(id)         │
-// │     .home ──openFile──► .working(文件)      ──► .record(id)         │
+// │     .home ──openFiles──► queue ──► .working(文件) ──► 下一个 / .record │
 // │     .micDenied                                                    │
 // │                                                                  │
 // │ 本文件：状态 + 历史记录操作。录音 / 转写流程见 AppStore+Flows。       │
@@ -36,6 +36,8 @@ final class AppStore {
     var work: WorkState?
     /// 正在上传的记录。
     var uploading: Set<UUID> = []
+    /// 批量文件转写的排队表（侧栏「正在进行」显示）。
+    var queue = FileQueue()
 
     let registry: ModelRegistry
     let store: RecordStore
@@ -99,15 +101,17 @@ final class AppStore {
         if route == .record(id) { route = .home }
     }
 
+    /// 入库；「保留原始音频」关闭时不写 audio.wav（回放 / 导出 wav 随之不可用）。
     func insert(_ record: Record, samples: [Float]) {
-        try? store.save(record, samples: samples)
+        try? store.save(record, samples: Prefs.keepsAudio ? samples : [])
         records.insert(record, at: 0)
     }
 
     // ─── 上传 ──────────────────────────────────────────────────────
 
     /// 上传一条记录（自动上传、重试、再上传一次共用）。
-    func upload(_ id: UUID) {
+    /// samples 为空时取存档音频；自动上传传入内存里的采样，所以不保留原始音频也能传音频。
+    func upload(_ id: UUID, samples: [Float] = []) {
         guard let record = records.first(where: { $0.id == id }), !uploading.contains(id) else { return }
         let endpoints = Uploader.Endpoints.current()
         guard !endpoints.isEmpty else { return }
@@ -115,7 +119,8 @@ final class AppStore {
         let store = store
         Task {
             let job = Uploader.Job(source: record.source == .file ? .file : .recording, text: record.text,
-                                   language: record.language ?? "", samples: store.samples(id))
+                                   language: record.language ?? "", duration: record.duration,
+                                   samples: samples.isEmpty ? store.samples(id) : samples)
             let report = await Uploader.run(job, to: endpoints)
             uploading.remove(id)
             guard var latest = records.first(where: { $0.id == id }) else { return }
@@ -136,6 +141,8 @@ final class WorkState {
     }
 
     let kind: Kind
+    /// 对应的排队项；整理全文为 nil。
+    let itemID: UUID?
     var duration: Double
     var fraction = 0.0
     /// 失败原因；非空时进度页显示错误与「返回」。
@@ -144,8 +151,9 @@ final class WorkState {
     @ObservationIgnored let startedAt = Date()
     @ObservationIgnored var task: Task<Void, Never>?
 
-    init(kind: Kind, duration: Double) {
+    init(kind: Kind, duration: Double, itemID: UUID? = nil) {
         self.kind = kind
+        self.itemID = itemID
         self.duration = duration
     }
 

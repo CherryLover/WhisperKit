@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 // │   │ 模型 ⚙   ││                                                │   │
 // │   └─────────┘└────────────────────────────────────────────────┘   │
 // │                                                                  │
-// │ 全窗口可拖入文件；⌘R 录音 / 停止，⌘O 打开文件。                     │
+// │ 全窗口可拖入文件（可多个，排队依次转写）；⌘R 录音 / 停止，⌘O 打开。  │
 // └──────────────────────────────────────────────────────────────────┘
 
 public struct AXMacRoot: View {
@@ -35,8 +35,8 @@ public struct AXMacRoot: View {
         .background(WindowChrome())
         .environment(app)
         .dropDestination(for: URL.self) { urls, _ in
-            guard let url = urls.first else { return false }
-            app.openFile(url)
+            guard urls.contains(where: FileQueue.accepts) else { return false }
+            app.openFiles(urls)
             return true
         }
         .background { shortcuts }
