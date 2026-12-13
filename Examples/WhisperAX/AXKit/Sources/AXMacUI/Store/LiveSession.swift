@@ -22,6 +22,8 @@ final class LiveSession {
     private(set) var isPaused = false
     private(set) var isStopped = false
     private(set) var device: InputDevice?
+    /// 最近一次换麦克风的结果（录音页短暂提示）。
+    private(set) var notice: MicNotice?
     /// 模型加载失败时的提示；录音本身不受影响。
     var engineError: String?
     /// 结束后把结果复制到剪贴板（菜单栏快速录音发起，或在面板里点了「完成并复制」）。
@@ -64,18 +66,17 @@ final class LiveSession {
         isPaused = false
     }
 
-    /// 换麦克风；新设备开不起来就退回原设备，不让录音静默中断。
-    func switchDevice(_ device: InputDevice) {
-        let previous = self.device
-        self.device = device
-        guard !isPaused else { return remember(device) }
-        do {
-            try source.start(device: device, onChunk: onChunk)
+    /// 换麦克风；新设备开不起来就退回原设备（AudioSource.switchDevice），录音不会静默中断。
+    /// 结果写进 notice，录音页短暂提示「已切换到 xxx」；波形随新设备的电平立刻变化。
+    @discardableResult
+    func switchDevice(_ device: InputDevice) -> Bool {
+        let ok = isPaused || source.switchDevice(from: self.device, to: device, onChunk: onChunk)
+        if ok {
+            self.device = device
             remember(device)
-        } catch {
-            self.device = previous
-            try? source.start(device: previous, onChunk: onChunk)
         }
+        notice = MicNotice(name: device.name, ok: ok)
+        return ok
     }
 
     private func remember(_ device: InputDevice) {
@@ -97,7 +98,7 @@ final class LiveSession {
     func receive(_ samples: [Float], _ level: Float) {
         guard !isPaused else { return }
         transcriber.append(samples)
-        levels = Array((levels + [level]).suffix(Self.barCount))
+        levels = AudioLevel.push(levels, level, cap: Self.barCount)
     }
 
     /// 演示态：灌入波形，不开麦克风。

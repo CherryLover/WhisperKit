@@ -7,10 +7,10 @@ AXMacUI/
 ├── AXMacRoot.swift          入口：AXMacScene（App 级 AppStore + 主窗口 + Settings 窗口）· AppCommands（文件菜单 ⌘N / ⌘O / ⌘R）
 │                            · AXMacRoot（侧栏 + 主区域；拖放）
 ├── Store/                   状态（@Observable，主线程）
-│   ├── AppStore.swift       唯一状态源：route / sheet / 历史 / 上传 / 新录音（canStartNew）；WorkState（转写进度）
+│   ├── AppStore.swift       唯一状态源：route / sheet / 历史 / 上传 / 新录音（canStartNew）/ inputs（设备表）/ mic（监听）；WorkState
 │   ├── AppStore+Flows.swift 录音、文件队列、整理全文 → 同一条「识别 → 保存 → 上传」路径
 │   ├── FileQueue.swift      批量文件排队表（纯值类型）：waiting → running → 出队 / failed
-│   ├── LiveSession.swift    一次录音 = AudioSource + LiveTranscriber + 波形；暂停 / 换麦克风
+│   ├── LiveSession.swift    一次录音 = AudioSource + LiveTranscriber + 波形；暂停 / 换麦克风（notice → 录音页「已切换到 xxx」）
 │   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载 / 取消 / 删除、选中、引擎缓存（加载即 1 s 静音预热；use = 选中 + 后台预加载）
 │   ├── Record.swift         Record / UploadReport；按日期分组、全文搜索、标题
 │   ├── RecordStore.swift    磁盘：Records/<uuid>/record.json + audio.wav
@@ -24,10 +24,15 @@ AXMacUI/
 ├── Overlay/                 录音悬浮气泡（主窗口录音 / 快速录音都显示；开关 ax.recordingBubble 默认开，在设置 › 录音 › 录音时）
 │   ├── BubbleController.swift NSPanel（不抢焦点、全空间、全屏之上）；跟随 app.live 淡入淡出，贴活跃屏幕底部居中
 │   └── BubbleView.swift     纯视图：红点 · 计时 · 波纹（复用 LiveSession.levels）· 悬停停止；下行单行实时字
+├── MicCheck/                设置 › 录音 的麦克风检查（选择即生效 · 实时电平 · 测试麦克风）
+│   ├── MicMonitor.swift     轻量监听：一路 AudioSource → levels；测试录音从同一路流里截 ≤ 5 s → 回放 + 识别
+│   ├── MicTest.swift        测试流程状态机（纯值类型）：idle → recording → transcribing → heard / failed / needsModel
+│   └── MicFlow.swift        AppStore 扩展：watchInputs（插拔刷新）· monitorMic（开关监听）· chooseMic（成功才保存）
 ├── Audio/                   音频（纯逻辑，无 UI）
-│   ├── AudioSource.swift    录音来源协议 + FileAudioSource（文件按真实节奏回放，代替麦克风）+ 电平
+│   ├── AudioSource.swift    录音来源协议 + FileAudioSource（文件按真实节奏回放，代替麦克风）+ 电平（dB 映射）
+│   │                        + switchDevice（换设备失败退回原设备，录音页 / 监听共用）+ MicNotice
 │   ├── AudioCapture.swift   AudioSource 的麦克风实现：AVAudioEngine → 16kHz 单声道 Float
-│   ├── AudioDevices.swift   CoreAudio 输入设备列表（UID 持久化）
+│   ├── AudioDevices.swift   CoreAudio 输入设备列表（UID 持久化；滤掉引擎临时聚合设备）+ observe 热插拔
 │   ├── AudioDecoder.swift   任意音视频文件 → 16kHz Float（AVAssetReader 一条路径）
 │   ├── LiveTranscriber.swift 引擎无关的伪流式：停顿处切刀定稿 + 反复识别未定稿窗口；记录每轮耗时
 │   ├── ConfirmPolicy.swift  定稿规则（纯函数）：两轮一致且非末段 → 定稿；停顿 / 超窗 → 切刀
@@ -52,8 +57,9 @@ AXMacUI/
 │   │                        05 Result + ResultBar · 07 ErrorViews
 │   ├── Sheets/              ModelPicker · 06 ExportMenu（popover）
 │   ├── Settings/            设置窗口（SwiftUI Settings scene，⌘,）：SettingsView（通用 · 录音 · 上传 · 高级）·
-│   │                        ShortcutsTab（快捷键 + 按键录制控件）· SettingsParts（分组 / 行等积木）
-│   └── Parts/ModelBits.swift 徽章 + DownloadAction（下载 / 进度 / 取消 / 失败重试）
+│   │                        ShortcutsTab（快捷键 + 按键录制控件）· SettingsParts（分组 / 行等积木）·
+│   │                        MicSection（设备下拉 + 实时波形 + 权限引导 · 测试麦克风）
+│   └── Parts/               ModelBits（徽章 + DownloadAction）· MicNoticeView（换麦克风后的短暂提示，录音页 / 设置共用）
 └── Resources/Localizable.xcstrings   en 源 + zh-Hans，key = 英文原文
 ```
 
@@ -104,6 +110,12 @@ AXMacUI/
   日志 `[AXHotKey] register … → ok|failed` / `unregister …` / `recorded …`。
 - **设置是独立窗口**：入口有 App 菜单「设置…」、⌘,、侧栏按钮、「检查地址」（先 `SettingsTab.upload.select()` 再 `openSettings()`）。
   录音 tab 里给「录音时显示悬浮气泡」预留了位置（feature/mac-bubble）。
+- **麦克风检查（设置 › 录音）**：页可见且没在录音时 `app.mic` 才存在（`.task(id: app.live == nil)` 开、`onDisappear` 关；
+  离开 tab / 关窗口 / 开始正式录音都会释放，`beginRecording` 第一行也先 `monitorMic(false)`），绝不与录音抢设备。
+  测试录音不另开采集，从监听流里截 ≤ 5 s；只写临时 WAV 供回放，不进历史、不上传；识别走 `registry.engine()`（引擎无关）。
+  设备选择用下拉菜单（Picker .menu，系统打勾当前项；存下的设备拔掉时显示「默认麦克风」）；`chooseMic` 录音中切 LiveSession、否则切监听，**换成功才写偏好**。
+  电平 `AudioLevel.of` 是 -60…0 dBFS → 0…1（环境声也看得见起伏）。日志 `[AXMic] monitor start|stop` / `switch … → ok|failed` /
+  `inputs …` / `test 4.6s → N chars`（只记字数不记内容）。
 - **NSStatusItem.isVisible 只在变化时赋值**：它会自动写 UserDefaults，无条件赋值会经 didChangeNotification 无限递归。
 - **快速录音只多一个标志**：`LiveSession.copyWhenDone` → `WorkState.copyWhenDone` → `finish` 末尾复制。不要另起识别 / 保存路径。
 - **实时链路的性能依据**（M4 Max + Cohere Nano，`CohereLiveIntegrationTests` 实测）：一轮识别 p50 ≈ 0.15–0.19 s、
@@ -111,3 +123,4 @@ AXMacUI/
   且选中 / 启动即后台预加载：App 内首轮 tick 实测 3.05 s → 0.08 s。
 - **测试**：`CohereLiveIntegrationTests` 用真实 Nano 跑 zh / zh×9 / jfk×6（> 60 s，跨 35 s 块），断言定稿只增不改、
   时间不重叠、整理全文 == 离线转写、实时全文与之 CER ≤ 15%；权重取 `AX_COHERE_ROOT` ▸ App 沙盒，缺失即跳过。
+  `MicCheck/MicCheckTests`：电平 dB 映射 · 聚合设备过滤 · MicTest 状态机 · 监听（文件回放 + 假识别）· 换设备失败退回。

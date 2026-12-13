@@ -75,26 +75,17 @@ private struct GeneralTab: View {
     private var whisper: Bool { app.registry.selected?.runtime != .mlx }
 }
 
-// ─── 录音：麦克风 · 菜单栏 ──────────────────────────────────────────
+// ─── 录音：麦克风（实时电平 · 测试，见 MicSection）· 菜单栏 ─────────────
 
 private struct RecordingTab: View {
-    @AppStorage(Prefs.micDevice) private var mic = ""
     @AppStorage(Prefs.menuBarIcon) private var icon = true
     @AppStorage(Prefs.recordingBubble) private var bubble = true
     @AppStorage(Prefs.quickCombo) private var quick = KeyCombo.quickDefault.encoded
 
     var body: some View {
         SettingsPage {
-            SettingsTitle(text: L("Microphone"))
-            SettingsGroup {
-                SettingsRow(title: L("Input device"), last: true) {
-                    Picker("", selection: $mic) {
-                        Text(L("Default microphone")).tag("")
-                        ForEach(AudioDevices.inputs()) { Text($0.name).tag($0.uid) }
-                    }
-                    .labelsHidden().fixedSize()
-                }
-            }
+            MicSection()
+            MicTestSection()
             SettingsTitle(text: L("While recording"))
             SettingsGroup {
                 SettingsRow(title: L("Show menu bar icon"), note: L("Quick record from the menu bar, even with the window closed")) {
