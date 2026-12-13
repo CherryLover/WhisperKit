@@ -43,7 +43,9 @@ AXMacUI/
 │   ├── DemoAuto.swift       DEBUG 端到端自动化：-AXAutoModel / -AXAutoFile / -AXAutoLive / -AXAutoQuick / -AXOpenSheet
 │   └── DemoData.swift       演示态样例数据
 ├── Views/
-│   ├── Theme.swift          颜色、按钮样式、进度条、页头
+│   ├── Theme.swift          颜色、按钮样式（带按压 / 悬停）、进度条（宽度平滑）、页头
+│   ├── Motion.swift         动效唯一出处：曲线（spring / snappy / bouncy / fade）· MotionTransition（page / item / row / rise）·
+│   │                        AXPressStyle（axPress / axPressDark / axIcon / axRecord）· .motion / .rollingNumber / .morph
 │   ├── Sidebar/             SidebarView（搜索 + 新录音 · 历史分组 · 模型芯片 · 设置）+ QueueSection（转写队列）
 │   │                        NewRecordingButton 也用在结果页 / 进度页页头
 │   ├── Screens/             01 Onboarding · 02 Home · 03 Recording · 04 Working ·
@@ -83,6 +85,12 @@ AXMacUI/
   失败项留在侧栏队列里（✕ 清除），不阻塞后面的文件；只剩它一个时进度页显示错误卡片。
 - **保留原始音频**（`ax.keepAudio`，默认开）：关闭后不写 audio.wav；自动上传用内存里的采样照常发音频；
   之后的重试 / 再上传只能发文本，音频通道明确记为「未保留原始音频」失败，不发空 WAV。
+- **动效只走 Motion.swift**：视图里不写 `.animation(` / `withAnimation` / 魔法时长，一律 `.motion(value:)`、
+  `.transition(MotionTransition.x)`、`.rollingNumber(_)`、`.morph(Morphs.x)`、`.buttonStyle(.axIcon …)`；
+  它们读 `accessibilityReduceMotion` 自动退化（无位移 / 缩放 / 形变，只剩 0.18 s 淡入淡出）。AppStore 不碰动画，测试不受影响。
+  主区域按 `DetailView.Page` 换页（新页 0.98 + 8pt 浮入，旧页 0.12 s 淡出）；形变命名空间经 `\.morphSpace` 下发：
+  主区域（首页录音键 ⇄ 录音页红点）、侧栏（选中白底滑动）、结果页（播放黄底滑动），同一命名空间内同一 id 至多一处在场。
+  DEBUG `-AXMotionScale 6` 把全部动效放慢 6 倍，用于截过渡中间帧。
 - **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|queue|menubar|menubar-idle|menubar-done|bubble`
   用临时目录渲染样例数据（settings = 启动后打开设置窗口，停在上次的 tab）（menubar* 自动弹出菜单栏面板；bubble 显示悬浮气泡，其他演示态不显示气泡；`-AXDemoAppearance dark|light` 强制外观，见 Demo.swift）；以下 -AXAuto* 见 DemoAuto.swift：`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
   日志 `[AXAuto] record …` 每条记录一行；

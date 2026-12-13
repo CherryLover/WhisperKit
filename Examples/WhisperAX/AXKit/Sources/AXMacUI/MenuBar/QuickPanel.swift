@@ -24,6 +24,8 @@ struct QuickPanel: View {
             case .copied(let text): QuickCopied(empty: text.isEmpty)
             }
         }
+        .transition(.opacity)                // 面板尺寸由 NSPopover 自己平滑；内容只交叉淡化
+        .motion(Motion.snappy, value: app.quickStep)
         .frame(width: 360)
         .background(Color.white)            // 盖住 popover 的半透明材质，与设计稿白底一致
         .foregroundStyle(Theme.ink)
@@ -43,6 +45,7 @@ private struct QuickHeader: View {
             Text(L("Quick recording")).font(.system(size: 13, weight: .semibold))
             if let clock {
                 Text(clock).font(.system(size: 13).monospacedDigit()).foregroundStyle(Theme.secondary)
+                    .rollingNumber(clock)
             }
             Spacer()
             Text(app.registry.selected?.displayName ?? L("No model"))
@@ -98,6 +101,8 @@ private struct QuickLive: View {
             .lineLimit(6).truncationMode(.head)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
+            .contentTransition(.interpolate)    // 定稿时灰字转黑
+            .motion(value: t.confirmed.count)
     }
 
     private var hint: String {
@@ -127,12 +132,15 @@ private struct QuickFinishing: View {
 
 private struct QuickCopied: View {
     let empty: Bool
+    @State private var appeared = false
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: empty ? "exclamationmark.circle" : "checkmark")
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(empty ? Color(hex: 0xF2B8B5) : Color(hex: 0x7BD88F))
+                .symbolEffect(.bounce, value: appeared)
+                .onAppear { appeared = true }
             Text(empty ? L("No speech detected — nothing copied") : L("Copied to clipboard · also saved to history"))
                 .font(.system(size: 13))
             Spacer(minLength: 0)

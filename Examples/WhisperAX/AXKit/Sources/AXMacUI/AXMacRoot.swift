@@ -124,17 +124,47 @@ struct AXMacRoot: View {
 
 // ─── 主区域路由 ────────────────────────────────────────────────────
 
+/// 换页统一走 MotionTransition.page：新页从 0.98 浮上来，旧页只淡出。
+/// 以 Page 为身份：换一条记录也算换页；首页录音键与录音页红点共用 morphSpace 做形变。
 struct DetailView: View {
     @Environment(AppStore.self) private var app
+    @Namespace private var space
 
     var body: some View {
-        switch app.route {
-        case .home where app.needsOnboarding: OnboardingView()
+        let page = Page(app)
+        ZStack {
+            content(page)
+                .id(page)
+                .transition(MotionTransition.page)
+        }
+        .environment(\.morphSpace, space)
+        .motion(value: page)
+    }
+
+    @ViewBuilder private func content(_ page: Page) -> some View {
+        switch page {
+        case .onboarding: OnboardingView()
         case .home: HomeView()
         case .recording: RecordingView()
         case .working: WorkingView()
         case .micDenied: MicDeniedView()
         case .record: ResultView()
+        }
+    }
+
+    /// 主区域此刻是哪一页（route + 是否需要引导，拍平成一个可比较的值）。
+    enum Page: Hashable {
+        case onboarding, home, recording, working, micDenied
+        case record(UUID)
+
+        @MainActor init(_ app: AppStore) {
+            switch app.route {
+            case .home: self = app.needsOnboarding ? .onboarding : .home
+            case .recording: self = .recording
+            case .working: self = .working
+            case .micDenied: self = .micDenied
+            case .record(let id): self = .record(id)
+            }
         }
     }
 }

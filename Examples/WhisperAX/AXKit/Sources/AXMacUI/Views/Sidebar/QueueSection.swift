@@ -19,6 +19,7 @@ struct QueueSection: View {
             QueueRow(item: item, fraction: app.work?.itemID == item.id ? app.work?.fraction ?? 0 : 0) {
                 app.cancel(item.id)
             }
+            .transition(MotionTransition.row)
         }
     }
 }
@@ -32,18 +33,21 @@ private struct QueueRow: View {
         RowShell(selected: item.status == .running) {
             HStack(spacing: 6) {
                 Image(systemName: icon).font(.system(size: 9, weight: .bold)).foregroundStyle(tint)
+                    .contentTransition(.symbolEffect(.replace))
                 Text(item.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 4)
                 Button(action: onCancel) {
                     Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
                         .frame(width: 18, height: 18).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).foregroundStyle(Theme.secondary)
+                .buttonStyle(.axIcon).foregroundStyle(Theme.secondary)
                 .help(isFailed ? L("Remove") : L("Cancel"))
             }
-            Text(detail).font(.system(size: 11)).lineLimit(1)
+            Text(detail).font(.system(size: 11).monospacedDigit()).lineLimit(1)
                 .foregroundStyle(isFailed ? Theme.error : Theme.secondary)
+                .rollingNumber(detail)
         }
+        .motion(Motion.snappy, value: item.status)
     }
 
     private var isFailed: Bool { if case .failed = item.status { true } else { false } }

@@ -133,6 +133,7 @@ private struct UploadTab: View {
                 SettingsNote(text: line.text, color: line.ok ? Theme.green : Theme.error)
             }
         }
+        .motion(Motion.snappy, value: lastUpload?.text)
     }
 
     /// 最近一次上传结果（取最新一条带上传记录的历史）。

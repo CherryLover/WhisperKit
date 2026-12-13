@@ -24,7 +24,7 @@ struct HomeView: View {
             HStack(spacing: 4) {
                 Text(L("Or drop audio or video files here ·"))
                 Button(L("Choose file")) { app.chooseFile() }
-                    .buttonStyle(.plain).underline().foregroundStyle(Theme.ink)
+                    .buttonStyle(AXPressStyle(lift: 0, scale: 1)).underline().foregroundStyle(Theme.ink)
             }
             .font(.system(size: 13)).foregroundStyle(Theme.secondary)
             HStack(spacing: 20) {
@@ -38,7 +38,7 @@ struct HomeView: View {
     }
 }
 
-/// 96pt 红色圆形录音键。
+/// 96pt 红色圆形录音键：悬停微放大、按下回弹；红圆进入录音页时收成底栏的红点（morph）。
 struct RecordButton: View {
     let action: () -> Void
 
@@ -48,10 +48,10 @@ struct RecordButton: View {
                 .font(.system(size: 34, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: 96, height: 96)
-                .background(Theme.red, in: Circle())
+                .background { Circle().fill(Theme.red).morph(Morphs.recordLight) }
                 .shadow(color: Theme.red.opacity(0.28), radius: 10, y: 6)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.axRecord)
         .help(L("Start recording"))
     }
 }

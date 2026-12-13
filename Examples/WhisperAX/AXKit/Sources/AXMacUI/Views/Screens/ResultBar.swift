@@ -18,6 +18,7 @@ struct ResultBar: View {
         VStack(spacing: 0) {
             if let report = record.upload, report.failed, !app.uploading.contains(record.id) {
                 UploadFailureBanner(record: record, report: report)
+                    .transition(MotionTransition.rise)
             }
             HStack(spacing: 14) {
                 PlayerControls(playback: playback)
@@ -25,7 +26,7 @@ struct ResultBar: View {
                 Button(L("Export…")) { exporting.toggle() }
                     .buttonStyle(AXButtonStyle(kind: .secondary, height: 38))
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(exporting ? Theme.ink : .clear))
-                Button(copied ? L("Copied") : L("Copy all")) { copy() }
+                Button(action: copy) { CopyLabel(copied: copied) }
                     .buttonStyle(AXButtonStyle(kind: .primary, height: 38))
                     .keyboardShortcut("c", modifiers: [.command, .shift])
             }
@@ -34,6 +35,15 @@ struct ResultBar: View {
             .background(Color.white)
             .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
         }
+        .motion(value: uploadPhase)
+        .motion(Motion.snappy, value: copied)
+    }
+
+    /// 上传相关的可见状态：上传中 / 成功 / 失败 / 无。
+    private var uploadPhase: Int {
+        if app.uploading.contains(record.id) { return 1 }
+        guard let report = record.upload else { return 0 }
+        return report.failed ? 3 : 2
     }
 
     private func copy() {
@@ -41,6 +51,21 @@ struct ResultBar: View {
         NSPasteboard.general.setString(record.text, forType: .string)
         copied = true
         Task { try? await Task.sleep(for: .seconds(1.5)); copied = false }
+    }
+}
+
+/// 「复制全文」⇄「✓ 已复制」：对勾长出来，文字交叉淡化。
+private struct CopyLabel: View {
+    let copied: Bool
+
+    var body: some View {
+        HStack(spacing: 5) {
+            if copied {
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
+                    .transition(MotionTransition.item)
+            }
+            Text(copied ? L("Copied") : L("Copy all")).contentTransition(.opacity)
+        }
     }
 }
 
@@ -54,12 +79,15 @@ private struct PlayerControls: View {
         let duration = max(playback?.duration ?? 0, 0.01)
         Button { playback?.toggle() } label: {
             Image(systemName: playback?.isPlaying == true ? "pause.fill" : "play.fill")
+                .contentTransition(.symbolEffect(.replace))
                 .font(.system(size: 13)).frame(width: 40, height: 40)
                 .background(Theme.chip, in: Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AXPressStyle(scale: 0.92))
+        .motion(Motion.snappy, value: playback?.isPlaying == true)
         .disabled(playback?.canPlay != true)
         Text(Format.clock(time)).font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.secondary)
+            .rollingNumber(Format.clock(time))
         Scrubber(fraction: time / duration) { playback?.seek($0 * duration, autoplay: false) }
         Text(Format.clock(duration)).font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.secondary)
     }
@@ -99,9 +127,11 @@ private struct UploadStatus: View {
                 Text(L("Uploading…"))
             }
             .font(.system(size: 12)).foregroundStyle(Theme.secondary)
+            .transition(.opacity)
         } else if let report = record.upload, !report.failed {
             Label(L("Uploaded"), systemImage: "checkmark")
                 .font(.system(size: 12)).foregroundStyle(Theme.green).fixedSize()
+                .transition(MotionTransition.item)
         }
     }
 }

@@ -50,11 +50,27 @@ struct DownloadAction<Installed: View>: View {
     @ViewBuilder var installed: Installed
 
     var body: some View {
-        switch app.registry.state(model.id) {
-        case .notInstalled: downloadButton
-        case .downloading(let fraction): progress(fraction)
-        case .failed(let message): failure(message)
-        case .installed: installed
+        Group {
+            switch state {
+            case .notInstalled: downloadButton
+            case .downloading(let fraction): progress(fraction)
+            case .failed(let message): failure(message)
+            case .installed: installed
+            }
+        }
+        .transition(MotionTransition.item)
+        .motion(value: phase)
+    }
+
+    private var state: InstallState { app.registry.state(model.id) }
+
+    /// 只在换形态时过渡；下载中的百分比走进度条与数字自身的动画。
+    private var phase: Int {
+        switch state {
+        case .notInstalled: 0
+        case .downloading: 1
+        case .failed: 2
+        case .installed: 3
         }
     }
 
@@ -68,7 +84,8 @@ struct DownloadAction<Installed: View>: View {
         VStack(alignment: compact ? .trailing : .leading, spacing: 6) {
             if !compact { ProgressTrack(fraction: fraction) }
             HStack {
-                Text(L("Downloading %d%%", Int(fraction * 100))).font(.system(size: 12, weight: .semibold))
+                Text(L("Downloading %d%%", Int(fraction * 100))).font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    .rollingNumber(Int(fraction * 100))
                 if !compact { Spacer() }
                 Button(L("Cancel")) { app.registry.cancel(model.id) }.buttonStyle(.axLink).font(.system(size: 12))
             }

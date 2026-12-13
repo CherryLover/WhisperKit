@@ -21,12 +21,15 @@ struct WorkingView: View {
                     if app.queue.waitingCount > 0 {
                         Text(L("%lld more in queue", app.queue.waitingCount))
                             .font(.system(size: 12)).foregroundStyle(Theme.secondary)
+                            .rollingNumber(app.queue.waitingCount)
+                            .transition(.opacity)
                     }
                     NewRecordingButton(labeled: true)
                 }
                 ProgressCard(work: work).padding(.horizontal, 40).padding(.top, 20)
                 SegmentPreview(work: work)
             }
+            .motion(value: app.queue.waitingCount)
         }
     }
 }
@@ -40,11 +43,16 @@ private struct ProgressCard: View {
             Image(systemName: work.kind == .finalize ? "waveform" : "music.note")
                 .font(.system(size: 18)).frame(width: 40, height: 40)
                 .background(Theme.chip, in: RoundedRectangle(cornerRadius: 10))
-            if let error = work.error { failure(error) } else { progress }
+            if let error = work.error {
+                failure(error).transition(MotionTransition.item)
+            } else {
+                progress.transition(.opacity)
+            }
         }
         .padding(.horizontal, 18).padding(.vertical, 16)
         .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(hex: 0xE4E4E0)))
+        .motion(value: work.error)
     }
 
     private var progress: some View {
@@ -52,6 +60,8 @@ private struct ProgressCard: View {
             VStack(spacing: 8) {
                 HStack {
                     Text(verbatim: "\(stage) · \(Int(work.fraction * 100))%").fontWeight(.semibold)
+                        .monospacedDigit()
+                        .rollingNumber(Int(work.fraction * 100))
                     Spacer()
                     Text(detail).foregroundStyle(Theme.secondary)
                 }
@@ -94,6 +104,7 @@ private struct SegmentPreview: View {
             ScrollView {
                 content.id("content")
             }
+            .motion(value: work.segments.count)
             .onChange(of: work.segments.count) { proxy.scrollTo("content", anchor: .bottom) }
         }
     }
@@ -105,8 +116,9 @@ private struct SegmentPreview: View {
             ForEach(Array(work.segments.enumerated()), id: \.offset) { i, segment in
                 TimedLine(time: segment.start, text: segment.text)
                     .opacity(i == work.segments.count - 1 ? 0.55 : 1)
+                    .transition(MotionTransition.rise)
             }
-            if work.error == nil { skeleton }
+            if work.error == nil { skeleton.transition(.opacity) }
         }
         .padding(.horizontal, 64).padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)

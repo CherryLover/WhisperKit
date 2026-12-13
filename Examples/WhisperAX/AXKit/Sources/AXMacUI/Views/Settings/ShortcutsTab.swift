@@ -39,6 +39,7 @@ struct ShortcutsTab: View {
             }
             SettingsNote(text: L("Shortcuts inside WhisperAX can't be changed yet."))
         }
+        .motion(Motion.snappy, value: message)
     }
 
     /// 录制时的冲突优先；否则看当前组合有没有注册成功。
@@ -62,16 +63,19 @@ private struct ShortcutRecorder: View {
             Button(action: toggle) {
                 KeyCap(text: label, active: capturing, minWidth: 120)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.axPress)
             .focusEffectDisabled()
             .help(L("Click, then press the new shortcut. Esc cancels."))
             if !capturing, combo != nil {
                 IconButton(systemName: "xmark.circle.fill", help: L("Clear")) { stored = "" }
+                    .transition(MotionTransition.item)
             }
             if !capturing, stored != KeyCombo.quickDefault.encoded {
                 IconButton(systemName: "arrow.uturn.backward", help: L("Restore default")) { restore() }
+                    .transition(MotionTransition.item)
             }
         }
+        .motion(Motion.snappy, value: "\(capturing)\(stored)")
         .onDisappear(perform: stop)
     }
 

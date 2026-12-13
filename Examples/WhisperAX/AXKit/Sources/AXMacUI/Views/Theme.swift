@@ -58,8 +58,18 @@ struct AXButtonStyle: ButtonStyle {
             .background(background, in: RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(kind == .secondary ? Theme.control : .clear))
             .underline(kind == .link)
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .opacity(kind == .link && configuration.isPressed ? 0.6 : 1)
             .contentShape(Rectangle())
+            .modifier(Pressable(pressed: configuration.isPressed, lift: lift, scale: kind == .link ? 1 : Motion.pressScale))
+    }
+
+    /// 悬停亮度：深底提亮、白底压暗、链接不变。
+    private var lift: Double {
+        switch kind {
+        case .primary, .danger: 0.1
+        case .secondary: -0.03
+        case .link: 0
+        }
     }
 
     private var foreground: Color {
@@ -89,7 +99,7 @@ extension ButtonStyle where Self == AXButtonStyle {
 
 // ─── 小部件 ────────────────────────────────────────────────────────
 
-/// 细进度条（下载、转写）。
+/// 细进度条（下载、转写）：宽度变化统一用 Motion.progress 平滑推进。
 struct ProgressTrack: View {
     var fraction: Double
     var tint: Color = Theme.ink
@@ -103,6 +113,7 @@ struct ProgressTrack: View {
                 }
         }
         .frame(height: height)
+        .motion(Motion.progress, value: fraction)
     }
 }
 
