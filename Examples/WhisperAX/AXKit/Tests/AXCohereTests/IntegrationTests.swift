@@ -21,10 +21,10 @@ final class IntegrationTests: XCTestCase {
         let tolerance: Double
     }
 
-    static func cases(prefix: String) -> [Case] {
+    static func cases(prefix: String) throws -> [Case] {
         let ref = Fixtures.reference.transcripts.mapValues(\.text)
         let jfk = Fixtures.repoAudio("jfk.wav")
-        let zh = Fixtures.resource("zh_tingting.wav")
+        let zh = try Fixtures.resource("zh_tingting.wav")
         let ted = Fixtures.repoAudio("ted_60.m4a")
         return [
             Case(name: "jfk:en", audio: jfk, language: "en", expected: "en", reference: ref[prefix + "jfk:en"]!, tolerance: 0.01),
@@ -36,11 +36,11 @@ final class IntegrationTests: XCTestCase {
     }
 
     func testNanoMatchesPythonReference() async throws {
-        try await run("cohere-transcribe-2-nano", cases: Self.cases(prefix: ""))
+        try await run("cohere-transcribe-2-nano", cases: try Self.cases(prefix: ""))
     }
 
     func testLargeMatchesPythonReference() async throws {
-        try await run("cohere-transcribe-2", cases: Self.cases(prefix: "large/"))
+        try await run("cohere-transcribe-2", cases: try Self.cases(prefix: "large/"))
     }
 
     // ─── 公共流程 ───────────────────────────────────────────────────

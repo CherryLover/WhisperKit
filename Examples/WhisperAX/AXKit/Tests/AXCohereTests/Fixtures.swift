@@ -40,8 +40,12 @@ struct Reference: Decodable {
 }
 
 enum Fixtures {
-    static func resource(_ name: String) -> URL {
-        Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Resources")!
+    /// 测试包内资源；缺文件（例如被 .gitignore 挡掉的音频）时跳过用例，而不是崩溃。
+    static func resource(_ name: String) throws -> URL {
+        guard let url = Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Resources") else {
+            throw XCTSkip("missing test resource Resources/\(name)")
+        }
+        return url
     }
 
     static let reference: Reference = {
