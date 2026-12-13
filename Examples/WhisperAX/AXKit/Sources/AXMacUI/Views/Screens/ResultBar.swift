@@ -108,6 +108,7 @@ private struct UploadStatus: View {
 
 private struct UploadFailureBanner: View {
     @Environment(AppStore.self) private var app
+    @Environment(\.openSettings) private var openSettings
     let record: Record
     let report: UploadReport
 
@@ -120,7 +121,7 @@ private struct UploadFailureBanner: View {
             }
             Spacer()
             Button(L("Retry")) { app.upload(record.id) }.buttonStyle(AXButtonStyle(kind: .danger, height: 30))
-            Button(L("Check address")) { app.sheet = .settings }
+            Button(L("Check address")) { SettingsTab.upload.select(); openSettings() }
                 .buttonStyle(AXButtonStyle(kind: .secondary, height: 30))
         }
         .foregroundStyle(Theme.errorInk)

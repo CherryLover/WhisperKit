@@ -22,6 +22,7 @@ struct WorkingView: View {
                         Text(L("%lld more in queue", app.queue.waitingCount))
                             .font(.system(size: 12)).foregroundStyle(Theme.secondary)
                     }
+                    NewRecordingButton(labeled: true)
                 }
                 ProgressCard(work: work).padding(.horizontal, 40).padding(.top, 20)
                 SegmentPreview(work: work)

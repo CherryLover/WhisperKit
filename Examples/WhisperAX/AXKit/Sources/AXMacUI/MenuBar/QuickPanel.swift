@@ -73,6 +73,7 @@ private struct QuickFooter<Trailing: View>: View {
 
 private struct QuickLive: View {
     @Environment(AppStore.self) private var app
+    @AppStorage(Prefs.quickCombo) private var quick = KeyCombo.quickDefault.encoded
     let session: LiveSession
 
     var body: some View {
@@ -100,7 +101,8 @@ private struct QuickLive: View {
     }
 
     private var hint: String {
-        session.copyWhenDone ? L("Press ⌥ Space again to finish · Esc to discard") : L("Recording from the main window")
+        guard session.copyWhenDone else { return L("Recording from the main window") }
+        return KeyCombo.stored(quick).map { L("Press %@ again to finish · Esc to discard", $0.display) } ?? L("Esc to discard")
     }
 }
 
@@ -145,13 +147,13 @@ private struct QuickCopied: View {
 
 private struct QuickIdle: View {
     @Environment(AppStore.self) private var app
+    @AppStorage(Prefs.quickCombo) private var quick = KeyCombo.quickDefault.encoded
     var openMain: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             QuickHeader()
-            Text(ready ? L("Press ⌥ Space in any app to start talking. Press it again to finish — the text lands on your clipboard, ready for ⌘V.")
-                       : L("No model yet. Open WhisperAX to download one."))
+            Text(ready ? intro : L("No model yet. Open WhisperAX to download one."))
                 .font(.system(size: 13)).lineSpacing(4).foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 16).padding(.bottom, 14)
@@ -166,4 +168,12 @@ private struct QuickIdle: View {
     }
 
     private var ready: Bool { app.registry.selected != nil }
+
+    /// 快捷键可在设置里改 / 清除，说明文字跟着走。
+    private var intro: String {
+        guard let combo = KeyCombo.stored(quick) else {
+            return L("Click Start recording to talk. When you finish, the text lands on your clipboard, ready for ⌘V.")
+        }
+        return L("Press %@ in any app to start talking. Press it again to finish — the text lands on your clipboard, ready for ⌘V.", combo.display)
+    }
 }

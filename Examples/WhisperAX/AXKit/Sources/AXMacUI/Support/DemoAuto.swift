@@ -13,7 +13,7 @@ import Foundation
 // │   -AXAutoQuick <路径>  同上，但走快速录音（⌥Space 同一路径）：         │
 // │                        录音 → 识别 → 历史 → 上传 → 剪贴板             │
 // │       两者的音频来源都是 FileAudioSource，与麦克风同一条实时链路       │
-// │   -AXOpenSheet models|settings   启动后直接打开某个表单              │
+// │   -AXOpenSheet models|settings   启动后打开模型表单 / 设置窗口        │
 // │                                                                  │
 // │ 每一步打 [AXAuto] 日志；Release 里参数恒为空，run 什么也不做。          │
 // └──────────────────────────────────────────────────────────────────┘

@@ -11,7 +11,9 @@ import SwiftUI
 // │                                                                  │
 // │   AppStore 变化 ──► sync：图标（录音中变红）· Esc · 「已复制」2 秒后收起 │
 // │                     快速录音真正开始时面板被收起了 ──► 再弹一次       │
-// │   UserDefaults 变化 ──► applyPrefs：图标显隐 · ⌥Space 开关          │
+// │   UserDefaults 变化 ──► applyPrefs：图标显隐 · 快捷键重注册           │
+// │   设置里录制新快捷键时（app.capturingShortcut）暂时让出全局热键        │
+// │   注册结果写回 app.quickKeyFailed，设置页就地提示                    │
 // │                                                                  │
 // │ 由 App 级的 AppStore 驱动，主窗口关掉之后依然可用。                   │
 // └──────────────────────────────────────────────────────────────────┘
@@ -24,6 +26,8 @@ final class MenuBarController {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
     private var toggleKey: HotKey?
+    /// 当前想要注册的组合（nil = 不注册）；与偏好相同就不重复注册。
+    private var toggleCombo: KeyCombo?
     private var cancelKey: HotKey?
     private var dismiss: Task<Void, Never>?
     private var prefsObserver: NSObjectProtocol?
@@ -72,12 +76,21 @@ final class MenuBarController {
     // ─── 偏好 ──────────────────────────────────────────────────────
 
     private func applyPrefs() {
-        let defaults = UserDefaults.standard
-        item.isVisible = defaults.bool(forKey: Prefs.menuBarIcon)
-        let wantsKey = defaults.bool(forKey: Prefs.quickHotKey)
-        guard wantsKey != (toggleKey != nil) else { return }
+        // 只在真的变了才设：NSStatusItem 会把可见性自动存进 UserDefaults，
+        // 无条件赋值 ─► didChangeNotification ─► 又回到这里，关掉图标时无限递归崩溃。
+        let visible = UserDefaults.standard.bool(forKey: Prefs.menuBarIcon)
+        if item.isVisible != visible { item.isVisible = visible }
+        applyQuickKey()
+    }
+
+    /// 偏好里的组合变了（或录制开始 / 结束）就先注销旧的再注册新的。
+    private func applyQuickKey() {
+        let wanted = app.capturingShortcut ? nil : Prefs.quickKey
+        guard wanted != toggleCombo else { return }
         toggleKey?.unregister()
-        toggleKey = wantsKey ? HotKey(HotKey.optionSpace) { [weak self] in self?.quickToggle() } : nil
+        toggleCombo = wanted
+        toggleKey = wanted.map { HotKey($0) { [weak self] in self?.quickToggle() } }
+        app.quickKeyFailed = toggleKey.map { !$0.isRegistered } ?? false
     }
 
     // ─── 跟随 AppStore ─────────────────────────────────────────────
@@ -90,6 +103,7 @@ final class MenuBarController {
 
     private func sync() {
         item.button?.image = app.live == nil ? Self.idleIcon : Self.recordingIcon
+        applyQuickKey()
         setQuickLive(app.live?.copyWhenDone == true)
         // 演示态要截图，「已复制」不自动收起
         if app.quickCopied != nil, dismiss == nil, Demo.state == nil { scheduleDismiss() }
@@ -101,7 +115,7 @@ final class MenuBarController {
     private func setQuickLive(_ on: Bool) {
         guard on != (cancelKey != nil) else { return }
         cancelKey?.unregister()
-        cancelKey = on ? HotKey(HotKey.escape) { [weak self] in self?.app.cancelQuick() } : nil
+        cancelKey = on ? HotKey(.escape) { [weak self] in self?.app.cancelQuick() } : nil
         if on { Task { @MainActor [weak self] in self?.showPanel() } }
     }
 

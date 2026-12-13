@@ -86,6 +86,23 @@
         }
       }
     },
+    "Already used by WhisperAX: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already used by WhisperAX: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已被 WhisperAX 占用：%@"
+          }
+        }
+      }
+    },
     "Also translate to English": {
       "extractionState": "manual",
       "localizations": {
@@ -188,6 +205,23 @@
         }
       }
     },
+    "Available when the current recording or transcription finishes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available when the current recording or transcription finishes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前录音或转写结束后可用"
+          }
+        }
+      }
+    },
     "Back": {
       "extractionState": "manual",
       "localizations": {
@@ -273,6 +307,40 @@
         }
       }
     },
+    "Clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
+        }
+      }
+    },
+    "Click Start recording to talk. When you finish, the text lands on your clipboard, ready for ⌘V.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click Start recording to talk. When you finish, the text lands on your clipboard, ready for ⌘V."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「开始录音」说话，结束后文字会进入剪贴板，直接 ⌘V 粘贴。"
+          }
+        }
+      }
+    },
     "Click to start recording": {
       "extractionState": "manual",
       "localizations": {
@@ -286,6 +354,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "点击开始录音"
+          }
+        }
+      }
+    },
+    "Click, then press the new shortcut. Esc cancels.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click, then press the new shortcut. Esc cancels."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点一下，然后按下新的快捷键；Esc 取消。"
           }
         }
       }
@@ -371,6 +456,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "复制全文"
+          }
+        }
+      }
+    },
+    "Couldn't register %@ — another app may be using it": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't register %@ — another app may be using it"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法注册 %@，可能已被其他 App 占用"
           }
         }
       }
@@ -562,6 +664,23 @@
         }
       }
     },
+    "Esc to discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc to discard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc 放弃"
+          }
+        }
+      }
+    },
     "Export as": {
       "extractionState": "manual",
       "localizations": {
@@ -698,6 +817,40 @@
         }
       }
     },
+    "General": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用"
+          }
+        }
+      }
+    },
+    "Global": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Global"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全局"
+          }
+        }
+      }
+    },
     "High accuracy, 99 languages, stable on Chinese": {
       "extractionState": "manual",
       "localizations": {
@@ -728,6 +881,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "精度最高，建议 Mac 使用。"
+          }
+        }
+      }
+    },
+    "In WhisperAX": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In WhisperAX"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhisperAX 内"
           }
         }
       }
@@ -796,6 +966,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "包含时间戳"
+          }
+        }
+      }
+    },
+    "Input device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入设备"
           }
         }
       }
@@ -970,19 +1157,19 @@
         }
       }
     },
-    "Menu bar": {
+    "Microphone": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menu bar"
+            "value": "Microphone"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "菜单栏"
+            "value": "麦克风"
           }
         }
       }
@@ -1293,6 +1480,23 @@
         }
       }
     },
+    "Not set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未设置"
+          }
+        }
+      }
+    },
     "Open System Settings": {
       "extractionState": "manual",
       "localizations": {
@@ -1480,36 +1684,53 @@
         }
       }
     },
-    "Press ⌥ Space again to finish · Esc to discard": {
+    "Press %@ again to finish · Esc to discard": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Press ⌥ Space again to finish · Esc to discard"
+            "value": "Press %@ again to finish · Esc to discard"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "再按 ⌥ Space 结束 · Esc 放弃"
+            "value": "再按 %@ 结束 · Esc 放弃"
           }
         }
       }
     },
-    "Press ⌥ Space in any app to start talking. Press it again to finish — the text lands on your clipboard, ready for ⌘V.": {
+    "Press %@ in any app to start talking. Press it again to finish — the text lands on your clipboard, ready for ⌘V.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Press ⌥ Space in any app to start talking. Press it again to finish — the text lands on your clipboard, ready for ⌘V."
+            "value": "Press %@ in any app to start talking. Press it again to finish — the text lands on your clipboard, ready for ⌘V."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在任何 App 里按 ⌥ Space 开始说话，再按一次结束，文字自动进剪贴板，⌘V 就能粘贴。"
+            "value": "在任意 App 中按 %@ 开始说话，再按一次结束，文字会进入剪贴板，直接 ⌘V 粘贴。"
+          }
+        }
+      }
+    },
+    "Press shortcut…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press shortcut…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请按快捷键…"
           }
         }
       }
@@ -1531,19 +1752,53 @@
         }
       }
     },
-    "Quick record with ⌥ Space": {
+    "Quick record": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quick record with ⌥ Space"
+            "value": "Quick record"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用 ⌥ Space 快速录音"
+            "value": "快速录音"
+          }
+        }
+      }
+    },
+    "Quick record from the menu bar, even with the window closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick record from the menu bar, even with the window closed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关掉主窗口也能从菜单栏快速录音"
+          }
+        }
+      }
+    },
+    "Quick record shortcut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick record shortcut"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速录音快捷键"
           }
         }
       }
@@ -1803,6 +2058,40 @@
         }
       }
     },
+    "Reserved by macOS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserved by macOS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该组合已被 macOS 系统占用"
+          }
+        }
+      }
+    },
+    "Restore default": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore default"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复默认"
+          }
+        }
+      }
+    },
     "Resume": {
       "extractionState": "manual",
       "localizations": {
@@ -1922,6 +2211,40 @@
         }
       }
     },
+    "Shortcuts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键"
+          }
+        }
+      }
+    },
+    "Shortcuts inside WhisperAX can't be changed yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts inside WhisperAX can't be changed yet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 内快捷键暂不支持修改。"
+          }
+        }
+      }
+    },
     "Show menu bar icon": {
       "extractionState": "manual",
       "localizations": {
@@ -1990,6 +2313,23 @@
         }
       }
     },
+    "Start / stop recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start / stop recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始 / 停止录音"
+          }
+        }
+      }
+    },
     "Start recording": {
       "extractionState": "manual",
       "localizations": {
@@ -2020,6 +2360,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "停止"
+          }
+        }
+      }
+    },
+    "Storage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储"
           }
         }
       }
@@ -2160,6 +2517,23 @@
         }
       }
     },
+    "This key can't be used": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This key can't be used"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个键不能用作快捷键"
+          }
+        }
+      }
+    },
     "This model isn't available yet — coming soon": {
       "extractionState": "manual",
       "localizations": {
@@ -2292,6 +2666,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "在「系统设置 › 隐私与安全性 › 麦克风」里打开 WhisperAX，回来后直接点录音即可。转写文件不受影响。"
+          }
+        }
+      }
+    },
+    "Upload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传"
           }
         }
       }
@@ -2432,6 +2823,23 @@
         }
       }
     },
+    "Use at least one of ⌘ ⌥ ⌃": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use at least one of ⌘ ⌥ ⌃"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "至少需要包含 ⌘ ⌥ ⌃ 之一"
+          }
+        }
+      }
+    },
     "Use this model": {
       "extractionState": "manual",
       "localizations": {
@@ -2496,6 +2904,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "网页字幕"
+          }
+        }
+      }
+    },
+    "While recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音时"
           }
         }
       }

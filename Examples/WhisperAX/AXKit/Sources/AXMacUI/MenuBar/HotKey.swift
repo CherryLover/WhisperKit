@@ -4,7 +4,8 @@ import Foundation
 // ┌──────────────────────────────────────────────────────────────────┐
 // │ HotKey：全局快捷键（Carbon RegisterEventHotKey）                    │
 // │                                                                  │
-// │   init(key, modifiers) ──► RegisterEventHotKey ──► 系统按 id 回调   │
+// │   init(KeyCombo) ──► RegisterEventHotKey ──► 系统按 id 回调         │
+// │   isRegistered = false：被别的 App 占用（eventHotKeyExistsErr）等   │
 // │   handler（全进程一个）──► actions[id]()                           │
 // │                                                                  │
 // │ 不需要辅助功能权限，沙盒内可用；按键被本 App 独占，直到 unregister。  │
@@ -12,29 +13,36 @@ import Foundation
 
 @MainActor
 final class HotKey {
-    static let optionSpace = (key: UInt32(kVK_Space), modifiers: UInt32(optionKey))
-    static let escape = (key: UInt32(kVK_Escape), modifiers: UInt32(0))
-
     private static var actions: [UInt32: () -> Void] = [:]
     private static var nextID: UInt32 = 0
     private static let signature: OSType = 0x5748_4158 // "WHAX"
 
     private var ref: EventHotKeyRef?
     private let id: UInt32
+    let combo: KeyCombo
+    let isRegistered: Bool
 
-    init(_ combo: (key: UInt32, modifiers: UInt32), action: @escaping () -> Void) {
+    init(_ combo: KeyCombo, action: @escaping () -> Void) {
         _ = Self.installHandler
+        self.combo = combo
         Self.nextID += 1
         id = Self.nextID
         Self.actions[id] = action
+        var ref: EventHotKeyRef?
         let status = RegisterEventHotKey(combo.key, combo.modifiers, EventHotKeyID(signature: Self.signature, id: id),
                                          GetApplicationEventTarget(), 0, &ref)
+        self.ref = ref
         // 被别的 App 占用时（如 ⌥Space 已被其它启动器注册）系统返回 eventHotKeyExistsErr
-        if status != noErr { NSLog("[AXHotKey] register key=%u mods=%u failed: %d", combo.key, combo.modifiers, status) }
+        isRegistered = status == noErr
+        NSLog("[AXHotKey] register %@ (key=%u mods=%u) → %@", combo.display, combo.key, combo.modifiers,
+              isRegistered ? "ok" : "failed \(status)")
     }
 
     func unregister() {
-        if let ref { UnregisterEventHotKey(ref) }
+        if let ref {
+            UnregisterEventHotKey(ref)
+            NSLog("[AXHotKey] unregister %@", combo.display)
+        }
         ref = nil
         Self.actions[id] = nil
     }

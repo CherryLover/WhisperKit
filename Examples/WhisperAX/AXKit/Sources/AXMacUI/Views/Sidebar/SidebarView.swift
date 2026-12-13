@@ -2,7 +2,7 @@ import AXEngine
 import SwiftUI
 
 // ┌──────────────────────────────────────────────────────────────────┐
-// │ SidebarView：搜索 · 历史（今天/昨天/本周/更早）· 模型芯片 · 设置      │
+// │ SidebarView：搜索 + 新录音 · 历史（今天/昨天/本周/更早）· 模型芯片 · 设置 │
 // │ 录音中在最上方多一组「正在进行」；批量转写时多一组「转写队列」。       │
 // └──────────────────────────────────────────────────────────────────┘
 
@@ -12,7 +12,10 @@ struct SidebarView: View {
     var body: some View {
         VStack(spacing: 0) {
             Color.clear.frame(height: 52)          // 红绿灯区域
-            SearchField()
+            HStack(spacing: 6) {
+                SearchField()
+                NewRecordingButton()
+            }
                 .padding(.horizontal, 12)
                 .padding(.bottom, 10)
             ScrollView {
@@ -48,6 +51,47 @@ private struct SearchField: View {
         .padding(.horizontal, 10)
         .frame(height: 32)
         .background(Theme.field, in: RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+// ─── 新录音（侧栏顶部、结果页 / 进度页页头共用）─────────────────────
+
+/// 回到首页准备录音（同 ⌘N）。录音、转写中禁用——那时主区域本来就停在进行中的会话上。
+/// labeled = 页头里带文字的小胶囊；否则是侧栏里的铅笔图标。
+struct NewRecordingButton: View {
+    @Environment(AppStore.self) private var app
+    var labeled = false
+
+    var body: some View {
+        Button { app.newRecording() } label: { label }
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .disabled(!app.canStartNew)
+            .opacity(app.canStartNew ? 1 : 0.4)
+            .help(help)
+            .accessibilityLabel(L("New recording"))
+    }
+
+    @ViewBuilder private var label: some View {
+        if labeled {
+            HStack(spacing: 5) {
+                Image(systemName: "plus").font(.system(size: 11, weight: .semibold))
+                Text(L("New recording"))
+            }
+            .font(.system(size: 12))
+            .padding(.horizontal, 10).frame(height: 30)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.control))
+            .contentShape(Rectangle())
+        } else {
+            Image(systemName: "square.and.pencil").font(.system(size: 14, weight: .medium))
+                .frame(width: 32, height: 32).contentShape(Rectangle())
+        }
+    }
+
+    private var help: String {
+        app.canStartNew ? "\(L("New recording")) (\(AppShortcuts.newRecording.display))"
+                        : L("Available when the current recording or transcription finishes")
     }
 }
 
@@ -101,6 +145,10 @@ private struct RecordRow: View {
             .font(.system(size: 11)).foregroundStyle(Theme.secondary)
         }
         .onTapGesture { app.open(record.id) }
+        // 辅助功能 / 自动化：整行是一个按钮
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { app.open(record.id) }
         .contextMenu {
             Button(L("Rename…")) { draft = record.title; renaming = true }
             Button(L("Delete"), role: .destructive) { app.delete(record.id) }
@@ -146,6 +194,7 @@ struct RowShell<Content: View>: View {
 
 private struct ModelFooter: View {
     @Environment(AppStore.self) private var app
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         HStack(spacing: 8) {
@@ -163,12 +212,13 @@ private struct ModelFooter: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Button { app.sheet = .settings } label: {
+            Button { openSettings() } label: {
                 Image(systemName: "slider.horizontal.3").font(.system(size: 15))
                     .frame(width: 36, height: 36).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .help(L("Settings"))
+            .accessibilityLabel(L("Settings"))
         }
         .padding(12)
         .overlay(alignment: .top) { Rectangle().fill(Theme.border).frame(height: 1) }

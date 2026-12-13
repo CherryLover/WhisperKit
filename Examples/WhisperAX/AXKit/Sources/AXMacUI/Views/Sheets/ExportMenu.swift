@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 
 struct ExportMenu: View {
     @Environment(AppStore.self) private var app
+    @Environment(\.openSettings) private var openSettings
     @AppStorage("ax.exportTimestamps") private var timestamps = true
     let record: Record
     /// 选完一项后关闭浮层。
@@ -39,7 +40,9 @@ struct ExportMenu: View {
 
     /// 没配置上传地址时直接带去设置页，而不是给一个灰按钮。
     private func reupload() {
-        Uploader.Endpoints.current().isEmpty ? (app.sheet = .settings) : app.upload(record.id)
+        guard Uploader.Endpoints.current().isEmpty else { app.upload(record.id); return }
+        SettingsTab.upload.select()
+        openSettings()
     }
 
     /// 没有存档音频时不提供 wav。

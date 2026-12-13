@@ -69,6 +69,7 @@ struct ResultView: View {
                 Image(systemName: "ellipsis")
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: 32)
+            NewRecordingButton(labeled: true)
         }
     }
 
@@ -91,6 +92,7 @@ struct IconButton: View {
         .buttonStyle(.plain)
         .focusEffectDisabled()
         .help(help)
+        .accessibilityLabel(help)
     }
 }
 
