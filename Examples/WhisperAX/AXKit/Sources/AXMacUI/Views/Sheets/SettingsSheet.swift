@@ -60,14 +60,19 @@ private struct RecognitionSection: View {
 private struct MenuBarSection: View {
     @AppStorage(Prefs.menuBarIcon) private var icon = true
     @AppStorage(Prefs.quickHotKey) private var hotKey = true
+    @AppStorage(Prefs.recordingBubble) private var bubble = true
 
     var body: some View {
         SettingsTitle(text: L("Menu bar"))
         SettingsGroup {
             SettingsRow(title: L("Show menu bar icon")) { Toggle("", isOn: $icon).tint(Theme.toggleGreen) }
             SettingsRow(title: L("Quick record with ⌥ Space"),
-                        note: L("From any app; the result is copied to the clipboard"), last: true) {
+                        note: L("From any app; the result is copied to the clipboard")) {
                 Toggle("", isOn: $hotKey).tint(Theme.toggleGreen)
+            }
+            SettingsRow(title: L("Show floating bubble while recording"),
+                        note: L("Waveform and live text at the bottom of the screen, above other apps"), last: true) {
+                Toggle("", isOn: $bubble).tint(Theme.toggleGreen)
             }
         }
     }

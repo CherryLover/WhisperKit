@@ -28,9 +28,12 @@ enum Prefs {
     static let menuBarIcon = "ax.menuBarIcon"      // 显示菜单栏图标
     static let quickHotKey = "ax.quickHotKey"      // ⌥Space 全局快捷键
 
+    // 录音悬浮气泡
+    static let recordingBubble = "ax.recordingBubble"  // 录音时屏幕底部显示气泡
+
     static func register(_ defaults: UserDefaults = .standard) {
         defaults.register(defaults: [showTimestamps: true, keepAudio: true, compute: WhisperTuning.Compute.auto.rawValue,
-                                     menuBarIcon: true, quickHotKey: true])
+                                     menuBarIcon: true, quickHotKey: true, recordingBubble: true])
     }
 
     /// Whisper 引擎的调参，每次 load / transcribe 时现读。

@@ -1922,6 +1922,23 @@
         }
       }
     },
+    "Show floating bubble while recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show floating bubble while recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音时显示悬浮气泡"
+          }
+        }
+      }
+    },
     "Show menu bar icon": {
       "extractionState": "manual",
       "localizations": {
@@ -2479,6 +2496,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "排队中"
+          }
+        }
+      }
+    },
+    "Waveform and live text at the bottom of the screen, above other apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waveform and live text at the bottom of the screen, above other apps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在屏幕底部悬浮显示波纹和实时文字，位于所有窗口之上"
           }
         }
       }

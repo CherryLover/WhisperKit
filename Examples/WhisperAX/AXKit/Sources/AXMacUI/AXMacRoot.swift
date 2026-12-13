@@ -6,7 +6,8 @@ import UniformTypeIdentifiers
 // │ AXMacScene：Mac 端入口（App 只写一行 AXMacScene()）                  │
 // │                                                                  │
 // │   AppStore（App 级，唯一）─┬─► WindowGroup(main) ─► AXMacRoot       │
-// │                           └─► MenuBarController（菜单栏 + ⌥Space）  │
+// │                           ├─► MenuBarController（菜单栏 + ⌥Space）  │
+// │                           └─► BubbleController（录音悬浮气泡）      │
 // │                                                                  │
 // │ AppStore 挂在 Scene 上而不是窗口上：主窗口关掉，菜单栏照样能录。      │
 // └──────────────────────────────────────────────────────────────────┘
@@ -86,6 +87,7 @@ struct AXMacRoot: View {
             }
             existing.map { $0.makeKeyAndOrderFront(nil) } ?? open(id: AXMacScene.mainWindow)
         }
+        BubbleController.install(app)
         await Demo.boot(app)
     }
 
