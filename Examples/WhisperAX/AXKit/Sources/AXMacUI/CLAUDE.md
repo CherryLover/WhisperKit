@@ -67,7 +67,7 @@ AXMacUI/
 │   ├── Sheets/              ModelPicker · 06 ExportMenu（popover）
 │   ├── Settings/            设置窗口（SwiftUI Settings scene，⌘,）：SettingsView（通用 · 录音 · 上传 · 高级）·
 │   │                        ShortcutsTab（快捷键 + 按键录制控件）· SettingsParts（分组 / 行等积木）·
-│   │                        MicSection（设备单选 + 实时波形 + 权限引导 · 测试麦克风）
+│   │                        MicSection（设备下拉 + 实时波形 + 权限引导 · 测试麦克风）
 │   └── Parts/               ModelBits（徽章 + DownloadAction）· MicNoticeView（换麦克风后的短暂提示，录音页 / 设置共用）
 └── Resources/Localizable.xcstrings   en 源 + zh-Hans，key = 英文原文
 ```
@@ -127,7 +127,7 @@ AXMacUI/
 - **麦克风检查（设置 › 录音）**：页可见且没在录音时 `app.mic` 才存在（`.task(id: app.live == nil)` 开、`onDisappear` 关；
   离开 tab / 关窗口 / 开始正式录音都会释放，`beginRecording` 第一行也先 `monitorMic(false)`），绝不与录音抢设备。
   测试录音不另开采集，从监听流里截 ≤ 5 s；只写临时 WAV 供回放，不进历史、不上传；识别走 `registry.engine()`（引擎无关）。
-  设备选择用单选列表（Orca 可点；弹出菜单在后台无法操作）；`chooseMic` 录音中切 LiveSession、否则切监听，**换成功才写偏好**。
+  设备选择用下拉菜单（Picker .menu，系统打勾当前项；存下的设备拔掉时显示「默认麦克风」）；`chooseMic` 录音中切 LiveSession、否则切监听，**换成功才写偏好**。
   电平 `AudioLevel.of` 是 -60…0 dBFS → 0…1（环境声也看得见起伏）。日志 `[AXMic] monitor start|stop` / `switch … → ok|failed` /
   `inputs …` / `test 4.6s → N chars`（只记字数不记内容）。
 - **云端（Gemini）**：选中即全程用它（实时 Live 1 / 整理与文件 Transcribe 1），不混用、不回落本机。
