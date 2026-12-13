@@ -3,7 +3,34 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 // ┌──────────────────────────────────────────────────────────────────┐
-// │ AXMacRoot：Mac 端新界面的入口                                       │
+// │ AXMacScene：Mac 端入口（App 只写一行 AXMacScene()）                  │
+// │                                                                  │
+// │   AppStore（App 级，唯一）─┬─► WindowGroup(main) ─► AXMacRoot       │
+// │                           └─► MenuBarController（菜单栏 + ⌥Space）  │
+// │                                                                  │
+// │ AppStore 挂在 Scene 上而不是窗口上：主窗口关掉，菜单栏照样能录。      │
+// └──────────────────────────────────────────────────────────────────┘
+
+public struct AXMacScene: Scene {
+    static let mainWindow = "main"
+    @State private var app: AppStore
+
+    public init() {
+        Prefs.register()
+        _app = State(initialValue: Demo.makeStore())
+    }
+
+    public var body: some Scene {
+        WindowGroup(id: Self.mainWindow) {
+            AXMacRoot()
+                .environment(app)
+                .frame(minWidth: 960, minHeight: 640)
+        }
+    }
+}
+
+// ┌──────────────────────────────────────────────────────────────────┐
+// │ AXMacRoot：主窗口                                                  │
 // │                                                                  │
 // │   ┌ Sidebar ┐┌ Detail（按 AppStore.route 切换）───────────────┐   │
 // │   │ 搜索     ││ Onboarding / Home / Recording / Working /      │   │
@@ -14,15 +41,12 @@ import UniformTypeIdentifiers
 // │ 全窗口可拖入文件；⌘R 录音 / 停止，⌘O 打开文件。                     │
 // └──────────────────────────────────────────────────────────────────┘
 
-public struct AXMacRoot: View {
-    @State private var app: AppStore
+struct AXMacRoot: View {
+    @Environment(AppStore.self) private var app
+    @Environment(\.openWindow) private var openWindow
 
-    public init() {
-        Prefs.register()
-        _app = State(initialValue: Demo.makeStore())
-    }
-
-    public var body: some View {
+    var body: some View {
+        @Bindable var app = app
         HStack(spacing: 0) {
             SidebarView()
             DetailView()
@@ -46,7 +70,23 @@ public struct AXMacRoot: View {
             case .settings: SettingsSheet().environment(app)
             }
         }
-        .task { await Demo.boot(app) }
+        .task { await boot() }
+    }
+
+    /// 只在第一个窗口出现时启动一次；之后重开主窗口不再重复。
+    private func boot() async {
+        guard !app.didBoot else { return }
+        app.didBoot = true
+        let open = openWindow
+        MenuBarController.install(app) {
+            NSApp.activate(ignoringOtherApps: true)
+            // SwiftUI 给 WindowGroup 窗口的 identifier 形如 "main-AppWindow-1"；关掉的窗口不算
+            let existing = NSApp.windows.first {
+                $0.identifier?.rawValue.hasPrefix(AXMacScene.mainWindow) == true && ($0.isVisible || $0.isMiniaturized)
+            }
+            existing.map { $0.makeKeyAndOrderFront(nil) } ?? open(id: AXMacScene.mainWindow)
+        }
+        await Demo.boot(app)
     }
 
     /// 隐藏按钮承载快捷键，不改 App 的 Scene / Commands。

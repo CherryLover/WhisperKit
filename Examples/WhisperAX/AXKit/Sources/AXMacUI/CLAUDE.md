@@ -4,7 +4,7 @@
 
 ```
 AXMacUI/
-├── AXMacRoot.swift          入口：侧栏 + 按 route 切换的主区域；全窗口拖放、⌘R / ⌘O、透明标题栏
+├── AXMacRoot.swift          入口：AXMacScene（App 级 AppStore + 主窗口）· AXMacRoot（侧栏 + 主区域；拖放、⌘R / ⌘O）
 ├── Store/                   状态（@Observable，主线程）
 │   ├── AppStore.swift       唯一状态源：route / sheet / 历史 / 上传；WorkState（转写进度）
 │   ├── AppStore+Flows.swift 录音、文件、整理全文 → 同一条「识别 → 保存 → 上传」路径
@@ -13,7 +13,12 @@ AXMacUI/
 │   ├── Record.swift         Record / UploadReport；按日期分组、全文搜索、标题
 │   ├── RecordStore.swift    磁盘：Records/<uuid>/record.json + audio.wav
 │   ├── Prefs.swift          UserDefaults 键（上传四键与旧版共享）+ WhisperTuning 注入
-│   └── Demo.swift           DEBUG 启动参数：-AXDemoState / -AXAutoModel / -AXAutoFile
+│   └── Demo.swift           DEBUG 启动参数：-AXDemoState / -AXAutoModel / -AXAutoFile / -AXAutoQuick
+├── MenuBar/                 08 菜单栏快速录音（主窗口关掉也能用）
+│   ├── MenuBarController.swift NSStatusItem + NSPopover；⌥Space / Esc 热键；跟随偏好与 AppStore
+│   ├── HotKey.swift         Carbon RegisterEventHotKey：全局快捷键，无需辅助功能权限
+│   ├── QuickFlow.swift      AppStore 扩展：toggle / 完成并复制 / Esc 放弃 / 剪贴板；quickPhase
+│   └── QuickPanel.swift     面板四态：空闲 · 录音中 · 整理中 · 已复制
 ├── Audio/                   音频（纯逻辑，无 UI）
 │   ├── AudioCapture.swift   AVAudioEngine → 16kHz 单声道 Float + 电平
 │   ├── AudioDevices.swift   CoreAudio 输入设备列表（UID 持久化）
@@ -45,12 +50,19 @@ AXMacUI/
 文件 ──► AudioDecoder ─┐
 录音全部采样 ──────────┴─► AppStore.runWork ─► engine.transcribe(全部) ─► WorkState（进度 / 逐段）
                                                   └► Record ─► RecordStore ─► Uploader ─► UploadReport
+                                                        └─(copyWhenDone)─► 剪贴板 + 面板「已复制」
+⌥Space / 菜单栏面板 ─► startRecording(copyWhenDone: true) ─► 与上面完全相同的录音 → 识别 → 保存 → 上传
 ```
+
+**AppStore 的归属**：挂在 `AXMacScene` 的 `@State` 上（App 级），主窗口只是它的一个视图；
+`MenuBarController` 在第一个窗口出现时装一次，之后与窗口生死无关。
 
 ## 约定
 
 - **文案只走 `L("English key")`**：包内资源不被 App 的 catalog 提取；`LocalizationTests` 会 grep 源码，
   任何没有 zh-Hans 的 key 都会让测试失败。注意 Xcode 会为 key 生成符号，「Rename」与「Rename…」这类只差标点的 key 会冲突。
 - **引擎失败一律就地显示**：下载失败 → 卡片；加载失败 → 录音页状态胶囊；转写失败 → 进度卡片。没有弹窗。
-- **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings`
-  用临时目录渲染样例数据；`-AXAutoModel whisper-small -AXAutoFile <沙盒内路径>` 走真实下载 + 文件转写。
+- **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|menubar|menubar-idle|menubar-done`
+  用临时目录渲染样例数据（menubar* 自动弹出菜单栏面板）；`-AXAutoModel <id> -AXAutoFile <沙盒内路径>` 走真实下载 + 文件转写；
+  `-AXAutoQuick <沙盒内 wav>` 用文件采样代替麦克风走一遍快速录音，结束后剪贴板应是转写文字（`pbpaste` 核对）。
+- **快速录音只多一个标志**：`LiveSession.copyWhenDone` → `WorkState.copyWhenDone` → `finish` 末尾复制。不要另起识别 / 保存路径。

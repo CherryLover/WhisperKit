@@ -5,7 +5,7 @@
 
 ```
 WhisperAX/                        App target
-├── WhisperAXApp.swift            入口：macOS → AXMacRoot()（AXKit/AXMacUI）；iOS → 上游 ContentView
+├── WhisperAXApp.swift            入口：macOS → AXMacScene()（主窗口 + 菜单栏，AXKit/AXMacUI）；iOS → 上游 ContentView
 ├── Views/ContentView.swift       上游单体 View（仅 iOS 使用）；fork 改动仅限「钩子」
 ├── Upload/
 │   └── TranscriptUploader.swift  iOS 的上传实现（Mac 端在 AXMacUI/Output，线协议相同）
@@ -24,6 +24,8 @@ WhisperAX/                        App target
 ## Mac 架构（AXMacUI）
 
 ```
+AXMacScene ─► AppStore（App 级）─┬─► 主窗口 ─► route
+                                 └─► 08 菜单栏快速录音（⌥Space，结果进剪贴板 + 历史）
 AppStore(route) ──► 01 引导 / 02 就绪 / 03 录音 / 04 转写·整理 / 05 结果 / 07 异常
    ├─ ModelRegistry ──► [WhisperProvider, CohereProvider]（只经协议）
    ├─ LiveSession ──► AudioCapture + LiveTranscriber（引擎无关，反复识别未定稿窗口）
@@ -44,3 +46,4 @@ AppStore(route) ──► 01 引导 / 02 就绪 / 03 录音 / 04 转写·整理 
 
 - 2026-12-11 fork 重置到 upstream；重新实现本地化（xcstrings）与自动上传（新 Upload/ 模块）。旧实现备份于 `legacy/develop-2024`。
 - 2026-12-11 Mac 端切到 AXKit/AXMacUI 新界面（设计稿 01–07 + 模型选择 + 设置）；WhisperProvider 落地。
+- 2026-12-12 Mac 08 菜单栏快速录音：NSStatusItem 面板 + Carbon ⌥Space；入口改为 `AXMacScene`，AppStore 提到 App 级。

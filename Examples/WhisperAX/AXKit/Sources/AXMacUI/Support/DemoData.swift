@@ -60,6 +60,20 @@ enum DemoData {
         return session
     }
 
+    static let quickText = "收到，周三提测没问题，横屏适配的设计稿我周五前发你，灰度先按百分之十开"
+
+    /// 菜单栏快速录音：9 秒、末尾一句还在识别。
+    static func quickSession() -> LiveSession {
+        let session = LiveSession(options: TranscribeOptions())
+        session.copyWhenDone = true
+        let t = session.transcriber
+        t.append([Float](repeating: 0, count: 9 * axSampleRate))
+        t.confirmed = [.init(start: 0, end: 7, text: "收到，周三提测没问题，横屏适配的设计稿我周五前发你，")]
+        t.hypothesis = "灰度先按百分之十开"
+        t.engine = DemoEngine()
+        return session
+    }
+
     static func work(finalize: Bool) -> WorkState {
         let work = WorkState(kind: finalize ? .finalize : .file(name: "播客片段.mp3"), duration: 372)
         work.fraction = 0.47

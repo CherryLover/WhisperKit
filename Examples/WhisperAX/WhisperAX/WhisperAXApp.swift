@@ -9,13 +9,12 @@ import AXMacUI
 @main
 struct WhisperAXApp: App {
     var body: some Scene {
+        #if os(macOS)
+        AXMacScene()                        // fork：Mac 新界面 + 菜单栏快速录音（AXKit/AXMacUI）
+        #else
         WindowGroup {
-            #if os(macOS)
-            AXMacRoot()                     // fork：Mac 新界面（AXKit/AXMacUI）
-                .frame(minWidth: 960, minHeight: 640)
-            #else
             ContentView()                   // iOS 暂沿用上游界面
-            #endif
         }
+        #endif
     }
 }

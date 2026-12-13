@@ -1,3 +1,4 @@
+import AppKit
 import AXEngine
 import Foundation
 
@@ -7,9 +8,12 @@ import Foundation
 // │   -AXDemoState <名字>   用样例数据直接渲染某个界面，不碰真实数据       │
 // │       onboarding · model-failed · home · recording · progress ·   │
 // │       finalize · result · export · upload-failed · nospeech ·     │
-// │       mic · models · settings                                    │
+// │       mic · models · settings ·                                  │
+// │       menubar · menubar-idle · menubar-done（菜单栏面板，自动弹出） │
 // │   -AXAutoModel <id>    启动后自动下载并选中模型                       │
 // │   -AXAutoFile <路径>   模型就绪后自动走一遍文件转写                    │
+// │   -AXAutoQuick <路径>  模型就绪后用文件采样代替麦克风走一遍快速录音    │
+// │                        （⌥Space 同一路径：录音 → 识别 → 历史 → 剪贴板）│
 // │   -AXOpenSheet models|settings   启动后直接打开某个表单              │
 // │                                                                  │
 // │ Release 构建里 state 恒为 nil，以下逻辑全部短路。                     │
@@ -22,11 +26,13 @@ enum Demo {
     static let autoModel = UserDefaults.standard.string(forKey: "AXAutoModel")
     static let autoFile = UserDefaults.standard.string(forKey: "AXAutoFile")
     static let openSheet = UserDefaults.standard.string(forKey: "AXOpenSheet")
+    static let autoQuick = UserDefaults.standard.string(forKey: "AXAutoQuick")
     #else
     static let state: String? = nil
     static let autoModel: String? = nil
     static let autoFile: String? = nil
     static let openSheet: String? = nil
+    static let autoQuick: String? = nil
     #endif
 
     static var editingIndex: Int? { state == "result" ? 2 : nil }
@@ -50,6 +56,9 @@ enum Demo {
             return
         }
         apply(state, to: app)
+        guard state.hasPrefix("menubar") else { return }
+        try? await Task.sleep(for: .seconds(2))   // 等菜单栏把状态项排好位置
+        MenuBarController.shared?.showPanel()
     }
 
     // ─── 端到端自动化 ──────────────────────────────────────────────
@@ -62,10 +71,31 @@ enum Demo {
             NSLog("[AXAuto] model %@ → %@", id, String(describing: app.registry.state(id)))
             app.registry.select(id)
         }
+        if let path = autoQuick { await quick(app, path: path) }
         guard let path = autoFile else { return }
         app.openFile(URL(fileURLWithPath: path))
         while app.route == .working { try? await Task.sleep(for: .milliseconds(500)) }
         NSLog("[AXAuto] file done → %@ : %@", String(describing: app.route), app.currentRecord?.text ?? "<none>")
+    }
+
+    /// 文件采样按 2 倍速灌进会话，模拟一次「⌥Space → 说话 → ⌥Space」。
+    private static func quick(_ app: AppStore, path: String) async {
+        MenuBarController.shared?.showPanel()
+        guard let samples = try? await AudioDecoder.decode(URL(fileURLWithPath: path)) else {
+            NSLog("[AXAuto] quick: cannot decode %@", path)
+            return
+        }
+        let session = LiveSession(options: app.transcribeOptions)
+        session.copyWhenDone = true
+        await app.adopt(session)
+        let step = axSampleRate / 2
+        for start in stride(from: 0, to: samples.count, by: step) {
+            session.feed(Array(samples[start..<min(start + step, samples.count)]))
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        app.toggleQuick()
+        while app.route == .working { try? await Task.sleep(for: .milliseconds(500)) }
+        NSLog("[AXAuto] quick done → clipboard: %@", NSPasteboard.general.string(forType: .string) ?? "<none>")
     }
 
     // ─── 演示态 ────────────────────────────────────────────────────
@@ -83,6 +113,8 @@ enum Demo {
         case "mic": app.route = .micDenied
         case "models": app.sheet = .models
         case "settings": app.sheet = .settings
+        case "menubar": app.live = DemoData.quickSession(); app.route = .recording
+        case "menubar-done": app.quickCopied = DemoData.quickText
         default: break
         }
     }

@@ -26,21 +26,30 @@ extension AppStore {
         route == .recording ? stopRecording() : startRecording()
     }
 
-    func startRecording() {
+    /// copyWhenDone：菜单栏快速录音——结束后结果同时进剪贴板。
+    func startRecording(copyWhenDone: Bool = false) {
         guard !isBusy else { return }
         guard registry.selected != nil else { route = .home; return }
-        Task { await beginRecording() }
+        Task { await beginRecording(copyWhenDone: copyWhenDone) }
     }
 
-    private func beginRecording() async {
+    private func beginRecording(copyWhenDone: Bool) async {
         guard await AudioCapture.requestPermission() else { route = .micDenied; return }
+        // 等权限弹窗期间可能又按了一次 ⌥Space / ⌘R：只认先回来的那次
+        guard live == nil else { return }
         let session = LiveSession(options: transcribeOptions)
+        session.copyWhenDone = copyWhenDone
         do {
             try session.start(device: AudioDevices.resolve(UserDefaults.standard.string(forKey: Prefs.micDevice) ?? ""))
         } catch {
             route = .micDenied
             return
         }
+        await adopt(session)
+    }
+
+    /// 会话已在采集（麦克风或演示用的文件采样）：进入录音页并接上引擎。
+    func adopt(_ session: LiveSession) async {
         live = session
         route = .recording
         do {
@@ -55,10 +64,19 @@ extension AppStore {
         session.stop()
         live = nil
         guard !session.transcriber.samples.isEmpty else { route = .home; return }
-        runWork(WorkState(kind: .finalize, duration: session.transcriber.duration), source: .recording) {
+        let work = WorkState(kind: .finalize, duration: session.transcriber.duration)
+        work.copyWhenDone = session.copyWhenDone
+        runWork(work, source: .recording) {
             await session.drained()
             return session.transcriber.samples
         }
+    }
+
+    /// 放弃本次录音：不识别、不保存。
+    func discardRecording() {
+        live?.stop()
+        live = nil
+        route = .home
     }
 
     func setLanguage(_ code: String) {
@@ -142,6 +160,7 @@ extension AppStore {
         insert(record, samples: samples)
         self.work = nil
         route = .record(record.id)
+        if work.copyWhenDone { copyToClipboard(record) }
         if !record.isEmpty { upload(record.id) }
     }
 }

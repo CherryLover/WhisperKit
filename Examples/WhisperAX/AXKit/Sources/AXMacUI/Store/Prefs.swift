@@ -23,8 +23,13 @@ enum Prefs {
     static let selectedModel = "ax.selectedModel"
     static let micDevice = "ax.micDevice"          // CoreAudio 设备 UID，"" = 系统默认
 
+    // 菜单栏快速录音
+    static let menuBarIcon = "ax.menuBarIcon"      // 显示菜单栏图标
+    static let quickHotKey = "ax.quickHotKey"      // ⌥Space 全局快捷键
+
     static func register(_ defaults: UserDefaults = .standard) {
-        defaults.register(defaults: [showTimestamps: true, compute: WhisperTuning.Compute.auto.rawValue])
+        defaults.register(defaults: [showTimestamps: true, compute: WhisperTuning.Compute.auto.rawValue,
+                                     menuBarIcon: true, quickHotKey: true])
     }
 
     /// Whisper 引擎的调参，每次 load / transcribe 时现读。

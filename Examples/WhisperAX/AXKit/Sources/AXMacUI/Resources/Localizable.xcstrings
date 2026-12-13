@@ -324,6 +324,23 @@
         }
       }
     },
+    "Copied to clipboard · also saved to history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied to clipboard · also saved to history"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制到剪贴板 · 同时保存到历史记录"
+          }
+        }
+      }
+    },
     "Copy all": {
       "extractionState": "manual",
       "localizations": {
@@ -405,6 +422,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成"
+          }
+        }
+      }
+    },
+    "Done & copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done & copy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成并复制"
           }
         }
       }
@@ -596,6 +630,40 @@
         }
       }
     },
+    "Finishing the transcript…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finishing the transcript…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在整理全文…"
+          }
+        }
+      }
+    },
+    "From any app; the result is copied to the clipboard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From any app; the result is copied to the clipboard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何 App 里都能用，结果复制到剪贴板"
+          }
+        }
+      }
+    },
     "GPU": {
       "extractionState": "manual",
       "localizations": {
@@ -749,6 +817,23 @@
         }
       }
     },
+    "Listening…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在听…"
+          }
+        }
+      }
+    },
     "Live transcribing": {
       "extractionState": "manual",
       "localizations": {
@@ -830,6 +915,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Markdown"
+          }
+        }
+      }
+    },
+    "Menu bar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu bar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏"
           }
         }
       }
@@ -1004,6 +1106,23 @@
         }
       }
     },
+    "No model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无模型"
+          }
+        }
+      }
+    },
     "No model downloaded": {
       "extractionState": "manual",
       "localizations": {
@@ -1021,6 +1140,23 @@
         }
       }
     },
+    "No model yet. Open WhisperAX to download one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No model yet. Open WhisperAX to download one."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有模型，打开 WhisperAX 下载一个。"
+          }
+        }
+      }
+    },
     "No records yet. Recordings and transcribed files are saved here automatically.": {
       "extractionState": "manual",
       "localizations": {
@@ -1034,6 +1170,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没有记录。录音或转写文件后会自动保存在这里。"
+          }
+        }
+      }
+    },
+    "No speech detected — nothing copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No speech detected — nothing copied"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有识别到语音，未复制"
           }
         }
       }
@@ -1085,6 +1238,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开系统设置"
+          }
+        }
+      }
+    },
+    "Open WhisperAX": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open WhisperAX"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 WhisperAX"
           }
         }
       }
@@ -1225,6 +1395,40 @@
         }
       }
     },
+    "Press ⌥ Space again to finish · Esc to discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press ⌥ Space again to finish · Esc to discard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再按 ⌥ Space 结束 · Esc 放弃"
+          }
+        }
+      }
+    },
+    "Press ⌥ Space in any app to start talking. Press it again to finish — the text lands on your clipboard, ready for ⌘V.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press ⌥ Space in any app to start talking. Press it again to finish — the text lands on your clipboard, ready for ⌘V."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何 App 里按 ⌥ Space 开始说话，再按一次结束，文字自动进剪贴板，⌘V 就能粘贴。"
+          }
+        }
+      }
+    },
     "Processed %@ / %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1238,6 +1442,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "已处理 %@ / %@"
+          }
+        }
+      }
+    },
+    "Quick record with ⌥ Space": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick record with ⌥ Space"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 ⌥ Space 快速录音"
+          }
+        }
+      }
+    },
+    "Quick recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速录音"
+          }
+        }
+      }
+    },
+    "Quit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出"
           }
         }
       }
@@ -1395,6 +1650,23 @@
         }
       }
     },
+    "Recording from the main window": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording from the main window"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主窗口正在录音"
+          }
+        }
+      }
+    },
     "Rename record": {
       "extractionState": "manual",
       "localizations": {
@@ -1544,6 +1816,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "设置"
+          }
+        }
+      }
+    },
+    "Show menu bar icon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show menu bar icon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示菜单栏图标"
           }
         }
       }
