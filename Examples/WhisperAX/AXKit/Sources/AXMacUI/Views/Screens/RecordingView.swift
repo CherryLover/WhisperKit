@@ -3,7 +3,7 @@ import SwiftUI
 
 // ┌──────────────────────────────────────────────────────────────────┐
 // │ 03 录音中：已定稿黑字 + 识别中灰字 + 红色光标                         │
-// │   页头：状态胶囊 · 麦克风菜单 · 语言菜单                              │
+// │   页头：状态胶囊 · 麦克风菜单（切换即提示）· 语言菜单                  │
 // │   底栏：红点 · 计时 · 波形 · 暂停 · 停止(⌘R)                         │
 // └──────────────────────────────────────────────────────────────────┘
 
@@ -15,6 +15,7 @@ struct RecordingView: View {
             VStack(spacing: 0) {
                 header(session)
                 LiveTextView(session: session)
+                    .overlay(alignment: .bottom) { MicNoticeView(notice: session.notice).padding(.bottom, 12) }
                 RecordingBar(session: session)
             }
         }
@@ -54,12 +55,14 @@ private struct StatusChip: View {
     }
 }
 
+/// 麦克风菜单：设备表插拔即刷新（app.inputs）；切换后波形立刻是新设备的电平，并短暂提示「已切换到 xxx」。
 private struct MicMenu: View {
+    @Environment(AppStore.self) private var app
     let session: LiveSession
 
     var body: some View {
         Menu {
-            ForEach(AudioDevices.inputs()) { device in
+            ForEach(app.inputs) { device in
                 Toggle(device.name, isOn: Binding(get: { session.device?.uid == device.uid },
                                                   set: { _ in session.switchDevice(device) }))
             }
@@ -233,13 +236,14 @@ private struct RecordingBar: View {
     }
 }
 
-/// 录音波形：最近 64 个电平，右侧未填满的格子为灰。
+/// 录音波形：最近 bars 个电平，右侧未填满的格子为灰（设置页的监听 / 测试也用它）。
 struct Waveform: View {
     let levels: [Float]
+    var bars = LiveSession.barCount
 
     var body: some View {
         HStack(spacing: 3) {
-            ForEach(0..<LiveSession.barCount, id: \.self) { i in
+            ForEach(0..<bars, id: \.self) { i in
                 let level = i < levels.count ? CGFloat(levels[i]) : 0
                 RoundedRectangle(cornerRadius: 2)
                     .fill(i < levels.count ? Color(hex: 0xC25555) : Theme.border)

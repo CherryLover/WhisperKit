@@ -307,6 +307,23 @@
         }
       }
     },
+    "Choose model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择模型"
+          }
+        }
+      }
+    },
     "Clear": {
       "extractionState": "manual",
       "localizations": {
@@ -477,6 +494,23 @@
         }
       }
     },
+    "Couldn't switch to %@ — kept the previous microphone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't switch to %@ — kept the previous microphone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法切换到 %@，已退回原来的麦克风"
+          }
+        }
+      }
+    },
     "Default microphone": {
       "extractionState": "manual",
       "localizations": {
@@ -592,6 +626,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "下载"
+          }
+        }
+      }
+    },
+    "Download a model to try recognition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download a model to try recognition"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载一个模型后即可试识别"
           }
         }
       }
@@ -1072,6 +1123,23 @@
         }
       }
     },
+    "Live": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时"
+          }
+        }
+      }
+    },
     "Live transcribing": {
       "extractionState": "manual",
       "localizations": {
@@ -1344,6 +1412,23 @@
         }
       }
     },
+    "No access": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No access"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无权限"
+          }
+        }
+      }
+    },
     "No matching records": {
       "extractionState": "manual",
       "localizations": {
@@ -1442,6 +1527,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有识别到语音，未复制"
+          }
+        }
+      }
+    },
+    "No speech heard — try speaking closer to the microphone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No speech heard — try speaking closer to the microphone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有听到说话，试试离麦克风近一点"
           }
         }
       }
@@ -1633,6 +1735,23 @@
         }
       }
     },
+    "Paused while recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused while recording"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在录音，监听已暂停"
+          }
+        }
+      }
+    },
     "Pick a speech model to get started": {
       "extractionState": "manual",
       "localizations": {
@@ -1663,6 +1782,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "纯文本"
+          }
+        }
+      }
+    },
+    "Play back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play back"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回放"
           }
         }
       }
@@ -1888,6 +2024,23 @@
         }
       }
     },
+    "Recognition failed: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognition failed: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别失败：%@"
+          }
+        }
+      }
+    },
     "Recognized text appears here as it comes in": {
       "extractionState": "manual",
       "localizations": {
@@ -1918,6 +2071,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "识别中，可能还会变"
+          }
+        }
+      }
+    },
+    "Recognizing…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognizing…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别中…"
           }
         }
       }
@@ -2003,6 +2173,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "主窗口正在录音"
+          }
+        }
+      }
+    },
+    "Records up to 5 seconds, then plays it back and shows what the current model heard. Test recordings aren't saved or uploaded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records up to 5 seconds, then plays it back and shows what the current model heard. Test recordings aren't saved or uploaded."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最长录 5 秒，录完可回放，并显示当前模型听到的内容。测试录音不会保存，也不会上传。"
           }
         }
       }
@@ -2364,6 +2551,23 @@
         }
       }
     },
+    "Start test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start test"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始测试"
+          }
+        }
+      }
+    },
     "Stop": {
       "extractionState": "manual",
       "localizations": {
@@ -2411,6 +2615,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "字幕"
+          }
+        }
+      }
+    },
+    "Switched to %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switched to %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已切换到 %@"
+          }
+        }
+      }
+    },
+    "Test microphone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test microphone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试麦克风"
           }
         }
       }

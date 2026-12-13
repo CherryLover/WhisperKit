@@ -6,6 +6,7 @@ import Foundation
 // │ AudioDevices：列出 Mac 上的输入设备（CoreAudio）                     │
 // │                                                                  │
 // │ 设备用 UID 持久化（AudioDeviceID 重启后会变），用时再解析回 ID。      │
+// │ observe：插拔即回调，AppStore.inputs 据此刷新（唯一的设备表）。        │
 // └──────────────────────────────────────────────────────────────────┘
 
 struct InputDevice: Identifiable, Hashable, Sendable {
@@ -17,10 +18,15 @@ struct InputDevice: Identifiable, Hashable, Sendable {
 enum AudioDevices {
     static func inputs() -> [InputDevice] {
         deviceIDs().filter(hasInput).compactMap { id in
-            guard let uid = string(id, kAudioDevicePropertyDeviceUID),
+            guard let uid = string(id, kAudioDevicePropertyDeviceUID), !isInternal(uid),
                   let name = string(id, kAudioObjectPropertyName) else { return nil }
             return InputDevice(id: id, uid: uid, name: name)
         }
+    }
+
+    /// AVAudioEngine 开采集时系统会临时建一个聚合设备（CADefaultDeviceAggregate-<pid>-<n>），不是用户的麦克风。
+    static func isInternal(_ uid: String) -> Bool {
+        uid.hasPrefix("CADefaultDeviceAggregate")
     }
 
     /// UID 为空或找不到时回落到系统默认输入。
@@ -35,6 +41,12 @@ enum AudioDevices {
         var address = address(kAudioHardwarePropertyDefaultInputDevice)
         AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &id)
         return id
+    }
+
+    /// 热插拔：设备表一变就在主线程回调（App 生命周期内装一次，不注销）。
+    static func observe(_ onChange: @escaping @Sendable () -> Void) {
+        var address = address(kAudioHardwarePropertyDevices)
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main) { _, _ in onChange() }
     }
 
     // ─── CoreAudio 查询 ────────────────────────────────────────────

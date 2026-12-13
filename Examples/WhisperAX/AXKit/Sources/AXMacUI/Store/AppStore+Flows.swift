@@ -36,6 +36,7 @@ extension AppStore {
     }
 
     private func beginRecording(copyWhenDone: Bool) async {
+        monitorMic(false)                   // 设置页的电平监听先让出麦克风
         let source = makeSource()
         guard await source.authorize() else { route = .micDenied; return }
         // 等权限弹窗期间可能又按了一次 ⌥Space / ⌘R：只认先回来的那次

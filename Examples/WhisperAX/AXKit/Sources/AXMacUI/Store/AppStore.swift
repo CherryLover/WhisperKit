@@ -44,6 +44,10 @@ final class AppStore {
     var capturingShortcut = false
     /// 快速录音快捷键注册失败（多半被别的 App 占用）；设置页就地提示。
     var quickKeyFailed = false
+    /// 输入设备表（插拔即刷新）：录音页麦克风菜单与设置页共用。
+    var inputs: [InputDevice] = []
+    /// 设置 › 录音 页的电平监听 + 测试麦克风；页不可见或正在录音时为 nil（不占麦克风）。
+    var mic: MicMonitor?
     @ObservationIgnored var didBoot = false
     /// 录音的音频来源：默认麦克风；-AXAutoLive / -AXAutoQuick 换成文件回放。
     @ObservationIgnored var makeSource: () -> any AudioSource = { AudioCapture() }
@@ -54,6 +58,7 @@ final class AppStore {
     init(registry: ModelRegistry? = nil, store: RecordStore = RecordStore()) {
         self.registry = registry ?? ModelRegistry()
         self.store = store
+        watchInputs()
     }
 
     func boot() async {

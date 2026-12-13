@@ -3,7 +3,7 @@ import SwiftUI
 
 // ┌──────────────────────────────────────────────────────────────────┐
 // │ 07 异常状态（就地显示，不弹窗）                                       │
-// │   MicDeniedView  点录音时没有麦克风权限 → 替换主区域                  │
+// │   MicDeniedView  点录音时没有麦克风权限 → 替换主区域（文案 MicAccess）│
 // │   NoSpeechView   结果为空 → 替换结果区域                             │
 // │ 上传失败见 ResultBar，模型下载失败见 DownloadAction。                  │
 // └──────────────────────────────────────────────────────────────────┘
@@ -15,15 +15,22 @@ struct MicDeniedView: View {
         VStack(spacing: 0) {
             PageHeader { Text(L("New recording")).font(.system(size: 14, weight: .semibold)); Spacer() }
             ErrorPanel(icon: "mic.slash", tint: Theme.error, wash: Theme.errorWash,
-                       title: L("Microphone access is needed to record"),
-                       message: L("Turn on WhisperAX in System Settings › Privacy & Security › Microphone, then come back and click record. Transcribing files is not affected.")) {
-                Button(L("Open System Settings")) { openSettings() }.buttonStyle(.axPrimary)
+                       title: MicAccess.title, message: MicAccess.message) {
+                Button(L("Open System Settings")) { MicAccess.openSettings() }.buttonStyle(.axPrimary)
                 Button(L("Back")) { app.route = .home }.buttonStyle(.axSecondary)
             }
         }
     }
+}
 
-    private func openSettings() {
+/// 麦克风权限引导的说明与跳转：录音页（MicDeniedView）与设置 › 录音 共用。
+enum MicAccess {
+    static var title: String { L("Microphone access is needed to record") }
+    static var message: String {
+        L("Turn on WhisperAX in System Settings › Privacy & Security › Microphone, then come back and click record. Transcribing files is not affected.")
+    }
+
+    static func openSettings() {
         let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!
         NSWorkspace.shared.open(url)
     }
