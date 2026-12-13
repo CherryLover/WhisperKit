@@ -21,6 +21,7 @@ Models
 
 # Audio files (add manually if needed)
 **/*.wav
+!Examples/WhisperAX/AXKit/Tests/AXCohereTests/Resources/*.wav
 **/*.mp3
 **/*.m4a
 **/*.flac

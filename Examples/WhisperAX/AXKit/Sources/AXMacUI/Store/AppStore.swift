@@ -1,0 +1,185 @@
+import AXEngine
+import Foundation
+import Observation
+
+// ┌──────────────────────────────────────────────────────────────────┐
+// │ AppStore：Mac 界面的唯一状态源                                      │
+// │                                                                  │
+// │   route ──► 主区域显示什么                                          │
+// │     .home ──(没有模型)──► 首次引导                                  │
+// │     .recording ──stop──► .working(整理全文) ──► .record(id)         │
+// │     .home ──openFiles──► queue ──► .working(文件) ──► 下一个 / .record │
+// │     .micDenied                                                    │
+// │                                                                  │
+// │ 本文件：状态 + 历史记录操作。录音 / 转写流程见 AppStore+Flows。       │
+// └──────────────────────────────────────────────────────────────────┘
+
+@MainActor @Observable
+final class AppStore {
+    enum Route: Equatable {
+        case home, recording, working, micDenied
+        case record(UUID)
+    }
+
+    enum Sheet: String, Identifiable {
+        case models, settings
+        var id: String { rawValue }
+    }
+
+    var route: Route = .home
+    var sheet: Sheet?
+    var query = ""
+    private(set) var records: [Record] = []
+    /// 正在录音的会话（route == .recording 时非空）。
+    var live: LiveSession?
+    /// 正在转写的任务（route == .working 时非空）。
+    var work: WorkState?
+    /// 正在上传的记录。
+    var uploading: Set<UUID> = []
+    /// 批量文件转写的排队表（侧栏「正在进行」显示）。
+    var queue = FileQueue()
+    /// 快速录音刚复制到剪贴板的文字；非空时菜单栏面板显示「已复制」提示。
+    var quickCopied: String?
+    @ObservationIgnored var didBoot = false
+    /// 录音的音频来源：默认麦克风；-AXAutoLive / -AXAutoQuick 换成文件回放。
+    @ObservationIgnored var makeSource: () -> any AudioSource = { AudioCapture() }
+
+    let registry: ModelRegistry
+    let store: RecordStore
+
+    init(registry: ModelRegistry? = nil, store: RecordStore = RecordStore()) {
+        self.registry = registry ?? ModelRegistry()
+        self.store = store
+    }
+
+    func boot() async {
+        records = store.loadAll()
+        await registry.refresh()
+    }
+
+    // ─── 查询 ──────────────────────────────────────────────────────
+
+    var visibleRecords: [Record] { records.matching(query) }
+
+    var currentRecord: Record? {
+        guard case .record(let id) = route else { return nil }
+        return records.first { $0.id == id }
+    }
+
+    /// 没有任何可用模型、又不在其它流程里时，主区域显示首次引导。
+    var needsOnboarding: Bool { route == .home && !registry.hasAnyInstalled }
+
+    // ─── 历史记录 ──────────────────────────────────────────────────
+
+    func open(_ id: UUID) {
+        guard route != .recording, route != .working else { return }
+        route = .record(id)
+    }
+
+    func goHome() {
+        guard route != .recording, route != .working else { return }
+        route = .home
+    }
+
+    func update(_ record: Record) {
+        guard let i = records.firstIndex(where: { $0.id == record.id }) else { return }
+        records[i] = record
+        try? store.save(record)
+    }
+
+    func rename(_ id: UUID, to title: String) {
+        let trimmed = title.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, var record = records.first(where: { $0.id == id }) else { return }
+        record.title = trimmed
+        update(record)
+    }
+
+    func editSegment(_ id: UUID, index: Int, text: String) {
+        guard var record = records.first(where: { $0.id == id }), record.segments.indices.contains(index) else { return }
+        record.segments[index].text = text
+        update(record)
+    }
+
+    func delete(_ id: UUID) {
+        try? store.delete(id)
+        records.removeAll { $0.id == id }
+        if route == .record(id) { route = .home }
+    }
+
+    /// 入库；「保留原始音频」关闭时不写 audio.wav（回放 / 导出 wav 随之不可用）。
+    func insert(_ record: Record, samples: [Float]) {
+        try? store.save(record, samples: Prefs.keepsAudio ? samples : [])
+        records.insert(record, at: 0)
+    }
+
+    // ─── 上传 ──────────────────────────────────────────────────────
+
+    /// 上传一条记录（自动上传、重试、再上传一次共用）。
+    /// samples 为空时取存档音频；自动上传传入内存里的采样，所以不保留原始音频也能传音频。
+    func upload(_ id: UUID, samples: [Float] = []) {
+        guard let record = records.first(where: { $0.id == id }), !uploading.contains(id) else { return }
+        let endpoints = Uploader.Endpoints.current()
+        guard !endpoints.isEmpty else { return }
+        uploading.insert(id)
+        let store = store
+        Task {
+            let job = Uploader.Job(source: record.source == .file ? .file : .recording, text: record.text,
+                                   language: record.language ?? "", duration: record.duration,
+                                   samples: samples.isEmpty ? store.samples(id) : samples)
+            let report = await Uploader.run(job, to: endpoints)
+            uploading.remove(id)
+            guard var latest = records.first(where: { $0.id == id }) else { return }
+            latest.upload = report
+            update(latest)
+        }
+    }
+}
+
+// ─── 进行中的任务状态 ───────────────────────────────────────────────
+
+/// 文件转写 / 整理全文的进度（两者共用一个界面）。
+@MainActor @Observable
+final class WorkState {
+    enum Kind: Equatable {
+        case file(name: String)
+        case finalize
+    }
+
+    let kind: Kind
+    /// 对应的排队项；整理全文为 nil。
+    let itemID: UUID?
+    var duration: Double
+    var fraction = 0.0
+    /// 失败原因；非空时进度页显示错误与「返回」。
+    var error: String?
+    var segments: [TranscriptSegment] = []
+    /// 完成后复制到剪贴板（菜单栏快速录音）。
+    var copyWhenDone = false
+    @ObservationIgnored let startedAt = Date()
+    @ObservationIgnored var task: Task<Void, Never>?
+
+    init(kind: Kind, duration: Double, itemID: UUID? = nil) {
+        self.kind = kind
+        self.itemID = itemID
+        self.duration = duration
+    }
+
+    var title: String {
+        switch kind {
+        case .file(let name): name
+        case .finalize: L("New recording")
+        }
+    }
+
+    /// 预计剩余秒数；进度太小时不估计。
+    var remaining: Double? {
+        let elapsed = Date().timeIntervalSince(startedAt)
+        guard fraction > 0.05, fraction < 1, elapsed > 2 else { return nil }
+        return elapsed / fraction * (1 - fraction)
+    }
+
+    func add(_ segment: TranscriptSegment) {
+        segments.append(segment)
+        segments.sort { $0.start < $1.start }
+    }
+}

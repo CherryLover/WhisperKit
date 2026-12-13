@@ -1,0 +1,88 @@
+# AXMacUI — WhisperAX 的 Mac 界面
+
+只认 `AXEngine` 协议；具体引擎（AXWhisper / AXCohere）只在 `ModelRegistry.defaultProviders` 出现一次。
+
+```
+AXMacUI/
+├── AXMacRoot.swift          入口：AXMacScene（App 级 AppStore + 主窗口）· AXMacRoot（侧栏 + 主区域；拖放、⌘R / ⌘O）
+├── Store/                   状态（@Observable，主线程）
+│   ├── AppStore.swift       唯一状态源：route / sheet / 历史 / 上传；WorkState（转写进度）
+│   ├── AppStore+Flows.swift 录音、文件队列、整理全文 → 同一条「识别 → 保存 → 上传」路径
+│   ├── FileQueue.swift      批量文件排队表（纯值类型）：waiting → running → 出队 / failed
+│   ├── LiveSession.swift    一次录音 = AudioSource + LiveTranscriber + 波形；暂停 / 换麦克风
+│   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载 / 取消 / 删除、选中、引擎缓存（加载即 1 s 静音预热；use = 选中 + 后台预加载）
+│   ├── Record.swift         Record / UploadReport；按日期分组、全文搜索、标题
+│   ├── RecordStore.swift    磁盘：Records/<uuid>/record.json + audio.wav
+│   └── Prefs.swift          UserDefaults 键（上传四键与旧版共享）+ WhisperTuning 注入
+├── MenuBar/                 08 菜单栏快速录音（主窗口关掉也能用）
+│   ├── MenuBarController.swift NSStatusItem + NSPopover；⌥Space / Esc 热键；跟随偏好与 AppStore
+│   ├── HotKey.swift         Carbon RegisterEventHotKey：全局快捷键，无需辅助功能权限
+│   ├── QuickFlow.swift      AppStore 扩展：toggle / 完成并复制 / Esc 放弃 / 剪贴板；quickPhase
+│   └── QuickPanel.swift     面板四态：空闲 · 录音中 · 整理中 · 已复制
+├── Audio/                   音频（纯逻辑，无 UI）
+│   ├── AudioSource.swift    录音来源协议 + FileAudioSource（文件按真实节奏回放，代替麦克风）+ 电平
+│   ├── AudioCapture.swift   AudioSource 的麦克风实现：AVAudioEngine → 16kHz 单声道 Float
+│   ├── AudioDevices.swift   CoreAudio 输入设备列表（UID 持久化）
+│   ├── AudioDecoder.swift   任意音视频文件 → 16kHz Float（AVAssetReader 一条路径）
+│   ├── LiveTranscriber.swift 引擎无关的伪流式：停顿处切刀定稿 + 反复识别未定稿窗口；记录每轮耗时
+│   ├── ConfirmPolicy.swift  定稿规则（纯函数）：两轮一致且非末段 → 定稿；停顿 / 超窗 → 切刀
+│   ├── Playback.swift       结果页播放器，供高亮正在播放的段落
+│   └── Wav.swift            Float ⇄ 16-bit WAV（存档 / 导出 / 上传共用）
+├── Output/                  结果往外走的两条路
+│   ├── Exporter.swift       txt / md / srt / vtt（纯函数）
+│   └── Uploader.swift       线协议同旧版 TranscriptUploader：JSON 文本 + multipart audio_file
+├── Support/
+│   ├── Localize.swift       L()：本地化唯一入口
+│   ├── Format.swift         时间 / 体积 / 文字拼接（TextJoin）
+│   ├── Demo.swift           DEBUG 演示态：-AXDemoState（样例数据、临时目录）；否则真实启动后交给 DemoAuto
+│   ├── DemoAuto.swift       DEBUG 端到端自动化：-AXAutoModel / -AXAutoFile / -AXAutoLive / -AXAutoQuick / -AXOpenSheet
+│   └── DemoData.swift       演示态样例数据
+├── Views/
+│   ├── Theme.swift          颜色、按钮样式、进度条、页头
+│   ├── Sidebar/             SidebarView（搜索 · 历史分组 · 模型芯片 · 设置）+ QueueSection（转写队列）
+│   ├── Screens/             01 Onboarding · 02 Home · 03 Recording · 04 Working ·
+│   │                        05 Result + ResultBar · 07 ErrorViews
+│   ├── Sheets/              ModelPicker · Settings · 06 ExportMenu（popover）
+│   └── Parts/ModelBits.swift 徽章 + DownloadAction（下载 / 进度 / 取消 / 失败重试）
+└── Resources/Localizable.xcstrings   en 源 + zh-Hans，key = 英文原文
+```
+
+## 数据流
+
+```
+麦克风 ─► AudioCapture ─┐
+文件回放 ► FileAudioSource ┴► LiveSession ─► LiveTranscriber ──tick──► engine.transcribe(窗口)
+          （AudioSource 协议）                 │                     └► ConfirmPolicy ─► 黑字 / 灰字
+                         stop ────────────────┘
+文件×N ─► FileQueue ─pump─► AudioDecoder ─┐
+录音全部采样 ──────────────────────────────┴─► AppStore.runWork ─► engine.transcribe(全部) ─► WorkState（进度 / 逐段）
+                                                  └► Record ─► RecordStore ─► Uploader ─► UploadReport
+                                                        ├─(copyWhenDone)─► 剪贴板 + 面板「已复制」
+                                                        complete ─► 队列下一个 / 结果页
+⌥Space / 菜单栏面板 ─► startRecording(copyWhenDone: true) ─► 与上面完全相同的录音 → 识别 → 保存 → 上传
+```
+
+**AppStore 的归属**：挂在 `AXMacScene` 的 `@State` 上（App 级），主窗口只是它的一个视图；
+`MenuBarController` 在第一个窗口出现时装一次，之后与窗口生死无关。
+
+## 约定
+
+- **文案只走 `L("English key")`**：包内资源不被 App 的 catalog 提取；`LocalizationTests` 会 grep 源码，
+  任何没有 zh-Hans 的 key 都会让测试失败。注意 Xcode 会为 key 生成符号，「Rename」与「Rename…」这类只差标点的 key 会冲突。
+- **引擎失败一律就地显示**：下载失败 → 卡片；加载失败 → 录音页状态胶囊；转写失败 → 进度卡片。没有弹窗。
+- **批量队列**：拖入 / ⌘O 多选全部入队（非音视频扩展名直接丢弃），同一时刻只跑一个；每个文件各自一条记录 + 自动上传。
+  失败项留在侧栏队列里（✕ 清除），不阻塞后面的文件；只剩它一个时进度页显示错误卡片。
+- **保留原始音频**（`ax.keepAudio`，默认开）：关闭后不写 audio.wav；自动上传用内存里的采样照常发音频；
+  之后的重试 / 再上传只能发文本，音频通道明确记为「未保留原始音频」失败，不发空 WAV。
+- **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|queue|menubar|menubar-idle|menubar-done`
+  用临时目录渲染样例数据（menubar* 自动弹出菜单栏面板，见 Demo.swift）；以下 -AXAuto* 见 DemoAuto.swift：`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
+  日志 `[AXAuto] record …` 每条记录一行；
+  `-AXAutoQuick <沙盒内 wav>` 用 FileAudioSource 回放代替麦克风走一遍快速录音，结束后剪贴板应是转写文字（`pbpaste` 核对）；
+  `-AXAutoLive <沙盒内路径>` 把文件当麦克风按真实节奏「录」一遍：录音 → 停止 → 整理全文 → 保存 → 上传，
+  日志打印实时全文与每轮识别耗时（`[AXAuto] tick …`）。远程验证不需要点麦克风授权。
+- **快速录音只多一个标志**：`LiveSession.copyWhenDone` → `WorkState.copyWhenDone` → `finish` 末尾复制。不要另起识别 / 保存路径。
+- **实时链路的性能依据**（M4 Max + Cohere Nano，`CohereLiveIntegrationTests` 实测）：一轮识别 p50 ≈ 0.15–0.19 s、
+  p95 ≈ 0.2–0.3 s，远小于 1 s 步长；窗口靠停顿切刀稳定在 ≤ 8 s。首轮的一次性 MLX 预热（≈ 3 s）由 `ModelRegistry` 在加载时用 1 s 静音吃掉，
+  且选中 / 启动即后台预加载：App 内首轮 tick 实测 3.05 s → 0.08 s。
+- **测试**：`CohereLiveIntegrationTests` 用真实 Nano 跑 zh / zh×9 / jfk×6（> 60 s，跨 35 s 块），断言定稿只增不改、
+  时间不重叠、整理全文 == 离线转写、实时全文与之 CER ≤ 15%；权重取 `AX_COHERE_ROOT` ▸ App 沙盒，缺失即跳过。
