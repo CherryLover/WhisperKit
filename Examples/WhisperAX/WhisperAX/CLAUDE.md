@@ -25,7 +25,8 @@ WhisperAX/                        App target
 
 ```
 AXMacScene ─► AppStore（App 级）─┬─► 主窗口 ─► route
-                                 └─► 08 菜单栏快速录音（⌥Space，结果进剪贴板 + 历史）
+                                 ├─► Settings 窗口（⌘,）+ 文件菜单（⌘N / ⌘O / ⌘R）
+                                 └─► 08 菜单栏快速录音（默认 ⌥Space，可改；结果进剪贴板 + 历史）
 AppStore(route) ──► 01 引导 / 02 就绪 / 03 录音 / 04 转写·整理 / 05 结果 / 07 异常
    ├─ ModelRegistry ──► [WhisperProvider, CohereProvider]（只经协议）
    ├─ LiveSession ──► AudioCapture + LiveTranscriber（引擎无关，反复识别未定稿窗口）
@@ -47,3 +48,5 @@ AppStore(route) ──► 01 引导 / 02 就绪 / 03 录音 / 04 转写·整理 
 - 2026-12-11 fork 重置到 upstream；重新实现本地化（xcstrings）与自动上传（新 Upload/ 模块）。旧实现备份于 `legacy/develop-2024`。
 - 2026-12-11 Mac 端切到 AXKit/AXMacUI 新界面（设计稿 01–07 + 模型选择 + 设置）；WhisperProvider 落地。
 - 2026-12-12 Mac 08 菜单栏快速录音：NSStatusItem 面板 + Carbon ⌥Space；入口改为 `AXMacScene`，AppStore 提到 App 级。
+- 2026-12-13 Mac 导航：侧栏 / 结果页 / 进度页「新录音」入口 + ⌘N；设置改为标准 Settings 窗口（⌘,，五个 tab）；
+  快速录音快捷键可自定义（按键录制 · 冲突提示 · 动态重注册）。

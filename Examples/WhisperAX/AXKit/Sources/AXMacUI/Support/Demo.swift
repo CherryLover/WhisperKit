@@ -25,6 +25,8 @@ enum Demo {
     static var editingIndex: Int? { state == "result" ? 2 : nil }
     static var playbackTime: Double { state == "result" ? 8 : 0 }
     static var exportOpen: Bool { state == "export" }
+    /// 设置是独立窗口：-AXDemoState settings 或 -AXOpenSheet settings 时启动后打开它（停在上次的 tab）。
+    static var opensSettings: Bool { state == "settings" || DemoAuto.openSheet == "settings" }
 
     // ─── 入口 ──────────────────────────────────────────────────────
 
@@ -64,7 +66,6 @@ enum Demo {
         case "nospeech": showNoSpeech(app)
         case "mic": app.route = .micDenied
         case "models": app.sheet = .models
-        case "settings": app.sheet = .settings
         case "menubar": app.live = DemoData.quickSession(); app.route = .recording
         case "menubar-done": app.quickCopied = DemoData.quickText
         default: break

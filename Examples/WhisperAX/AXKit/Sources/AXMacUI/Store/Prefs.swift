@@ -26,11 +26,19 @@ enum Prefs {
 
     // 菜单栏快速录音
     static let menuBarIcon = "ax.menuBarIcon"      // 显示菜单栏图标
-    static let quickHotKey = "ax.quickHotKey"      // ⌥Space 全局快捷键
+    static let quickCombo = "ax.quickCombo"        // 全局快捷键 KeyCombo.encoded；"" = 已清除；缺省 ⌥Space
+
+    // 设置窗口
+    static let settingsTab = "ax.settingsTab"      // SettingsTab.rawValue：上次停在哪个 tab
 
     static func register(_ defaults: UserDefaults = .standard) {
         defaults.register(defaults: [showTimestamps: true, keepAudio: true, compute: WhisperTuning.Compute.auto.rawValue,
-                                     menuBarIcon: true, quickHotKey: true])
+                                     menuBarIcon: true])
+    }
+
+    /// 快速录音的全局快捷键；nil = 用户清除了。
+    static var quickKey: KeyCombo? {
+        KeyCombo.stored(UserDefaults.standard.string(forKey: quickCombo))
     }
 
     /// Whisper 引擎的调参，每次 load / transcribe 时现读。

@@ -6,7 +6,9 @@ import UniformTypeIdentifiers
 // │ AXMacScene：Mac 端入口（App 只写一行 AXMacScene()）                  │
 // │                                                                  │
 // │   AppStore（App 级，唯一）─┬─► WindowGroup(main) ─► AXMacRoot       │
-// │                           └─► MenuBarController（菜单栏 + ⌥Space）  │
+// │                           ├─► Settings（⌘, 标准设置窗口）            │
+// │                           ├─► AppCommands（文件菜单 ⌘N / ⌘O / ⌘R）   │
+// │                           └─► MenuBarController（菜单栏 + 全局热键）│
 // │                                                                  │
 // │ AppStore 挂在 Scene 上而不是窗口上：主窗口关掉，菜单栏照样能录。      │
 // └──────────────────────────────────────────────────────────────────┘
@@ -26,6 +28,45 @@ public struct AXMacScene: Scene {
                 .environment(app)
                 .frame(minWidth: 960, minHeight: 640)
         }
+        .commands { AppCommands(app: app) }
+        Settings {
+            SettingsView().environment(app)
+        }
+    }
+
+    /// 把主窗口叫到前台；关掉了就重开一个（菜单栏面板、⌘N / ⌘O 共用）。
+    @MainActor static func showMain(_ open: OpenWindowAction) {
+        NSApp.activate(ignoringOtherApps: true)
+        // SwiftUI 给 WindowGroup 窗口的 identifier 形如 "main-AppWindow-1"；关掉的窗口不算
+        let existing = NSApp.windows.first {
+            $0.identifier?.rawValue.hasPrefix(mainWindow) == true && ($0.isVisible || $0.isMiniaturized)
+        }
+        existing.map { $0.makeKeyAndOrderFront(nil) } ?? open(id: mainWindow)
+    }
+}
+
+// ─── 文件菜单：App 内快捷键的唯一出处（按键定义见 AppShortcuts）──────
+
+/// 换掉 WindowGroup 默认的「新建窗口 ⌘N」。动作自身会挡住忙碌时的误触，菜单项不另做禁用。
+private struct AppCommands: Commands {
+    let app: AppStore
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button(L("New recording")) { run(app.newRecording) }
+                .keyboardShortcut(AppShortcuts.newRecording.keyboardShortcut)
+            Button(L("Open file")) { run(app.chooseFile) }
+                .keyboardShortcut(AppShortcuts.openFile.keyboardShortcut)
+            Divider()
+            Button(L("Start / stop recording")) { run(app.toggleRecording) }
+                .keyboardShortcut(AppShortcuts.toggleRecording.keyboardShortcut)
+        }
+    }
+
+    private func run(_ action: () -> Void) {
+        AXMacScene.showMain(openWindow)
+        action()
     }
 }
 
@@ -38,12 +79,13 @@ public struct AXMacScene: Scene {
 // │   │ 模型 ⚙   ││                                                │   │
 // │   └─────────┘└────────────────────────────────────────────────┘   │
 // │                                                                  │
-// │ 全窗口可拖入文件（可多个，排队依次转写）；⌘R 录音 / 停止，⌘O 打开。  │
+// │ 全窗口可拖入文件（可多个，排队依次转写）；快捷键在 AppCommands。      │
 // └──────────────────────────────────────────────────────────────────┘
 
 struct AXMacRoot: View {
     @Environment(AppStore.self) private var app
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         @Bindable var app = app
@@ -63,13 +105,7 @@ struct AXMacRoot: View {
             app.openFiles(urls)
             return true
         }
-        .background { shortcuts }
-        .sheet(item: $app.sheet) { sheet in
-            switch sheet {
-            case .models: ModelPickerSheet().environment(app)
-            case .settings: SettingsSheet().environment(app)
-            }
-        }
+        .sheet(item: $app.sheet) { _ in ModelPickerSheet().environment(app) }
         .task { await boot() }
     }
 
@@ -78,25 +114,9 @@ struct AXMacRoot: View {
         guard !app.didBoot else { return }
         app.didBoot = true
         let open = openWindow
-        MenuBarController.install(app) {
-            NSApp.activate(ignoringOtherApps: true)
-            // SwiftUI 给 WindowGroup 窗口的 identifier 形如 "main-AppWindow-1"；关掉的窗口不算
-            let existing = NSApp.windows.first {
-                $0.identifier?.rawValue.hasPrefix(AXMacScene.mainWindow) == true && ($0.isVisible || $0.isMiniaturized)
-            }
-            existing.map { $0.makeKeyAndOrderFront(nil) } ?? open(id: AXMacScene.mainWindow)
-        }
+        MenuBarController.install(app) { AXMacScene.showMain(open) }
         await Demo.boot(app)
-    }
-
-    /// 隐藏按钮承载快捷键，不改 App 的 Scene / Commands。
-    private var shortcuts: some View {
-        ZStack {
-            Button("") { app.toggleRecording() }.keyboardShortcut("r", modifiers: .command)
-            Button("") { app.chooseFile() }.keyboardShortcut("o", modifiers: .command)
-        }
-        .opacity(0)
-        .allowsHitTesting(false)
+        if Demo.opensSettings { openSettings() }
     }
 }
 

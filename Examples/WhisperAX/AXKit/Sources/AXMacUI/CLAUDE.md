@@ -4,19 +4,21 @@
 
 ```
 AXMacUI/
-├── AXMacRoot.swift          入口：AXMacScene（App 级 AppStore + 主窗口）· AXMacRoot（侧栏 + 主区域；拖放、⌘R / ⌘O）
+├── AXMacRoot.swift          入口：AXMacScene（App 级 AppStore + 主窗口 + Settings 窗口）· AppCommands（文件菜单 ⌘N / ⌘O / ⌘R）
+│                            · AXMacRoot（侧栏 + 主区域；拖放）
 ├── Store/                   状态（@Observable，主线程）
-│   ├── AppStore.swift       唯一状态源：route / sheet / 历史 / 上传；WorkState（转写进度）
+│   ├── AppStore.swift       唯一状态源：route / sheet / 历史 / 上传 / 新录音（canStartNew）；WorkState（转写进度）
 │   ├── AppStore+Flows.swift 录音、文件队列、整理全文 → 同一条「识别 → 保存 → 上传」路径
 │   ├── FileQueue.swift      批量文件排队表（纯值类型）：waiting → running → 出队 / failed
 │   ├── LiveSession.swift    一次录音 = AudioSource + LiveTranscriber + 波形；暂停 / 换麦克风
 │   ├── ModelRegistry.swift  拍平所有 Provider：安装状态、下载 / 取消 / 删除、选中、引擎缓存（加载即 1 s 静音预热；use = 选中 + 后台预加载）
 │   ├── Record.swift         Record / UploadReport；按日期分组、全文搜索、标题
 │   ├── RecordStore.swift    磁盘：Records/<uuid>/record.json + audio.wav
-│   └── Prefs.swift          UserDefaults 键（上传四键与旧版共享）+ WhisperTuning 注入
+│   └── Prefs.swift          UserDefaults 键（上传四键与旧版共享；快速录音组合 ax.quickCombo）+ WhisperTuning 注入
 ├── MenuBar/                 08 菜单栏快速录音（主窗口关掉也能用）
-│   ├── MenuBarController.swift NSStatusItem + NSPopover；⌥Space / Esc 热键；跟随偏好与 AppStore
-│   ├── HotKey.swift         Carbon RegisterEventHotKey：全局快捷键，无需辅助功能权限
+│   ├── MenuBarController.swift NSStatusItem + NSPopover；快速录音 / Esc 热键（偏好变了即重注册，结果写回 quickKeyFailed）
+│   ├── HotKey.swift         Carbon RegisterEventHotKey：全局快捷键，无需辅助功能权限；isRegistered 报告占用
+│   ├── KeyCombo.swift       快捷键值类型（纯逻辑）：编解码 · 按键事件 → 组合 · 显示 · 冲突校验；AppShortcuts（App 内快捷键唯一出处）
 │   ├── QuickFlow.swift      AppStore 扩展：toggle / 完成并复制 / Esc 放弃 / 剪贴板；quickPhase
 │   └── QuickPanel.swift     面板四态：空闲 · 录音中 · 整理中 · 已复制
 ├── Audio/                   音频（纯逻辑，无 UI）
@@ -39,10 +41,13 @@ AXMacUI/
 │   └── DemoData.swift       演示态样例数据
 ├── Views/
 │   ├── Theme.swift          颜色、按钮样式、进度条、页头
-│   ├── Sidebar/             SidebarView（搜索 · 历史分组 · 模型芯片 · 设置）+ QueueSection（转写队列）
+│   ├── Sidebar/             SidebarView（搜索 + 新录音 · 历史分组 · 模型芯片 · 设置）+ QueueSection（转写队列）
+│   │                        NewRecordingButton 也用在结果页 / 进度页页头
 │   ├── Screens/             01 Onboarding · 02 Home · 03 Recording · 04 Working ·
 │   │                        05 Result + ResultBar · 07 ErrorViews
-│   ├── Sheets/              ModelPicker · Settings · 06 ExportMenu（popover）
+│   ├── Sheets/              ModelPicker · 06 ExportMenu（popover）
+│   ├── Settings/            设置窗口（SwiftUI Settings scene，⌘,）：SettingsView（通用 · 录音 · 上传 · 高级）·
+│   │                        ShortcutsTab（快捷键 + 按键录制控件）· SettingsParts（分组 / 行等积木）
 │   └── Parts/ModelBits.swift 徽章 + DownloadAction（下载 / 进度 / 取消 / 失败重试）
 └── Resources/Localizable.xcstrings   en 源 + zh-Hans，key = 英文原文
 ```
@@ -75,11 +80,19 @@ AXMacUI/
 - **保留原始音频**（`ax.keepAudio`，默认开）：关闭后不写 audio.wav；自动上传用内存里的采样照常发音频；
   之后的重试 / 再上传只能发文本，音频通道明确记为「未保留原始音频」失败，不发空 WAV。
 - **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|queue|menubar|menubar-idle|menubar-done`
-  用临时目录渲染样例数据（menubar* 自动弹出菜单栏面板，见 Demo.swift）；以下 -AXAuto* 见 DemoAuto.swift：`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
+  用临时目录渲染样例数据（settings = 启动后打开设置窗口，停在上次的 tab）（menubar* 自动弹出菜单栏面板，见 Demo.swift）；以下 -AXAuto* 见 DemoAuto.swift：`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
   日志 `[AXAuto] record …` 每条记录一行；
   `-AXAutoQuick <沙盒内 wav>` 用 FileAudioSource 回放代替麦克风走一遍快速录音，结束后剪贴板应是转写文字（`pbpaste` 核对）；
   `-AXAutoLive <沙盒内路径>` 把文件当麦克风按真实节奏「录」一遍：录音 → 停止 → 整理全文 → 保存 → 上传，
   日志打印实时全文与每轮识别耗时（`[AXAuto] tick …`）。远程验证不需要点麦克风授权。
+- **快捷键**：App 内（⌘N 新录音 / ⌘O / ⌘R / ⌘,）全部定义在 `AppShortcuts`，文件菜单、设置页、冲突校验共用；
+  ⌘N 换掉了 WindowGroup 默认的「新建窗口」。全局快速录音默认 ⌥Space，存 `ax.quickCombo`（`"修饰键:键码"`，`""` = 清除）。
+  录制时 `app.capturingShortcut` 让 MenuBarController 先注销全局热键，Esc 取消；`KeyCombo.problem` 挡住
+  无修饰键 / App 内 / 系统保留组合，被别的 App 占用由 `HotKey.isRegistered` → `app.quickKeyFailed` 就地提示。
+  日志 `[AXHotKey] register … → ok|failed` / `unregister …` / `recorded …`。
+- **设置是独立窗口**：入口有 App 菜单「设置…」、⌘,、侧栏按钮、「检查地址」（先 `SettingsTab.upload.select()` 再 `openSettings()`）。
+  录音 tab 里给「录音时显示悬浮气泡」预留了位置（feature/mac-bubble）。
+- **NSStatusItem.isVisible 只在变化时赋值**：它会自动写 UserDefaults，无条件赋值会经 didChangeNotification 无限递归。
 - **快速录音只多一个标志**：`LiveSession.copyWhenDone` → `WorkState.copyWhenDone` → `finish` 末尾复制。不要另起识别 / 保存路径。
 - **实时链路的性能依据**（M4 Max + Cohere Nano，`CohereLiveIntegrationTests` 实测）：一轮识别 p50 ≈ 0.15–0.19 s、
   p95 ≈ 0.2–0.3 s，远小于 1 s 步长；窗口靠停顿切刀稳定在 ≤ 8 s。首轮的一次性 MLX 预热（≈ 3 s）由 `ModelRegistry` 在加载时用 1 s 静音吃掉，

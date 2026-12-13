@@ -22,7 +22,7 @@ final class AppStore {
     }
 
     enum Sheet: String, Identifiable {
-        case models, settings
+        case models
         var id: String { rawValue }
     }
 
@@ -40,6 +40,10 @@ final class AppStore {
     var queue = FileQueue()
     /// 快速录音刚复制到剪贴板的文字；非空时菜单栏面板显示「已复制」提示。
     var quickCopied: String?
+    /// 设置里正在录制新的快速录音快捷键：期间全局热键让出，按下去不会触发录音。
+    var capturingShortcut = false
+    /// 快速录音快捷键注册失败（多半被别的 App 占用）；设置页就地提示。
+    var quickKeyFailed = false
     @ObservationIgnored var didBoot = false
     /// 录音的音频来源：默认麦克风；-AXAutoLive / -AXAutoQuick 换成文件回放。
     @ObservationIgnored var makeSource: () -> any AudioSource = { AudioCapture() }
@@ -79,6 +83,16 @@ final class AppStore {
     func goHome() {
         guard route != .recording, route != .working else { return }
         route = .home
+    }
+
+    /// 「新录音」入口（侧栏 / 页头 / ⌘N）此刻能否用：录音、转写中不能；转写失败的错误卡片可以直接离开。
+    var canStartNew: Bool { route != .recording && (route != .working || work?.error != nil) }
+
+    /// ⌘N / 「新录音」：回到首页准备录音。录音、转写中原地不动（入口本身也是禁用的）。
+    func newRecording() {
+        guard canStartNew else { return }
+        if work != nil { dismissWork() }
+        goHome()
     }
 
     func update(_ record: Record) {
