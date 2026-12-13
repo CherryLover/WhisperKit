@@ -21,7 +21,8 @@ enum WhisperCatalog {
             descriptor: ModelDescriptor(
                 id: "whisper-large-v3-turbo", displayName: "Whisper Large v3 Turbo", runtime: .coreML,
                 summary: "High accuracy, 99 languages, stable on Chinese",
-                approxBytes: 632_000_000, badge: .recommended, languages: nil),
+                approxBytes: 632_000_000, badge: .recommended, languages: nil,
+                capabilities: Capabilities(timestamps: .segment)),
             variant: "openai_whisper-large-v3-v20240930_turbo_632MB",
             tokenizer: .largev3
         ),
@@ -29,7 +30,8 @@ enum WhisperCatalog {
             descriptor: ModelDescriptor(
                 id: "whisper-small", displayName: "Whisper Small", runtime: .coreML,
                 summary: "Fastest, fits older Macs, slightly less accurate",
-                approxBytes: 487_000_000, badge: .fastest, languages: nil),
+                approxBytes: 487_000_000, badge: .fastest, languages: nil,
+                capabilities: Capabilities(timestamps: .segment)),
             variant: "openai_whisper-small",
             tokenizer: .small
         ),

@@ -22,6 +22,13 @@ struct Record: Codable, Identifiable, Hashable, Sendable {
     var modelName: String
     var segments: [TranscriptSegment]
     var upload: UploadReport?
+    /// 识别用的模型 id 与运行方式（CoreML / MLX / Cloud）；旧记录没有，为 nil。
+    var modelID: String?
+    var runtime: String?
+    /// 这条记录的云端花费（USD，本机估算）；本地模型为 nil。
+    var cost: Double?
+    /// 引擎附注（如「超过 15 分钟，未区分说话人」）。
+    var notes: [TranscriptNote]?
 
     var text: String { segments.joinedText }
     var isEmpty: Bool { text.isEmpty }

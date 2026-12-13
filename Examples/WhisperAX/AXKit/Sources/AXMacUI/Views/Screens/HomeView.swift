@@ -11,9 +11,7 @@ struct HomeView: View {
         VStack(spacing: 0) {
             PageHeader { Text(L("New recording")).font(.system(size: 14, weight: .semibold)); Spacer() }
             dropZone.padding(24)
-            Label(L("All transcription happens on this Mac"), systemImage: "lock")
-                .font(.system(size: 12)).foregroundStyle(Theme.secondary)
-                .frame(height: 40)
+            PrivacyLine().frame(height: 40)
         }
     }
 
@@ -35,6 +33,33 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(hex: 0xD6D6D0), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+    }
+}
+
+/// 首页底部隐私提示：只有两种说法，跟着当前模型走（设计稿 ModeIndicators）。
+private struct PrivacyLine: View {
+    @Environment(AppStore.self) private var app
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let model = app.registry.selected, model.capabilities.uploadsAudio {
+                Image(systemName: "cloud")
+                Text(app.registry.state(model.id) == .installed ? L("Audio is uploaded to Google for recognition")
+                                                                : L("Audio is uploaded to Google for recognition · unavailable right now"))
+            } else {
+                Image(systemName: "lock")
+                Text(L("All transcription happens on this Mac"))
+            }
+            Button(L("Change model")) { app.sheet = .models }
+                .buttonStyle(.plain).underline().foregroundStyle(Theme.ink).padding(.leading, 4)
+        }
+        .font(.system(size: 12))
+        .foregroundStyle(tint)
+    }
+
+    private var tint: Color {
+        guard let model = app.registry.selected, model.capabilities.uploadsAudio else { return Color(hex: 0x4A4A46) }
+        return app.registry.state(model.id) == .installed ? CloudColors.cloudInk : CloudColors.warnInk
     }
 }
 

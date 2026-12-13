@@ -32,6 +32,8 @@ final class LiveTranscriber {
     var language: String?
     /// 未设置引擎时只录音不出字（例如模型还在加载）。
     var engine: (any TranscriptionEngine)?
+    /// 原生流式中断的原因（录音继续，停止后照常整理全文）。
+    var liveError: CloudError?
 
     var options: TranscribeOptions
     /// 两次识别之间至少新增多少秒音频。
@@ -130,5 +132,74 @@ final class LiveTranscriber {
     private func shifted(_ segments: [TranscriptSegment], by start: Int) -> [TranscriptSegment] {
         let offset = Double(start) / rate
         return segments.map { TranscriptSegment(start: $0.start + offset, end: $0.end + offset, text: $0.text) }
+    }
+}
+
+// ─── 实时策略：一处决定怎么出字 ─────────────────────────────────────
+//
+//   引擎实现 StreamingTranscriptionEngine ─► NativeLive（喂采样，收 partial / final）
+//   否则                                  ─► WindowedLive（上面的 tick 循环）
+//
+// 两者写的是同一组状态（confirmed 黑字 / hypothesis 灰字），录音页与气泡无需区分。
+
+@MainActor
+protocol LiveStrategy: Sendable {
+    /// 跑到所在 Task 被取消为止。
+    func run(_ transcriber: LiveTranscriber) async
+}
+
+@MainActor
+enum LiveStrategies {
+    static func `for`(_ engine: any TranscriptionEngine) -> any LiveStrategy {
+        (engine as? any StreamingTranscriptionEngine).map(NativeLive.init) ?? WindowedLive()
+    }
+}
+
+struct WindowedLive: LiveStrategy {
+    func run(_ transcriber: LiveTranscriber) async { await transcriber.run() }
+}
+
+/// 原生流式：每 100 ms 把新采样喂给引擎；停止（取消）后送完尾巴、等最后的定稿再退出。
+struct NativeLive: LiveStrategy {
+    let engine: any StreamingTranscriptionEngine
+
+    func run(_ transcriber: LiveTranscriber) async {
+        let stream: any TranscriptionStream
+        do {
+            stream = try await engine.openStream(options: transcriber.options)
+        } catch {
+            transcriber.liveError = error as? CloudError ?? .network
+            return
+        }
+        let listener = Task { for await event in stream.events { transcriber.receive(event) } }
+        var fed = 0
+        while !Task.isCancelled {
+            fed = transcriber.feed(stream, from: fed)
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        let tail = Array(transcriber.samples[fed...])
+        await Task { stream.feed(tail); await stream.finish() }.value   // 不继承取消
+        await listener.value
+    }
+}
+
+extension LiveTranscriber {
+    /// 把 [from ..< 末尾] 的新采样交给流，返回新的游标。
+    func feed(_ stream: any TranscriptionStream, from start: Int) -> Int {
+        guard samples.count > start else { return start }
+        stream.feed(Array(samples[start...]))
+        return samples.count
+    }
+
+    /// 流事件 → 黑字 / 灰字。原生流式的定稿没有时间戳：按「上一段结束 → 当前录音时长」记。
+    func receive(_ event: StreamEvent) {
+        switch event {
+        case .partial(let text): hypothesis = text
+        case .final(let text):
+            confirmed.append(TranscriptSegment(start: confirmed.last?.end ?? 0, end: duration, text: text))
+            hypothesis = ""
+        case .session: break
+        case .failed(let error): liveError = error
+        }
     }
 }

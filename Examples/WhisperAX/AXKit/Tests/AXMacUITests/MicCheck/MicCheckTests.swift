@@ -134,7 +134,7 @@ final class MicMonitorTests: XCTestCase {
     func testLevelsFlowAndTestTakeIsTranscribed() async throws {
         let heard = Heard()
         let source = FileAudioSource(samples: tone(8), speed: 20)
-        let monitor = MicMonitor(source: source) { samples in heard.chunks += 1; heard.samples = samples; return "hi" }
+        let monitor = MicMonitor(source: source) { samples in heard.chunks += 1; heard.samples = samples; return MicHeard(text: "hi", model: "Local") }
         await monitor.start(device: nil)
         monitor.beginTest()
         while case .recording = monitor.test.phase { try await Task.sleep(for: .milliseconds(20)) }
@@ -145,6 +145,7 @@ final class MicMonitorTests: XCTestCase {
         XCTAssertEqual(heard.chunks, 1)
         XCTAssertEqual(heard.samples.count, MicTest.limit, "满 5 秒自动结束并识别")
         XCTAssertEqual(monitor.test.phase, .heard("hi"))
+        XCTAssertEqual(monitor.heardBy?.model, "Local", "记下是哪个本机模型识别的")
         XCTAssertEqual(monitor.player?.canPlay, true)
     }
 
@@ -160,7 +161,7 @@ final class MicMonitorTests: XCTestCase {
     }
 
     func testStopReleasesAndDropsLateChunks() async {
-        let monitor = MicMonitor(source: FileAudioSource(samples: tone(1))) { _ in "x" }
+        let monitor = MicMonitor(source: FileAudioSource(samples: tone(1))) { _ in MicHeard(text: "x", model: "Local") }
         monitor.stop()
         await monitor.start(device: nil)                    // 等权限期间已 stop：不再开
         monitor.receive(constant(0.1), 0.5)

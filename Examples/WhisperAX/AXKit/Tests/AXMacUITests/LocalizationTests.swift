@@ -30,5 +30,5 @@ final class LocalizationTests: XCTestCase {
     }
 
     /// 中英文写法相同的 key。
-    private static let sameInBoth: Set<String> = ["GPU", "Markdown"]
+    private static let sameInBoth: Set<String> = ["GPU", "Markdown", "Google AI Studio ↗"]
 }

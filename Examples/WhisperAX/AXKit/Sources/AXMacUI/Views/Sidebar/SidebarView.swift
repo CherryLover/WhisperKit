@@ -214,25 +214,13 @@ struct RowShell<Content: View>: View {
 private struct ModelFooter: View {
     @Environment(AppStore.self) private var app
     @Environment(\.openSettings) private var openSettings
+    @State private var switching = false
 
     var body: some View {
         HStack(spacing: 8) {
-            Button { app.sheet = .models } label: {
-                HStack(spacing: 8) {
-                    Circle().fill(app.registry.selected == nil ? Color(hex: 0xB8B8B2) : Color(hex: 0x2F9E58))
-                        .frame(width: 8, height: 8)
-                    Text(app.registry.selected?.displayName ?? L("No model downloaded"))
-                        .font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 10)
-                .frame(height: 36)
-                .background(Theme.field, in: RoundedRectangle(cornerRadius: 8))
-                .contentShape(Rectangle())
-                .contentTransition(.opacity)
-                .motion(value: app.registry.selected?.id)
-            }
-            .buttonStyle(.axPress)
+            Button { switching.toggle() } label: { ModelChip() }
+                .buttonStyle(.axPress)
+                .popover(isPresented: $switching, arrowEdge: .top) { ModelSwitcher { switching = false } }
             Button { openSettings() } label: {
                 Image(systemName: "slider.horizontal.3").font(.system(size: 15))
                     .frame(width: 36, height: 36).contentShape(Rectangle())

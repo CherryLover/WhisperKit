@@ -5,14 +5,14 @@ import SwiftUI
 // ┌──────────────────────────────────────────────────────────────────┐
 // │ 设置窗口（SwiftUI Settings scene：App 菜单「设置…」/ ⌘, / 侧栏按钮）   │
 // │                                                                  │
-// │   通用 · 录音 · 快捷键 · 上传 · 高级                                 │
+// │   通用 · 录音 · 云端 · 快捷键 · 上传 · 高级（设计稿 SetTabs）          │
 // │                                                                  │
 // │ 全部是 @AppStorage，键见 Prefs；上传四个键与旧版共享。                 │
 // │ 停在哪个 tab 也是偏好（Prefs.settingsTab）：「检查地址」可直接带去上传。 │
 // └──────────────────────────────────────────────────────────────────┘
 
 enum SettingsTab: String {
-    case general, recording, shortcuts, upload, advanced
+    case general, recording, cloud, shortcuts, upload, advanced
 
     /// 让设置窗口停在这个 tab（已打开则立即切换，否则下次打开时生效）。
     func select() { UserDefaults.standard.set(rawValue, forKey: Prefs.settingsTab) }
@@ -27,6 +27,8 @@ struct SettingsView: View {
                 .tag(SettingsTab.general.rawValue)
             RecordingTab().tabItem { Label(L("Record"), systemImage: "mic") }
                 .tag(SettingsTab.recording.rawValue)
+            CloudTab().tabItem { Label(L("Cloud"), systemImage: "cloud") }
+                .tag(SettingsTab.cloud.rawValue)
             ShortcutsTab().tabItem { Label(L("Shortcuts"), systemImage: "keyboard") }
                 .tag(SettingsTab.shortcuts.rawValue)
             UploadTab().tabItem { Label(L("Upload"), systemImage: "arrow.up.circle") }
