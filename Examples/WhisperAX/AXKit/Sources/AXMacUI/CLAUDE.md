@@ -21,6 +21,9 @@ AXMacUI/
 │   ├── KeyCombo.swift       快捷键值类型（纯逻辑）：编解码 · 按键事件 → 组合 · 显示 · 冲突校验；AppShortcuts（App 内快捷键唯一出处）
 │   ├── QuickFlow.swift      AppStore 扩展：toggle / 完成并复制 / Esc 放弃 / 剪贴板；quickPhase
 │   └── QuickPanel.swift     面板四态：空闲 · 录音中 · 整理中 · 已复制
+├── Overlay/                 录音悬浮气泡（主窗口录音 / 快速录音都显示；开关 ax.recordingBubble 默认开，在设置 › 录音 › 录音时）
+│   ├── BubbleController.swift NSPanel（不抢焦点、全空间、全屏之上）；跟随 app.live 淡入淡出，贴活跃屏幕底部居中
+│   └── BubbleView.swift     纯视图：红点 · 计时 · 波纹（复用 LiveSession.levels）· 悬停停止；下行单行实时字
 ├── Audio/                   音频（纯逻辑，无 UI）
 │   ├── AudioSource.swift    录音来源协议 + FileAudioSource（文件按真实节奏回放，代替麦克风）+ 电平
 │   ├── AudioCapture.swift   AudioSource 的麦克风实现：AVAudioEngine → 16kHz 单声道 Float
@@ -68,7 +71,8 @@ AXMacUI/
 ```
 
 **AppStore 的归属**：挂在 `AXMacScene` 的 `@State` 上（App 级），主窗口只是它的一个视图；
-`MenuBarController` 在第一个窗口出现时装一次，之后与窗口生死无关。
+`MenuBarController` / `BubbleController` 在第一个窗口出现时装一次，之后与窗口生死无关。
+两者都只是 AppStore 的观察者（`withObservationTracking` 跟随 `app.live`），业务流里没有任何显示 / 隐藏调用。
 
 ## 约定
 
@@ -79,8 +83,8 @@ AXMacUI/
   失败项留在侧栏队列里（✕ 清除），不阻塞后面的文件；只剩它一个时进度页显示错误卡片。
 - **保留原始音频**（`ax.keepAudio`，默认开）：关闭后不写 audio.wav；自动上传用内存里的采样照常发音频；
   之后的重试 / 再上传只能发文本，音频通道明确记为「未保留原始音频」失败，不发空 WAV。
-- **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|queue|menubar|menubar-idle|menubar-done`
-  用临时目录渲染样例数据（settings = 启动后打开设置窗口，停在上次的 tab）（menubar* 自动弹出菜单栏面板，见 Demo.swift）；以下 -AXAuto* 见 DemoAuto.swift：`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
+- **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|queue|menubar|menubar-idle|menubar-done|bubble`
+  用临时目录渲染样例数据（settings = 启动后打开设置窗口，停在上次的 tab）（menubar* 自动弹出菜单栏面板；bubble 显示悬浮气泡，其他演示态不显示气泡；`-AXDemoAppearance dark|light` 强制外观，见 Demo.swift）；以下 -AXAuto* 见 DemoAuto.swift：`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
   日志 `[AXAuto] record …` 每条记录一行；
   `-AXAutoQuick <沙盒内 wav>` 用 FileAudioSource 回放代替麦克风走一遍快速录音，结束后剪贴板应是转写文字（`pbpaste` 核对）；
   `-AXAutoLive <沙盒内路径>` 把文件当麦克风按真实节奏「录」一遍：录音 → 停止 → 整理全文 → 保存 → 上传，

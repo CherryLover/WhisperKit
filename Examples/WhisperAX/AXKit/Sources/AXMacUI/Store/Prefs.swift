@@ -31,9 +31,12 @@ enum Prefs {
     // 设置窗口
     static let settingsTab = "ax.settingsTab"      // SettingsTab.rawValue：上次停在哪个 tab
 
+    // 录音悬浮气泡
+    static let recordingBubble = "ax.recordingBubble"  // 录音时屏幕底部显示气泡
+
     static func register(_ defaults: UserDefaults = .standard) {
         defaults.register(defaults: [showTimestamps: true, keepAudio: true, compute: WhisperTuning.Compute.auto.rawValue,
-                                     menuBarIcon: true])
+                                     menuBarIcon: true, recordingBubble: true])
     }
 
     /// 快速录音的全局快捷键；nil = 用户清除了。

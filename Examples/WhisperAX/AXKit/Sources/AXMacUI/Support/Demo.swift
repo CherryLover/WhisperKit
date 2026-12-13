@@ -1,3 +1,4 @@
+import AppKit
 import AXEngine
 import Foundation
 
@@ -9,6 +10,8 @@ import Foundation
 // │       finalize · result · export · upload-failed · nospeech ·     │
 // │       mic · models · settings · queue ·                          │
 // │       menubar · menubar-idle · menubar-done（菜单栏面板，自动弹出） │
+// │       bubble（录音悬浮气泡：样例文字 + 波纹；其他演示态不显示气泡）  │
+// │   -AXDemoAppearance dark|light   强制深 / 浅色（截图两种外观用）   │
 // │   不带 -AXDemoState 时走真实启动，再交给 DemoAuto（-AXAuto* 自动化）  │
 // │                                                                  │
 // │ Release 构建里 state 恒为 nil，以下逻辑全部短路。                     │
@@ -39,6 +42,7 @@ enum Demo {
     }
 
     static func boot(_ app: AppStore) async {
+        forceAppearance()
         guard let state else {
             await app.boot()
             app.registry.prepare()
@@ -51,6 +55,15 @@ enum Demo {
         MenuBarController.shared?.showPanel()
     }
 
+    /// 不跟随系统外观，直接按参数指定深 / 浅色。
+    private static func forceAppearance() {
+        #if DEBUG
+        let names = ["dark": NSAppearance.Name.darkAqua, "light": .aqua]
+        guard let name = UserDefaults.standard.string(forKey: "AXDemoAppearance").flatMap({ names[$0] }) else { return }
+        NSApp.appearance = NSAppearance(named: name)
+        #endif
+    }
+
     // ─── 演示态 ────────────────────────────────────────────────────
 
     private static func apply(_ state: String, to app: AppStore) {
@@ -58,7 +71,7 @@ enum Demo {
         seedModels(app, ready: ready, failed: state == "model-failed")
         if ready { DemoData.records(now: .now).reversed().forEach { app.insert($0, samples: []) } }
         switch state {
-        case "recording": app.live = DemoData.liveSession(); app.route = .recording
+        case "recording", "bubble": app.live = DemoData.liveSession(); app.route = .recording
         case "progress", "finalize": app.work = DemoData.work(finalize: state == "finalize"); app.route = .working
         case "queue": showQueue(app)
         case "result", "export": app.route = .record(app.records[0].id)

@@ -31,6 +31,8 @@ final class MenuBarController {
     private var cancelKey: HotKey?
     private var dismiss: Task<Void, Never>?
     private var prefsObserver: NSObjectProtocol?
+    /// 最后一次应用的图标可见性；以它为准而不是 item.isVisible（见 applyPrefs）。
+    private var shownIcon: Bool?
 
     /// 只装一次；openMain 用来在主窗口关掉后重新打开它。
     static func install(_ app: AppStore, openMain: @escaping () -> Void) {
@@ -76,10 +78,14 @@ final class MenuBarController {
     // ─── 偏好 ──────────────────────────────────────────────────────
 
     private func applyPrefs() {
-        // 只在真的变了才设：NSStatusItem 会把可见性自动存进 UserDefaults，
-        // 无条件赋值 ─► didChangeNotification ─► 又回到这里，关掉图标时无限递归崩溃。
+        // NSStatusItem 设 isVisible 时会把可见性写进 UserDefaults，并在 isVisible 真正翻转之前
+        // 同步发出 didChangeNotification ─► 重入这里。所以比较的是自己记下的 shownIcon，
+        // 且先记再设：重入时已相等，直接跳过（否则关掉图标会无限递归崩溃）。
         let visible = UserDefaults.standard.bool(forKey: Prefs.menuBarIcon)
-        if item.isVisible != visible { item.isVisible = visible }
+        if shownIcon != visible {
+            shownIcon = visible
+            item.isVisible = visible
+        }
         applyQuickKey()
     }
 

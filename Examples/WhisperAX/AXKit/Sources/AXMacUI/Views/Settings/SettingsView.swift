@@ -80,6 +80,7 @@ private struct GeneralTab: View {
 private struct RecordingTab: View {
     @AppStorage(Prefs.micDevice) private var mic = ""
     @AppStorage(Prefs.menuBarIcon) private var icon = true
+    @AppStorage(Prefs.recordingBubble) private var bubble = true
     @AppStorage(Prefs.quickCombo) private var quick = KeyCombo.quickDefault.encoded
 
     var body: some View {
@@ -99,7 +100,10 @@ private struct RecordingTab: View {
                 SettingsRow(title: L("Show menu bar icon"), note: L("Quick record from the menu bar, even with the window closed")) {
                     Toggle("", isOn: $icon).tint(Theme.toggleGreen)
                 }
-                // 预留：「录音时显示悬浮气泡」开关放在这里（feature/mac-bubble）
+                SettingsRow(title: L("Show floating bubble while recording"),
+                            note: L("Waveform and live text at the bottom of the screen, above other apps")) {
+                    Toggle("", isOn: $bubble).tint(Theme.toggleGreen)
+                }
                 SettingsRow(title: L("Quick record shortcut"), last: true) {
                     Button(KeyCombo.stored(quick)?.display ?? L("Not set")) { SettingsTab.shortcuts.select() }
                         .buttonStyle(.axLink)

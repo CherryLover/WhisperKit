@@ -8,7 +8,8 @@ import UniformTypeIdentifiers
 // │   AppStore（App 级，唯一）─┬─► WindowGroup(main) ─► AXMacRoot       │
 // │                           ├─► Settings（⌘, 标准设置窗口）            │
 // │                           ├─► AppCommands（文件菜单 ⌘N / ⌘O / ⌘R）   │
-// │                           └─► MenuBarController（菜单栏 + 全局热键）│
+// │                           ├─► MenuBarController（菜单栏 + 全局热键）│
+// │                           └─► BubbleController（录音悬浮气泡）      │
 // │                                                                  │
 // │ AppStore 挂在 Scene 上而不是窗口上：主窗口关掉，菜单栏照样能录。      │
 // └──────────────────────────────────────────────────────────────────┘
@@ -115,6 +116,7 @@ struct AXMacRoot: View {
         app.didBoot = true
         let open = openWindow
         MenuBarController.install(app) { AXMacScene.showMain(open) }
+        BubbleController.install(app)
         await Demo.boot(app)
         if Demo.opensSettings { openSettings() }
     }
