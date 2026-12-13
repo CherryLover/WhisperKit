@@ -22,6 +22,8 @@ final class LiveSession {
     private(set) var device: InputDevice?
     /// 模型加载失败时的提示；录音本身不受影响。
     var engineError: String?
+    /// 结束后把结果复制到剪贴板（菜单栏快速录音发起，或在面板里点了「完成并复制」）。
+    var copyWhenDone = false
 
     @ObservationIgnored private var capture: AudioCapture?
     @ObservationIgnored private var loop: Task<Void, Never>?
@@ -89,6 +91,11 @@ final class LiveSession {
         guard !isPaused else { return }
         transcriber.append(samples)
         levels = Array((levels + [level]).suffix(Self.barCount))
+    }
+
+    /// 演示 / 验证：用文件采样代替麦克风，与采集回调走同一个入口。
+    func feed(_ samples: [Float]) {
+        receive(samples, AudioCapture.level(samples))
     }
 
     /// 演示态：灌入波形，不开麦克风。

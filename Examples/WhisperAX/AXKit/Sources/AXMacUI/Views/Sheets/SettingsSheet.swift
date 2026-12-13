@@ -3,7 +3,7 @@ import AXWhisper
 import SwiftUI
 
 // ┌──────────────────────────────────────────────────────────────────┐
-// │ 设置：识别 · 完成后自动上传 · 高级（专业项收在这里）                   │
+// │ 设置：识别 · 菜单栏 · 完成后自动上传 · 高级（专业项收在这里）           │
 // │ 全部是 @AppStorage，键见 Prefs；上传四个键与旧版共享。                 │
 // └──────────────────────────────────────────────────────────────────┘
 
@@ -16,6 +16,7 @@ struct SettingsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     RecognitionSection()
+                    MenuBarSection()
                     UploadSection()
                     AdvancedSection()
                 }
@@ -52,6 +53,24 @@ private struct RecognitionSection: View {
     }
 
     private var whisper: Bool { app.registry.selected?.runtime != .mlx }
+}
+
+// ─── 菜单栏快速录音 ────────────────────────────────────────────────
+
+private struct MenuBarSection: View {
+    @AppStorage(Prefs.menuBarIcon) private var icon = true
+    @AppStorage(Prefs.quickHotKey) private var hotKey = true
+
+    var body: some View {
+        SettingsTitle(text: L("Menu bar"))
+        SettingsGroup {
+            SettingsRow(title: L("Show menu bar icon")) { Toggle("", isOn: $icon).tint(Theme.toggleGreen) }
+            SettingsRow(title: L("Quick record with ⌥ Space"),
+                        note: L("From any app; the result is copied to the clipboard"), last: true) {
+                Toggle("", isOn: $hotKey).tint(Theme.toggleGreen)
+            }
+        }
+    }
 }
 
 // ─── 上传 ──────────────────────────────────────────────────────────

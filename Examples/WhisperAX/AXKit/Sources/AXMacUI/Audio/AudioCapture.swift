@@ -73,7 +73,7 @@ final class AudioCapture: @unchecked Sendable {
     }
 
     /// RMS 电平，映射到 0...1，供波形显示。
-    private static func level(_ samples: [Float]) -> Float {
+    static func level(_ samples: [Float]) -> Float {
         guard !samples.isEmpty else { return 0 }
         let rms = sqrt(samples.reduce(0) { $0 + $1 * $1 } / Float(samples.count))
         return min(1, rms * 8)

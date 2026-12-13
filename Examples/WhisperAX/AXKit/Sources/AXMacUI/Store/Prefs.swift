@@ -24,8 +24,13 @@ enum Prefs {
     static let micDevice = "ax.micDevice"          // CoreAudio 设备 UID，"" = 系统默认
     static let keepAudio = "ax.keepAudio"          // 关 = 不写 audio.wav（自动上传仍用内存采样）
 
+    // 菜单栏快速录音
+    static let menuBarIcon = "ax.menuBarIcon"      // 显示菜单栏图标
+    static let quickHotKey = "ax.quickHotKey"      // ⌥Space 全局快捷键
+
     static func register(_ defaults: UserDefaults = .standard) {
-        defaults.register(defaults: [showTimestamps: true, keepAudio: true, compute: WhisperTuning.Compute.auto.rawValue])
+        defaults.register(defaults: [showTimestamps: true, keepAudio: true, compute: WhisperTuning.Compute.auto.rawValue,
+                                     menuBarIcon: true, quickHotKey: true])
     }
 
     /// Whisper 引擎的调参，每次 load / transcribe 时现读。

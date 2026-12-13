@@ -38,6 +38,9 @@ final class AppStore {
     var uploading: Set<UUID> = []
     /// 批量文件转写的排队表（侧栏「正在进行」显示）。
     var queue = FileQueue()
+    /// 快速录音刚复制到剪贴板的文字；非空时菜单栏面板显示「已复制」提示。
+    var quickCopied: String?
+    @ObservationIgnored var didBoot = false
 
     let registry: ModelRegistry
     let store: RecordStore
@@ -148,6 +151,8 @@ final class WorkState {
     /// 失败原因；非空时进度页显示错误与「返回」。
     var error: String?
     var segments: [TranscriptSegment] = []
+    /// 完成后复制到剪贴板（菜单栏快速录音）。
+    var copyWhenDone = false
     @ObservationIgnored let startedAt = Date()
     @ObservationIgnored var task: Task<Void, Never>?
 
