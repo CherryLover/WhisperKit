@@ -79,7 +79,7 @@ AXMacUI/
 - **保留原始音频**（`ax.keepAudio`，默认开）：关闭后不写 audio.wav；自动上传用内存里的采样照常发音频；
   之后的重试 / 再上传只能发文本，音频通道明确记为「未保留原始音频」失败，不发空 WAV。
 - **截图 / 验证**：`-AXDemoState onboarding|model-failed|home|recording|progress|finalize|result|export|upload-failed|nospeech|mic|models|settings|queue|menubar|menubar-idle|menubar-done|bubble`
-  用临时目录渲染样例数据（menubar* 自动弹出菜单栏面板；bubble 显示悬浮气泡，其他演示态不显示气泡，见 Demo.swift）；以下 -AXAuto* 见 DemoAuto.swift：`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
+  用临时目录渲染样例数据（menubar* 自动弹出菜单栏面板；bubble 显示悬浮气泡，其他演示态不显示气泡；`-AXDemoAppearance dark|light` 强制外观，见 Demo.swift）；以下 -AXAuto* 见 DemoAuto.swift：`-AXAutoModel cohere-transcribe-2-nano -AXAutoFile '<沙盒内路径>|<路径2>'` 走真实下载 + 队列转写，
   日志 `[AXAuto] record …` 每条记录一行；
   `-AXAutoQuick <沙盒内 wav>` 用 FileAudioSource 回放代替麦克风走一遍快速录音，结束后剪贴板应是转写文字（`pbpaste` 核对）；
   `-AXAutoLive <沙盒内路径>` 把文件当麦克风按真实节奏「录」一遍：录音 → 停止 → 整理全文 → 保存 → 上传，

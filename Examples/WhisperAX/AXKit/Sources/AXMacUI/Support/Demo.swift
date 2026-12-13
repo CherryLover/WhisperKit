@@ -1,3 +1,4 @@
+import AppKit
 import AXEngine
 import Foundation
 
@@ -10,6 +11,7 @@ import Foundation
 // │       mic · models · settings · queue ·                          │
 // │       menubar · menubar-idle · menubar-done（菜单栏面板，自动弹出） │
 // │       bubble（录音悬浮气泡：样例文字 + 波纹；其他演示态不显示气泡）  │
+// │   -AXDemoAppearance dark|light   强制深 / 浅色（截图两种外观用）   │
 // │   不带 -AXDemoState 时走真实启动，再交给 DemoAuto（-AXAuto* 自动化）  │
 // │                                                                  │
 // │ Release 构建里 state 恒为 nil，以下逻辑全部短路。                     │
@@ -38,6 +40,7 @@ enum Demo {
     }
 
     static func boot(_ app: AppStore) async {
+        forceAppearance()
         guard let state else {
             await app.boot()
             app.registry.prepare()
@@ -48,6 +51,15 @@ enum Demo {
         guard state.hasPrefix("menubar") else { return }
         try? await Task.sleep(for: .seconds(2))   // 等菜单栏把状态项排好位置
         MenuBarController.shared?.showPanel()
+    }
+
+    /// 不跟随系统外观，直接按参数指定深 / 浅色。
+    private static func forceAppearance() {
+        #if DEBUG
+        let names = ["dark": NSAppearance.Name.darkAqua, "light": .aqua]
+        guard let name = UserDefaults.standard.string(forKey: "AXDemoAppearance").flatMap({ names[$0] }) else { return }
+        NSApp.appearance = NSAppearance(named: name)
+        #endif
     }
 
     // ─── 演示态 ────────────────────────────────────────────────────

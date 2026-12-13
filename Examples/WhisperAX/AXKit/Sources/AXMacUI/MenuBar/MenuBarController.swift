@@ -73,7 +73,10 @@ final class MenuBarController {
 
     private func applyPrefs() {
         let defaults = UserDefaults.standard
-        item.isVisible = defaults.bool(forKey: Prefs.menuBarIcon)
+        // 只在真的变了才写：设 isVisible 会让 AppKit 写自己的 autosave 默认值，
+        // 又触发 didChangeNotification 回到这里——图标关掉时会无限递归崩溃
+        let icon = defaults.bool(forKey: Prefs.menuBarIcon)
+        if item.isVisible != icon { item.isVisible = icon }
         let wantsKey = defaults.bool(forKey: Prefs.quickHotKey)
         guard wantsKey != (toggleKey != nil) else { return }
         toggleKey?.unregister()
